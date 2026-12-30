@@ -25,6 +25,33 @@
 			],
 			"sql/*": [
 				"./sql/*"
+			],
+			"@angular/animations": [
+				"../node_modules/@angular/animations/types/animations.d.ts"
+			],
+			"@angular/common": [
+				"../node_modules/@angular/common/types/common.d.ts"
+			],
+			"@angular/compiler": [
+				"../node_modules/@angular/compiler/types/compiler.d.ts"
+			],
+			"@angular/core": [
+				"../node_modules/@angular/core/types/core.d.ts"
+			],
+			"@angular/forms": [
+				"../node_modules/@angular/forms/types/forms.d.ts"
+			],
+			"@angular/platform-browser": [
+				"../node_modules/@angular/platform-browser/types/platform-browser.d.ts"
+			],
+			"@angular/platform-browser/animations": [
+				"../node_modules/@angular/platform-browser/types/animations.d.ts"
+			],
+			"@angular/platform-browser-dynamic": [
+				"../node_modules/@angular/platform-browser-dynamic/types/platform-browser-dynamic.d.ts"
+			],
+			"@angular/router": [
+				"../node_modules/@angular/router/types/router.d.ts"
 			]
 		},
 		"target": "es2022",

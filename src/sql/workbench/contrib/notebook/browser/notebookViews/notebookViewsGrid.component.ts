@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import 'vs/css!./notebookViewsGrid';
-import { Component, OnInit, ViewChildren, QueryList, Input, Inject, forwardRef, ChangeDetectorRef, ViewEncapsulation, ChangeDetectionStrategy, ComponentFactoryResolver, ViewChild, ViewContainerRef } from '@angular/core';
+import { Component, OnInit, ViewChildren, QueryList, Input, Inject, forwardRef, ChangeDetectorRef, ViewEncapsulation, ChangeDetectionStrategy, ViewChild, ViewContainerRef } from '@angular/core';
 import { NotebookViewsCardComponent } from 'sql/workbench/contrib/notebook/browser/notebookViews/notebookViewsCard.component';
 import { ICellModel } from 'sql/workbench/services/notebook/browser/models/modelInterfaces';
 import { NotebookModel } from 'sql/workbench/services/notebook/browser/models/notebookModel';
@@ -44,8 +44,7 @@ export class NotebookViewsGridComponent extends AngularDisposable implements OnI
 	};;
 
 	constructor(
-		@Inject(forwardRef(() => ChangeDetectorRef)) private _changeRef: ChangeDetectorRef,
-		@Inject(forwardRef(() => ComponentFactoryResolver)) private _componentFactoryResolver: ComponentFactoryResolver
+		@Inject(forwardRef(() => ChangeDetectorRef)) private _changeRef: ChangeDetectorRef
 	) {
 		super();
 		this._loaded = false;
@@ -220,8 +219,7 @@ export class NotebookViewsGridComponent extends AngularDisposable implements OnI
 			if (e.cell && e.event === 'insert') {
 				const card = this.activeView.insertCell(e.cell);
 
-				let cardComponentFactory = this._componentFactoryResolver.resolveComponentFactory(NotebookViewsCardComponent);
-				let cardComponent = this._containerRef.createComponent(cardComponentFactory);
+				let cardComponent = this._containerRef.createComponent(NotebookViewsCardComponent);
 
 				cardComponent.instance.ready = true;
 				cardComponent.instance.activeView = this.activeView;

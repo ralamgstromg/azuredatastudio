@@ -5,7 +5,7 @@
 import 'vs/css!./code';
 import 'vs/css!./media/output';
 
-import { OnInit, Component, Input, Inject, ElementRef, ViewChild, SimpleChange, AfterViewInit, forwardRef, ChangeDetectorRef, ComponentRef, ComponentFactoryResolver } from '@angular/core';
+import { OnInit, Component, Input, Inject, ElementRef, ViewChild, SimpleChange, AfterViewInit, forwardRef, ChangeDetectorRef, ComponentRef } from '@angular/core';
 import * as Mark from 'mark.js';
 import { Event } from 'vs/base/common/event';
 import { nb } from 'azdata';
@@ -50,7 +50,6 @@ export class OutputComponent extends CellView implements OnInit, AfterViewInit {
 		@Inject(IThemeService) private _themeService: IThemeService,
 		@Inject(forwardRef(() => ChangeDetectorRef)) private _changeref: ChangeDetectorRef,
 		@Inject(forwardRef(() => ElementRef)) private _ref: ElementRef,
-		@Inject(forwardRef(() => ComponentFactoryResolver)) private _componentFactoryResolver: ComponentFactoryResolver,
 		@Inject(INotebookService) override notebookService: INotebookService
 	) {
 		super();
@@ -166,14 +165,12 @@ export class OutputComponent extends CellView implements OnInit, AfterViewInit {
 			return;
 		}
 
-		let componentFactory = this._componentFactoryResolver.resolveComponentFactory(selector);
-
 		let viewContainerRef = this.componentHost.viewContainerRef;
 		viewContainerRef.clear();
 
 		let componentRef: ComponentRef<IMimeComponent>;
 		try {
-			componentRef = viewContainerRef.createComponent(componentFactory, 0);
+			componentRef = viewContainerRef.createComponent(selector, { index: 0 });
 			this._componentInstance = componentRef.instance;
 			this._componentInstance.mimeType = mimeType;
 			this._componentInstance.cellModel = this.cellModel;

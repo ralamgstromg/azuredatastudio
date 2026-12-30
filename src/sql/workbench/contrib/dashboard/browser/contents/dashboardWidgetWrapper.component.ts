@@ -6,8 +6,8 @@
 import 'vs/css!./dashboardWidgetWrapper';
 
 import {
-	Component, Input, Inject, forwardRef, ComponentFactoryResolver, ViewChild,
-	ElementRef, OnInit, ChangeDetectorRef, ReflectiveInjector, Injector, Type, ComponentRef
+	Component, Input, Inject, forwardRef, ViewChild,
+	ElementRef, OnInit, ChangeDetectorRef, Injector, Type, ComponentRef
 } from '@angular/core';
 
 import { ComponentHostDirective } from 'sql/base/browser/componentHost.directive';
@@ -98,7 +98,6 @@ export class DashboardWidgetWrapper extends AngularDisposable implements OnInit 
 	@ViewChild(ComponentHostDirective) componentHost: ComponentHostDirective;
 
 	constructor(
-		@Inject(forwardRef(() => ComponentFactoryResolver)) private _componentFactoryResolver: ComponentFactoryResolver,
 		@Inject(forwardRef(() => ElementRef)) private _ref: ElementRef,
 		@Inject(forwardRef(() => CommonServiceInterface)) private _bootstrap: CommonServiceInterface,
 		@Inject(forwardRef(() => ChangeDetectorRef)) private _changeref: ChangeDetectorRef,
@@ -202,15 +201,13 @@ export class DashboardWidgetWrapper extends AngularDisposable implements OnInit 
 			}
 		}
 
-		const componentFactory = this._componentFactoryResolver.resolveComponentFactory(selector);
-
 		const viewContainerRef = this.componentHost.viewContainerRef;
 		viewContainerRef.clear();
 
-		const injector = ReflectiveInjector.resolveAndCreate([{ provide: WIDGET_CONFIG, useValue: this._config }], this._injector);
+		const injector = Injector.create({ providers: [{ provide: WIDGET_CONFIG, useValue: this._config }], parent: this._injector });
 		let componentRef: ComponentRef<IDashboardWidget>;
 		try {
-			componentRef = viewContainerRef.createComponent(componentFactory, 0, injector);
+			componentRef = viewContainerRef.createComponent(selector, { index: 0, injector });
 			this._component = componentRef.instance;
 			const actions = componentRef.instance.actions;
 			if (componentRef.instance.refresh) {

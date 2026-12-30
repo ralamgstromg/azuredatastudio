@@ -79,7 +79,7 @@ export function rollupAngular(root: string): Promise<void> {
 		const tasks = modules.map((module) => {
 			return rollupModule({
 				moduleName: `ng.${module}`,
-				inputFile: path.resolve(root, 'node_modules', '@angular', module, '@angular', `${module}.es5.js`),
+				inputFile: path.resolve(root, 'node_modules', '@angular', module, 'fesm2022', `${module}.mjs`),
 				outputDirectory: path.resolve(root, 'node_modules', '@angular', module, 'bundles'),
 				outputFileName: `${module}.umd.js`,
 				external: modules.map(mn => `@angular/${mn}`)

@@ -29,8 +29,8 @@ define(['require', 'exports'], function (require) {
 	// load using commonjs before continuing.
 	const amd = define.amd;
 	define.amd = false;
-	require.__$__nodeRequire('zone.js/dist/zone');
-	require.__$__nodeRequire('zone.js/dist/zone-error');
+	require.__$__nodeRequire('zone.js/bundles/zone.umd');
+	require.__$__nodeRequire('zone.js/bundles/zone-error.umd');
 	define.amd = amd;
 
 	window['Zone']['__zone_symbol__ignoreConsoleErrorUncaughtError'] = true;

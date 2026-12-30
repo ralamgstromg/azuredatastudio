@@ -5,7 +5,7 @@
 
 import 'vs/css!./media/dialogModal';
 
-import { forwardRef, NgModule, ComponentFactoryResolver, Inject, ApplicationRef } from '@angular/core';
+import { NgModule, Inject, ApplicationRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CommonModule, APP_BASE_HREF } from '@angular/common';
 import { BrowserModule } from '@angular/platform-browser';
@@ -44,7 +44,6 @@ export const QueryModelViewTabModule = (params, selector: string, instantiationS
 			ComponentHostDirective,
 			...extensionComponents
 		],
-		entryComponents: [QueryModelViewTabContainer, WizardNavigation, ...extensionComponents],
 		imports: [
 			FormsModule,
 			CommonModule,
@@ -61,16 +60,12 @@ export const QueryModelViewTabModule = (params, selector: string, instantiationS
 	class ModuleClass {
 
 		constructor(
-			@Inject(forwardRef(() => ComponentFactoryResolver)) private _resolver: ComponentFactoryResolver,
 			@Inject(ISelector) private selector: string
 		) {
 		}
 
 		ngDoBootstrap(appRef: ApplicationRef) {
-			let componentClass = QueryModelViewTabContainer;
-			const factoryWrapper: any = this._resolver.resolveComponentFactory<QueryModelViewTabContainer>(componentClass);
-			factoryWrapper.factory.selector = this.selector;
-			appRef.bootstrap(factoryWrapper);
+			appRef.bootstrap(QueryModelViewTabContainer, this.selector);
 		}
 	}
 

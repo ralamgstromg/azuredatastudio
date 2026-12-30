@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import {
-	Component, Input, Inject, forwardRef, ComponentFactoryResolver, ViewChild,
-	ChangeDetectorRef, ReflectiveInjector, Injector, ComponentRef, AfterViewInit
+	Component, Input, Inject, forwardRef, ViewChild,
+	ChangeDetectorRef, Injector, ComponentRef, AfterViewInit
 } from '@angular/core';
 
 import { AngularDisposable } from 'sql/base/browser/lifecycle';
@@ -52,7 +52,6 @@ export class ModelComponentWrapper extends AngularDisposable implements AfterVie
 	@ViewChild(ComponentHostDirective) componentHost: ComponentHostDirective;
 
 	constructor(
-		@Inject(forwardRef(() => ComponentFactoryResolver)) private _componentFactoryResolver: ComponentFactoryResolver,
 		@Inject(forwardRef(() => ChangeDetectorRef)) private _changeref: ChangeDetectorRef,
 		@Inject(forwardRef(() => Injector)) private _injector: Injector,
 		@Inject(ILogService) private readonly logService: ILogService,
@@ -114,15 +113,13 @@ export class ModelComponentWrapper extends AngularDisposable implements AfterVie
 			return;
 		}
 
-		let componentFactory = this._componentFactoryResolver.resolveComponentFactory(selector);
-
 		let viewContainerRef = this.componentHost.viewContainerRef;
 		viewContainerRef.clear();
 
-		let injector = ReflectiveInjector.resolveAndCreate([{ provide: COMPONENT_CONFIG, useValue: this.componentConfig }], this._injector);
+		let injector = Injector.create({ providers: [{ provide: COMPONENT_CONFIG, useValue: this.componentConfig }], parent: this._injector });
 		let componentRef: ComponentRef<IComponent>;
 		try {
-			componentRef = viewContainerRef.createComponent(componentFactory, 0, injector);
+			componentRef = viewContainerRef.createComponent(selector, { index: 0, injector });
 			this._componentInstance = componentRef.instance;
 			this._componentInstance.descriptor = this.descriptor;
 			this._componentInstance.modelStore = this.modelStore;

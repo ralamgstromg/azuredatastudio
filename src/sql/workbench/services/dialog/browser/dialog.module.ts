@@ -5,7 +5,7 @@
 
 import 'vs/css!./media/dialogModal';
 
-import { forwardRef, NgModule, ComponentFactoryResolver, Inject, ApplicationRef } from '@angular/core';
+import { NgModule, Inject, ApplicationRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CommonModule, APP_BASE_HREF } from '@angular/common';
 import { BrowserModule } from '@angular/platform-browser';
@@ -48,7 +48,6 @@ export const DialogModule = (params: IBootstrapParams, selector: string, instant
 			ComponentHostDirective,
 			...extensionComponents
 		],
-		entryComponents: [DialogContainer, WizardNavigation, ...extensionComponents],
 		imports: [
 			FormsModule,
 			CommonModule,
@@ -68,16 +67,13 @@ export const DialogModule = (params: IBootstrapParams, selector: string, instant
 	class ModuleClass {
 
 		constructor(
-			@Inject(forwardRef(() => ComponentFactoryResolver)) private _resolver: ComponentFactoryResolver,
 			@Inject(ISelector) private selector: string
 		) {
 		}
 
 		ngDoBootstrap(appRef: ApplicationRef) {
 			let componentClass = this.selector.startsWith(WizardNavigation.SELECTOR) ? WizardNavigation : DialogContainer;
-			const factoryWrapper: any = this._resolver.resolveComponentFactory<WizardNavigation | DialogContainer>(componentClass);
-			factoryWrapper.factory.selector = this.selector;
-			appRef.bootstrap(factoryWrapper);
+			appRef.bootstrap<any>(componentClass, this.selector);
 		}
 	}
 

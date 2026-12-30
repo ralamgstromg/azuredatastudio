@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import {
-	ApplicationRef, ComponentFactoryResolver, NgModule,
-	Inject, forwardRef, Type
+	ApplicationRef, NgModule,
+	Inject, Type
 } from '@angular/core';
 import { APP_BASE_HREF, CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -23,7 +23,6 @@ export const BackupModule = (params: IBootstrapParams, selector: string, instant
 		declarations: [
 			BackupComponent
 		],
-		entryComponents: [BackupComponent],
 		imports: [
 			FormsModule,
 			CommonModule,
@@ -39,15 +38,12 @@ export const BackupModule = (params: IBootstrapParams, selector: string, instant
 	class ModuleClass {
 
 		constructor(
-			@Inject(forwardRef(() => ComponentFactoryResolver)) private _resolver: ComponentFactoryResolver,
 			@Inject(ISelector) private selector: string
 		) {
 		}
 
 		ngDoBootstrap(appRef: ApplicationRef) {
-			const factory = this._resolver.resolveComponentFactory(BackupComponent);
-			(<any>factory).factory.selector = this.selector;
-			appRef.bootstrap(factory);
+			appRef.bootstrap(BackupComponent, this.selector);
 		}
 	}
 

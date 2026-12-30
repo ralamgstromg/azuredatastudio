@@ -16,7 +16,7 @@ import { ServiceOptionType } from 'sql/platform/connection/common/interfaces';
 import { ServiceOption } from 'azdata';
 import * as DialogHelper from 'sql/workbench/browser/modal/dialogHelper';
 import { TextCellComponent } from 'sql/workbench/contrib/notebook/browser/cellViews/textCell.component';
-import { NgModuleRef, ComponentFactoryResolver, ViewContainerRef } from '@angular/core';
+import { NgModuleRef, ViewContainerRef } from '@angular/core';
 import { ICellModel } from 'sql/workbench/services/notebook/browser/models/modelInterfaces';
 import { NotebookModel } from 'sql/workbench/services/notebook/browser/models/notebookModel';
 import { IInstantiationService } from 'vs/platform/instantiation/common/instantiation';
@@ -103,7 +103,6 @@ export class InsertCellsModal extends Modal {
 		private onInsert: (cell: ICellModel) => void,
 		private _context: NotebookViewsExtension,
 		private _containerRef: ViewContainerRef,
-		private _componentFactoryResolver: ComponentFactoryResolver,
 		@ILogService logService: ILogService,
 		@IThemeService themeService: IThemeService,
 		@ILayoutService layoutService: ILayoutService,
@@ -166,8 +165,7 @@ export class InsertCellsModal extends Modal {
 
 	public async generateScreenshot(cell: ICellModel, screenshotWidth: number = 300, screenshowHeight: number = 300, backgroundColor: string = '#ffffff'): Promise<string> {
 		try {
-			let componentFactory = this._componentFactoryResolver.resolveComponentFactory(TextCellComponent);
-			let component = this._containerRef.createComponent(componentFactory);
+			let component = this._containerRef.createComponent(TextCellComponent);
 
 			component.instance.model = this._context.notebook as NotebookModel;
 			component.instance.cellModel = cell;

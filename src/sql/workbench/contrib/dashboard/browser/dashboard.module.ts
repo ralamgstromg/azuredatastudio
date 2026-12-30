@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Inject, NgModule, forwardRef, ApplicationRef, ComponentFactoryResolver } from '@angular/core';
+import { Inject, NgModule, forwardRef, ApplicationRef } from '@angular/core';
 import { CommonModule, APP_BASE_HREF } from '@angular/common';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule, Routes, UrlSerializer, Router, NavigationEnd } from '@angular/router';
@@ -128,13 +128,6 @@ export const DashboardModule = (params, selector: string, instantiationService: 
 			...insightComponents,
 			...extensionComponents
 		],
-		// also for widgets
-		entryComponents: [
-			DashboardComponent,
-			...widgetComponents,
-			...insightComponents,
-			...extensionComponents
-		],
 		imports: [
 			CommonModule,
 			BrowserModule,
@@ -160,7 +153,6 @@ export const DashboardModule = (params, selector: string, instantiationService: 
 	class ModuleClass {
 		private navigations = 0;
 		constructor(
-			@Inject(forwardRef(() => ComponentFactoryResolver)) private _resolver: ComponentFactoryResolver,
 			@Inject(forwardRef(() => Router)) private _router: Router,
 			@Inject(IAdsTelemetryService) private _telemetryService: IAdsTelemetryService,
 			@Inject(ISelector) private selector: string
@@ -168,9 +160,7 @@ export const DashboardModule = (params, selector: string, instantiationService: 
 		}
 
 		ngDoBootstrap(appRef: ApplicationRef) {
-			const factory = this._resolver.resolveComponentFactory(DashboardComponent);
-			(<any>factory).factory.selector = this.selector;
-			appRef.bootstrap(factory);
+			appRef.bootstrap(DashboardComponent, this.selector);
 
 			this._router.events.subscribe(e => {
 				if (e instanceof NavigationEnd) {

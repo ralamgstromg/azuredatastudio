@@ -6,10 +6,9 @@ import 'vs/css!./insightsWidget';
 
 import {
 	Component, Inject, forwardRef, AfterContentInit,
-	ComponentFactoryResolver, ViewChild, ChangeDetectorRef, Injector
+	ViewChild, ChangeDetectorRef, Injector
 } from '@angular/core';
-import { Observable } from 'rxjs/Observable';
-import 'rxjs/add/observable/fromPromise';
+import { Observable, from } from 'rxjs';
 
 import { DashboardWidget, IDashboardWidget, WIDGET_CONFIG, WidgetConfig } from 'sql/workbench/contrib/dashboard/browser/core/dashboardWidget';
 import { CommonServiceInterface } from 'sql/workbench/services/bootstrap/browser/commonServiceInterface.service';
@@ -69,7 +68,6 @@ export class InsightsWidget extends DashboardWidget implements IDashboardWidget,
 	public autoRefreshStatus: string;
 
 	constructor(
-		@Inject(forwardRef(() => ComponentFactoryResolver)) private _componentFactoryResolver: ComponentFactoryResolver,
 		@Inject(forwardRef(() => CommonServiceInterface)) private dashboardService: CommonServiceInterface,
 		@Inject(WIDGET_CONFIG) _config: WidgetConfig,
 		@Inject(forwardRef(() => ChangeDetectorRef)) changeRef: ChangeDetectorRef,
@@ -89,7 +87,7 @@ export class InsightsWidget extends DashboardWidget implements IDashboardWidget,
 		this._parseConfig().then(() => {
 			if (!this._checkStorage()) {
 				const promise = this._runQuery();
-				this.queryObv = Observable.fromPromise(promise);
+				this.queryObv = from(promise);
 				const cancelablePromise = createCancelablePromise(() => {
 					return promise.then(
 						result => {
@@ -97,7 +95,7 @@ export class InsightsWidget extends DashboardWidget implements IDashboardWidget,
 								this._updateChild(result);
 								this.setupInterval();
 							} else {
-								this.queryObv = Observable.fromPromise(Promise.resolve<SimpleExecuteResult>(result));
+								this.queryObv = from(Promise.resolve<SimpleExecuteResult>(result));
 							}
 						},
 						error => {
@@ -107,7 +105,7 @@ export class InsightsWidget extends DashboardWidget implements IDashboardWidget,
 							if (this._inited) {
 								this.showError(error);
 							} else {
-								this.queryObv = Observable.fromPromise(Promise.resolve<SimpleExecuteResult>(error));
+								this.queryObv = from(Promise.resolve<SimpleExecuteResult>(error));
 							}
 						}
 					).then(() => this._changeRef.detectChanges());
@@ -207,7 +205,7 @@ export class InsightsWidget extends DashboardWidget implements IDashboardWidget,
 					this.setupInterval();
 					this._changeRef.detectChanges();
 				} else {
-					this.queryObv = Observable.fromPromise(Promise.resolve<SimpleExecuteResult>(JSON.parse(storage)));
+					this.queryObv = from(Promise.resolve<SimpleExecuteResult>(JSON.parse(storage)));
 				}
 				return true;
 			} else {
@@ -253,9 +251,7 @@ export class InsightsWidget extends DashboardWidget implements IDashboardWidget,
 			return;
 		}
 
-		const componentFactory = this._componentFactoryResolver.resolveComponentFactory<IInsightsView>(insightRegistry.getCtorFromId(this._typeKey));
-
-		const componentRef = this.componentHost.viewContainerRef.createComponent(componentFactory, 0, this._injector);
+		const componentRef = this.componentHost.viewContainerRef.createComponent<IInsightsView>(insightRegistry.getCtorFromId(this._typeKey), { index: 0, injector: this._injector });
 		const componentInstance = componentRef.instance;
 
 		// check if the setter is defined

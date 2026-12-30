@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { forwardRef, NgModule, ComponentFactoryResolver, Inject, ApplicationRef } from '@angular/core';
+import { NgModule, Inject, ApplicationRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CommonModule, APP_BASE_HREF } from '@angular/common';
 import { BrowserModule } from '@angular/platform-browser';
@@ -79,12 +79,6 @@ export const NotebookModule = (params, selector: string, instantiationService: I
 			LinkHandlerDirective,
 			...outputComponents
 		],
-		entryComponents: [
-			NotebookEditorComponent,
-			TextCellComponent,
-			NotebookViewsCardComponent,
-			...outputComponents
-		],
 		imports: [
 			FormsModule,
 			CommonModule,
@@ -101,15 +95,12 @@ export const NotebookModule = (params, selector: string, instantiationService: I
 	class ModuleClass {
 
 		constructor(
-			@Inject(forwardRef(() => ComponentFactoryResolver)) private _resolver: ComponentFactoryResolver,
 			@Inject(ISelector) private selector: string
 		) {
 		}
 
 		ngDoBootstrap(appRef: ApplicationRef) {
-			const factoryWrapper: any = this._resolver.resolveComponentFactory(NotebookEditorComponent);
-			factoryWrapper.factory.selector = this.selector;
-			appRef.bootstrap(factoryWrapper);
+			appRef.bootstrap(NotebookEditorComponent, this.selector);
 		}
 	}
 
