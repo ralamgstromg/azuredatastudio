@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 import 'vs/css!./insertCellsScreenshots';
-import { Component, AfterViewInit, Inject, ViewContainerRef, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, AfterViewInit, Inject, ViewContainerRef, ViewChild } from '@angular/core';
 import { IBootstrapParams } from 'sql/workbench/services/bootstrap/common/bootstrapParams';
 import { IComponentEventArgs } from 'sql/platform/dashboard/browser/interfaces';
 import CardComponent, { CardType } from 'sql/workbench/browser/modelComponents/card.component';
@@ -27,6 +27,8 @@ export interface InsertCellsComponentParams extends IBootstrapParams {
 }
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	selector: 'insert-cells-screenshots-component',
 	template: '<div class="insert-cells-screenshot-grid"><ng-container #divContainer></ng-container></div>'
 })

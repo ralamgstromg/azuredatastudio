@@ -6,7 +6,7 @@
 import 'vs/css!./dashboardWidgetWrapper';
 
 import {
-	Component, Input, Inject, forwardRef, ViewChild,
+	ChangeDetectionStrategy, Component, Input, Inject, forwardRef, ViewChild,
 	ElementRef, OnInit, ChangeDetectorRef, Injector, Type, ComponentRef
 } from '@angular/core';
 
@@ -45,6 +45,8 @@ const componentMap: { [x: string]: Type<IDashboardWidget> } = {
 };
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	selector: 'dashboard-widget-wrapper',
 	templateUrl: decodeURI(require.toUrl('./dashboardWidgetWrapper.component.html'))
 })

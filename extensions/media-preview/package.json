@@ -1,5 +1,6 @@
 {
   "name": "media-preview",
+  "aiKey": "",
   "displayName": "%displayName%",
   "description": "%description%",
   "extensionKind": [

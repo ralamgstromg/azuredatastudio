@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 import 'vs/css!./media/flexContainer';
 import * as DOM from 'vs/base/browser/dom';
-import { Component, Input, Inject, ChangeDetectorRef, forwardRef, ElementRef, OnDestroy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input, Inject, ChangeDetectorRef, forwardRef, ElementRef, OnDestroy } from '@angular/core';
 
 import { FlexItemLayout, SplitViewLayout, SplitViewContainer, CssStyles } from 'azdata';
 import { FlexItem } from './flexContainer.component';
@@ -38,6 +38,8 @@ class SplitPane implements IView {
 }
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	template: `
 		<div *ngIf="items" class="splitViewContainer" [ngStyle]="CSSStyles">
 			<div *ngFor="let item of items" [style.flex]="getItemFlex(item)" [style.textAlign]="textAlign" [style.order]="getItemOrder(item)" [ngStyle]="getItemStyles(item)">

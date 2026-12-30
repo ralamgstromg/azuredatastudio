@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import {
-	Component, Input, Inject, ChangeDetectorRef, forwardRef,
+	ChangeDetectionStrategy, Component, Input, Inject, ChangeDetectorRef, forwardRef,
 	ViewChild, ElementRef, OnDestroy, AfterViewInit
 } from '@angular/core';
 
@@ -21,6 +21,8 @@ import { ILogService } from 'vs/platform/log/common/log';
 import { defaultListBoxStyles } from 'sql/platform/theme/browser/defaultStyles';
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	selector: 'modelview-listBox',
 	template: `
 		<div #input [ngStyle]="CSSStyles"></div>

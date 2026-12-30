@@ -5,7 +5,7 @@
 import 'vs/css!./media/divContainer';
 
 import {
-	Component, Input, Inject, ChangeDetectorRef, forwardRef,
+	ChangeDetectionStrategy, Component, Input, Inject, ChangeDetectorRef, forwardRef,
 	ViewChild, ElementRef, OnDestroy, Renderer2, AfterViewInit
 } from '@angular/core';
 
@@ -26,6 +26,8 @@ class DivItem {
 }
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	template: `
 		<div #divContainer *ngIf="items" [ngClass] = "{'divContainer': true, 'clickable-divContainer': clickable}" [ngStyle]="CSSStyles" [style.height]="height" [style.width]="width" [style.display]="display" (keydown)="onKey($event)" [attr.role]="ariaRole" [attr.aria-selected]="ariaSelected" [attr.aria-live]="ariaLive" [attr.aria-label]="ariaLabel">
 			<div *ngFor="let item of items" [style.order]="getItemOrder(item)" [ngStyle]="getItemStyles(item)">

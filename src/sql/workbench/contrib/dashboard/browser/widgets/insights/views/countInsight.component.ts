@@ -3,11 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Component, Input, Inject, ChangeDetectorRef, forwardRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input, Inject, ChangeDetectorRef, forwardRef } from '@angular/core';
 
 import { IInsightsView, IInsightData } from 'sql/platform/dashboard/browser/insightRegistry';
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	template: `
 		<div style="margin-left: 5px" *ngFor="let label of _labels; let i = index">
 			<span style="font-size: 20px">{{_values[i]}}  </span>

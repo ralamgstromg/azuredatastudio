@@ -5,7 +5,7 @@
 
 import 'vs/css!./media/tabHeader';
 
-import { Component, AfterContentInit, OnDestroy, Input, Output, ElementRef, ViewChild, EventEmitter, ChangeDetectorRef, forwardRef, Inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, AfterContentInit, OnDestroy, Input, Output, ElementRef, ViewChild, EventEmitter, ChangeDetectorRef, forwardRef, Inject } from '@angular/core';
 
 import { ActionBar } from 'vs/base/browser/ui/actionbar/actionbar';
 import { StandardKeyboardEvent } from 'vs/base/browser/keyboardEvent';
@@ -17,6 +17,8 @@ import { TabComponent } from './tab.component';
 import { CloseTabAction } from 'sql/base/browser/ui/panel/tabActions';
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	selector: 'tab-header',
 	template: `
 		<div #actionHeader role="tab" [attr.aria-selected]="tab.selected" [class.selected]="tab.selected" [class.loading]="tab.loading" [attr.aria-busy]="tab.loading" [attr.aria-label]="tab.title" class="tab-header" style="flex: 0 0; flex-direction: row;" [class.selected]="tab.selected" [attr.tabindex] = "_tabIndex" (click)="selectTab(tab)" (keyup)="onKey($event)">
@@ -41,7 +43,7 @@ export class TabHeaderComponent extends Disposable implements AfterContentInit, 
 	private _tabIndex: number = -1;
 
 	@ViewChild('actionHeader', { read: ElementRef }) private _actionHeaderRef!: ElementRef;
-	@ViewChild('actionbar', { read: ElementRef }) private _actionbarRef!: ElementRef;
+	@ViewChild('actionbar', { static: true, read: ElementRef }) private _actionbarRef!: ElementRef;
 
 	constructor(
 		@Inject(forwardRef(() => ChangeDetectorRef)) private _cd: ChangeDetectorRef

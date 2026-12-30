@@ -1,5 +1,6 @@
 {
   "name": "json-language-features",
+  "aiKey": "",
   "displayName": "%displayName%",
   "description": "%description%",
   "version": "1.0.0",

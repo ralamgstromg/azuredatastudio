@@ -81,8 +81,7 @@ const defaultVal = [
 		widget: {
 			'tasks-widget': [
 				NewQueryTask.ID,
-				NewNotebookTask.ID,
-				{ name: 'restore', when: 'connectionProvider == \'PGSQL\'' }]
+				NewNotebookTask.ID]
 		},
 		gridItemConfig: {
 			sizex: 1,

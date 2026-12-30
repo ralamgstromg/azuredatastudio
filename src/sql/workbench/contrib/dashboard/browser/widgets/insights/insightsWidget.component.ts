@@ -5,7 +5,7 @@
 import 'vs/css!./insightsWidget';
 
 import {
-	Component, Inject, forwardRef, AfterContentInit,
+	ChangeDetectionStrategy, Component, Inject, forwardRef, AfterContentInit,
 	ViewChild, ChangeDetectorRef, Injector
 } from '@angular/core';
 import { Observable, from } from 'rxjs';
@@ -44,6 +44,8 @@ interface IStorageResult {
 }
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	selector: 'insights-widget',
 	template: `
 				<div *ngIf="error" style="text-align: center; padding-top: 20px">{{error}}</div>

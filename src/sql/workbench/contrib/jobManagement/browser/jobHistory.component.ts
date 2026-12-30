@@ -37,6 +37,7 @@ import { IAdsTelemetryService } from 'sql/platform/telemetry/common/telemetry';
 export const DASHBOARD_SELECTOR: string = 'jobhistory-component';
 
 @Component({
+	standalone: false,
 	selector: DASHBOARD_SELECTOR,
 	templateUrl: decodeURI(require.toUrl('./jobHistory.component.html')),
 	providers: [{ provide: TabChild, useExisting: forwardRef(() => JobHistoryComponent) }],
@@ -51,7 +52,7 @@ export class JobHistoryComponent extends JobManagementView implements OnInit {
 	private _treeRenderer: JobHistoryRenderer;
 	private _treeFilter: JobHistoryFilter;
 
-	@ViewChild('table') private _tableContainer: ElementRef;
+	@ViewChild('table', { static: true }) private _tableContainer: ElementRef;
 
 	@Input() public agentJobInfo: azdata.AgentJobInfo = undefined;
 	@Input() public agentJobHistories: azdata.AgentJobHistoryInfo[] = undefined;

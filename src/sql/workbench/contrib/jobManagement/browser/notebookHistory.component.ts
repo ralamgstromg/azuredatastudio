@@ -36,6 +36,7 @@ export class GridSection {
 	style: string;
 }
 @Component({
+	standalone: false,
 	selector: DASHBOARD_SELECTOR,
 	templateUrl: decodeURI(require.toUrl('./notebookHistory.component.html')),
 	providers: [{ provide: TabChild, useExisting: forwardRef(() => NotebookHistoryComponent) }],
@@ -44,7 +45,7 @@ export class GridSection {
 @Injectable()
 export class NotebookHistoryComponent extends JobManagementView implements OnInit {
 
-	@ViewChild('table') private _tableContainer: ElementRef;
+	@ViewChild('table', { static: true }) private _tableContainer: ElementRef;
 
 	@Input() public agentNotebookInfo: azdata.AgentNotebookInfo = undefined;
 	@Input() public agentJobHistories: azdata.AgentJobHistoryInfo[] = undefined;

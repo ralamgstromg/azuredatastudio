@@ -2,7 +2,7 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-import { Component, Input, ViewChildren, QueryList, ChangeDetectorRef, forwardRef, Inject, ViewChild, ElementRef, ViewContainerRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input, ViewChildren, QueryList, ChangeDetectorRef, forwardRef, Inject, ViewChild, ElementRef, ViewContainerRef } from '@angular/core';
 import { ICellModel, INotebookModel, NotebookContentChange } from 'sql/workbench/services/notebook/browser/models/modelInterfaces';
 import 'vs/css!./notebookViewsGrid';
 import { CodeCellComponent } from 'sql/workbench/contrib/notebook/browser/cellViews/codeCell.component';
@@ -40,6 +40,8 @@ import { INotebookEditOperation } from 'sql/workbench/api/common/sqlExtHostTypes
 export const NOTEBOOKVIEWS_SELECTOR: string = 'notebook-view-component';
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	selector: NOTEBOOKVIEWS_SELECTOR,
 	templateUrl: decodeURI(require.toUrl('./notebookViews.component.html'))
 })
@@ -50,8 +52,8 @@ export class NotebookViewComponent extends AngularDisposable implements INoteboo
 	@Input() views: NotebookViewsExtension;
 	@Input() notebookMetadata: INotebookViewMetadata;
 
-	@ViewChild('container', { read: ElementRef }) private _container: ElementRef;
-	@ViewChild('viewsToolbar', { read: ElementRef }) private _viewsToolbar: ElementRef;
+	@ViewChild('container', { static: true, read: ElementRef }) private _container: ElementRef;
+	@ViewChild('viewsToolbar', { static: true, read: ElementRef }) private _viewsToolbar: ElementRef;
 	@ViewChild(NotebookViewsGridComponent) private _gridstack: NotebookViewsGridComponent;
 	@ViewChildren(CodeCellComponent) private _codeCells: QueryList<CodeCellComponent>;
 	@ViewChildren(TextCellComponent) private _textCells: QueryList<TextCellComponent>;

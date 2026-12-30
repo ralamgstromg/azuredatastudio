@@ -82,7 +82,7 @@ export class MysqlDataProvider implements
 
 	private readonly connections = new Map<string, ActiveConnection>();
 	private readonly sessions = new Map<string, { connInfo: azdata.ConnectionInfo; uri: string }>();
-	private readonly queryResults = new Map<string, QueryResultCache>();
+	private readonly queryResults = new Map<string, QueryResultCache[]>();
 
 	private readonly onConnectionCompleteEmitter = new vscode.EventEmitter<azdata.ConnectionInfoSummary>();
 	private readonly onIntelliSenseCacheCompleteEmitter = new vscode.EventEmitter<string>();
@@ -262,16 +262,33 @@ export class MysqlDataProvider implements
 
 	// --- QueryProvider ---
 
+	/** Result of the last statement in `queryString`. */
 	private async executeInternal(ownerUri: string, queryString: string): Promise<azdata.SimpleExecuteResult> {
+		return (await this.executeAll(ownerUri, queryString)).pop() ?? { rowCount: 0, columnInfo: [], rows: [] };
+	}
+
+	private async executeAll(ownerUri: string, queryString: string): Promise<azdata.SimpleExecuteResult[]> {
 		const active = this.connections.get(ownerUri);
 		if (!active) {
 			throw new Error('No active MySQL connection for this URI.');
 		}
+		// the server rejects a script without statements, such as a lone comment
+		if (!queryString.replace(/(--\s|#)[^\n]*|\/\*(?!!)[\s\S]*?\*\/|;/g, '').trim()) {
+			return [];
+		}
 		const [results, fields] = await active.conn.query(queryString);
-		if (Array.isArray(results) && (!Array.isArray(fields) || fields.length > 0)) {
-			const cols: azdata.IDbColumn[] = Array.isArray(fields)
-				? (fields as mysql.FieldPacket[]).map(f => makeDbColumn(f.name, String(f.type ?? 'unknown'), true))
-				: [];
+		// With several statements (or CALL) both values hold one entry per result; a result
+		// without rows has a header as its entry and no fields.
+		const list = fields as unknown;
+		if (Array.isArray(list) && list.some(f => f === undefined || Array.isArray(f))) {
+			return (results as unknown[]).map((result, i) => this.toResult(result, list[i] as mysql.FieldPacket[] | undefined));
+		}
+		return [this.toResult(results, list as mysql.FieldPacket[] | undefined)];
+	}
+
+	private toResult(results: unknown, fields: mysql.FieldPacket[] | undefined): azdata.SimpleExecuteResult {
+		if (Array.isArray(results)) {
+			const cols: azdata.IDbColumn[] = (fields ?? []).map(f => makeDbColumn(f.name, String(f.type ?? 'unknown'), true));
 			const rows: azdata.DbCellValue[][] = (results as Array<Record<string, unknown>>).map(row =>
 				cols.map(c => toCellValue(row[c.columnName]))
 			);
@@ -289,12 +306,13 @@ export class MysqlDataProvider implements
 		return { messages: '' };
 	}
 
-	public async runQuery(ownerUri: string, selection: azdata.ISelectionData): Promise<void> {
+	public async runQuery(ownerUri: string, selection: azdata.ISelectionData | undefined): Promise<void> {
 		const doc = vscode.workspace.textDocuments.find(d => d.uri.toString() === ownerUri);
 		let queryText = '';
 		if (doc) {
-			const range = new vscode.Range(selection.startLine, selection.startColumn, selection.endLine, selection.endColumn);
-			queryText = range.isEmpty ? doc.getText() : doc.getText(range);
+			// ADS sends no selection when the whole editor is run.
+			const range = selection && new vscode.Range(selection.startLine, selection.startColumn, selection.endLine, selection.endColumn);
+			queryText = !range || range.isEmpty ? doc.getText() : doc.getText(range);
 		}
 		await this.runQueryString(ownerUri, queryText);
 	}
@@ -318,23 +336,19 @@ export class MysqlDataProvider implements
 
 		this.onBatchStartEmitter.fire({ ownerUri, batchSummary });
 		try {
-			const res = await this.executeInternal(ownerUri, queryString);
+			const results = await this.executeAll(ownerUri, queryString);
 			const end = new Date().toISOString();
-			const resultSetSummary: azdata.ResultSetSummary = {
-				id: 0,
-				batchId: 0,
-				rowCount: res.rowCount,
-				columnInfo: res.columnInfo,
-				complete: true
-			};
-			this.queryResults.set(ownerUri, { columnInfo: res.columnInfo, rows: res.rows });
-			batchSummary.resultSetSummaries = [resultSetSummary];
+			this.queryResults.set(ownerUri, results.map(r => ({ columnInfo: r.columnInfo, rows: r.rows })));
 			batchSummary.executionEnd = end;
-			this.onResultSetAvailableEmitter.fire({ ownerUri, resultSetSummary });
-			this.onResultSetUpdatedEmitter.fire({ ownerUri, resultSetSummary });
-			this.onMessageEmitter.fire({
-				ownerUri,
-				message: { batchId: 0, isError: false, time: end, message: `(${res.rowCount} row(s) affected)` }
+			results.forEach((res, id) => {
+				const resultSetSummary: azdata.ResultSetSummary = { id, batchId: 0, rowCount: res.rowCount, columnInfo: res.columnInfo, complete: true };
+				batchSummary.resultSetSummaries!.push(resultSetSummary);
+				this.onResultSetAvailableEmitter.fire({ ownerUri, resultSetSummary });
+				this.onResultSetUpdatedEmitter.fire({ ownerUri, resultSetSummary });
+				this.onMessageEmitter.fire({
+					ownerUri,
+					message: { batchId: 0, isError: false, time: end, message: `(${res.rowCount} row(s) affected)` }
+				});
 			});
 			this.onBatchCompleteEmitter.fire({ ownerUri, batchSummary });
 			this.onQueryCompleteEmitter.fire({ ownerUri, batchSummaries: [batchSummary] });
@@ -360,7 +374,7 @@ export class MysqlDataProvider implements
 	}
 
 	public async getQueryRows(rowData: azdata.QueryExecuteSubsetParams): Promise<azdata.QueryExecuteSubsetResult> {
-		const cached = this.queryResults.get(rowData.ownerUri);
+		const cached = this.queryResults.get(rowData.ownerUri)?.[rowData.resultSetIndex];
 		if (!cached) {
 			return { message: '', resultSubset: { rowCount: 0, rows: [] } };
 		}

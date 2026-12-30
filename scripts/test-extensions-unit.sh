@@ -42,11 +42,9 @@ else
 	# and the build bundles extensions into .build webpacked
 	yarn gulp 	compile-extension:admin-tool-ext-win \
 				compile-extension:agent \
-				compile-extension:arc \
 				compile-extension:azurecore \
 				compile-extension:cms \
 				compile-extension:dacpac \
-				compile-extension:datavirtualization \
 				compile-extension:import \
 				compile-extension:machine-learning \
 				compile-extension:mssql \
@@ -95,16 +93,6 @@ echo *** starting agent tests ***
 echo ****************************
 "$INTEGRATION_TEST_ELECTRON_PATH" $LINUX_EXTRA_ARGS --extensionDevelopmentPath=$ROOT/extensions/agent --extensionTestsPath=$ROOT/extensions/agent/out/test $ALL_PLATFORMS_API_TESTS_EXTRA_ARGS
 
-echo **************************
-echo *** starting arc tests ***
-echo **************************
-"$INTEGRATION_TEST_ELECTRON_PATH" $LINUX_EXTRA_ARGS --extensionDevelopmentPath=$ROOT/extensions/arc --extensionTestsPath=$ROOT/extensions/arc/out/test $ALL_PLATFORMS_API_TESTS_EXTRA_ARGS
-
-echo *****************************
-echo *** starting azcli tests ***
-echo *****************************
-"$INTEGRATION_TEST_ELECTRON_PATH" $LINUX_EXTRA_ARGS --extensionDevelopmentPath=$ROOT/extensions/azcli --extensionTestsPath=$ROOT/extensions/azcli/out/test $ALL_PLATFORMS_API_TESTS_EXTRA_ARGS
-
 echo ********************************
 echo *** starting azurecore tests ***
 echo ********************************
@@ -119,11 +107,6 @@ echo *****************************
 echo *** starting dacpac tests ***
 echo *****************************
 "$INTEGRATION_TEST_ELECTRON_PATH" $LINUX_EXTRA_ARGS --extensionDevelopmentPath=$ROOT/extensions/dacpac --extensionTestsPath=$ROOT/extensions/dacpac/out/test $ALL_PLATFORMS_API_TESTS_EXTRA_ARGS
-
-echo *****************************************
-echo *** starting datavirtualization tests ***
-echo *****************************************
-"$INTEGRATION_TEST_ELECTRON_PATH" $LINUX_EXTRA_ARGS --extensionDevelopmentPath=$ROOT/extensions/datavirtualization --extensionTestsPath=$ROOT/extensions/datavirtualization/out/test $ALL_PLATFORMS_API_TESTS_EXTRA_ARGS
 
 # {{SQL CARBON TODO}} - disable tests for this extension
 # echo ********************************************

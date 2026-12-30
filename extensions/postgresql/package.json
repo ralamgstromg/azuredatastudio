@@ -1,0 +1,195 @@
+{
+  "name": "postgresql",
+  "displayName": "%postgresql.displayName%",
+  "description": "%postgresql.description%",
+  "version": "1.0.0",
+  "publisher": "Microsoft",
+  "license": "MIT",
+  "engines": {
+    "vscode": "*",
+    "azdata": ">=1.40.0"
+  },
+  "categories": [
+    "Data Science",
+    "Other"
+  ],
+  "activationEvents": [
+    "*",
+    "onLanguage:sql"
+  ],
+  "main": "./out/main",
+  "extensionDependencies": [
+    "vscode.sql"
+  ],
+  "scripts": {
+    "compile": "tsc -p ./tsconfig.json"
+  },
+  "capabilities": {
+    "virtualWorkspaces": false,
+    "untrustedWorkspaces": {
+      "supported": true
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "postgresql.formatSql",
+        "title": "%postgresql.commands.formatSql%",
+        "category": "PostgreSQL"
+      }
+    ],
+    "connectionProvider": {
+      "providerId": "PGSQL",
+      "languageMode": "sql",
+      "displayName": "%postgresql.provider.displayName%",
+      "connectionOptions": [
+        {
+          "specialValueType": "connectionName",
+          "isIdentity": true,
+          "name": "connectionName",
+          "displayName": "%postgresql.connectionOptions.connectionName.displayName%",
+          "description": "%postgresql.connectionOptions.connectionName.description%",
+          "groupName": "%postgresql.connectionOptions.groupName.source%",
+          "valueType": "string",
+          "isRequired": false
+        },
+        {
+          "specialValueType": "serverName",
+          "isIdentity": true,
+          "name": "host",
+          "displayName": "%postgresql.connectionOptions.host.displayName%",
+          "description": "%postgresql.connectionOptions.host.description%",
+          "groupName": "%postgresql.connectionOptions.groupName.source%",
+          "valueType": "string",
+          "defaultValue": "localhost",
+          "isRequired": true
+        },
+        {
+          "specialValueType": "authType",
+          "isIdentity": true,
+          "name": "authenticationType",
+          "displayName": "%postgresql.connectionOptions.authenticationType.displayName%",
+          "description": "%postgresql.connectionOptions.authenticationType.description%",
+          "groupName": "%postgresql.connectionOptions.groupName.security%",
+          "valueType": "category",
+          "defaultValue": "SqlLogin",
+          "categoryValues": [
+            {
+              "displayName": "Password",
+              "name": "SqlLogin"
+            }
+          ],
+          "isRequired": true
+        },
+        {
+          "specialValueType": "databaseName",
+          "isIdentity": true,
+          "name": "dbname",
+          "displayName": "%postgresql.connectionOptions.dbname.displayName%",
+          "description": "%postgresql.connectionOptions.dbname.description%",
+          "groupName": "%postgresql.connectionOptions.groupName.source%",
+          "valueType": "string",
+          "defaultValue": "postgres",
+          "isRequired": false
+        },
+        {
+          "specialValueType": "userName",
+          "isIdentity": true,
+          "name": "user",
+          "displayName": "%postgresql.connectionOptions.user.displayName%",
+          "description": "%postgresql.connectionOptions.user.description%",
+          "groupName": "%postgresql.connectionOptions.groupName.security%",
+          "valueType": "string",
+          "defaultValue": "postgres",
+          "isRequired": true
+        },
+        {
+          "specialValueType": "password",
+          "isIdentity": true,
+          "name": "password",
+          "displayName": "%postgresql.connectionOptions.password.displayName%",
+          "description": "%postgresql.connectionOptions.password.description%",
+          "groupName": "%postgresql.connectionOptions.groupName.security%",
+          "valueType": "password",
+          "isRequired": false
+        },
+        {
+          "isIdentity": true,
+          "name": "port",
+          "displayName": "%postgresql.connectionOptions.port.displayName%",
+          "description": "%postgresql.connectionOptions.port.description%",
+          "groupName": "%postgresql.connectionOptions.groupName.source%",
+          "valueType": "string",
+          "defaultValue": "5432",
+          "isRequired": false
+        },
+        {
+          "name": "connectTimeout",
+          "displayName": "%postgresql.connectionOptions.connectTimeout.displayName%",
+          "description": "%postgresql.connectionOptions.connectTimeout.description%",
+          "groupName": "%postgresql.connectionOptions.groupName.advanced%",
+          "valueType": "string",
+          "defaultValue": "15",
+          "isRequired": false
+        },
+        {
+          "specialValueType": "appName",
+          "name": "applicationName",
+          "displayName": "%postgresql.connectionOptions.applicationName.displayName%",
+          "description": "%postgresql.connectionOptions.applicationName.description%",
+          "groupName": "%postgresql.connectionOptions.groupName.advanced%",
+          "valueType": "string",
+          "defaultValue": "azdata",
+          "isRequired": false
+        },
+        {
+          "name": "sslmode",
+          "displayName": "%postgresql.connectionOptions.sslmode.displayName%",
+          "description": "%postgresql.connectionOptions.sslmode.description%",
+          "groupName": "%postgresql.connectionOptions.groupName.security%",
+          "valueType": "category",
+          "defaultValue": "prefer",
+          "categoryValues": [
+            {
+              "displayName": "disable",
+              "name": "disable"
+            },
+            {
+              "displayName": "allow",
+              "name": "allow"
+            },
+            {
+              "displayName": "prefer",
+              "name": "prefer"
+            },
+            {
+              "displayName": "require",
+              "name": "require"
+            },
+            {
+              "displayName": "verify-ca",
+              "name": "verify-ca"
+            },
+            {
+              "displayName": "verify-full",
+              "name": "verify-full"
+            }
+          ],
+          "isRequired": false
+        },
+        {
+          "name": "sslrootcert",
+          "displayName": "%postgresql.connectionOptions.sslrootcert.displayName%",
+          "description": "%postgresql.connectionOptions.sslrootcert.description%",
+          "groupName": "%postgresql.connectionOptions.groupName.security%",
+          "valueType": "string",
+          "isRequired": false
+        }
+      ]
+    }
+  },
+  "dependencies": {
+    "postgres": "^3.4.12",
+    "sql-formatter": "^15.6.0"
+  }
+}

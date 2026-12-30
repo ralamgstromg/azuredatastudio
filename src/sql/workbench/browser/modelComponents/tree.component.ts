@@ -5,7 +5,7 @@
 import 'vs/css!./media/treeComponent';
 
 import {
-	Component, Input, Inject, ChangeDetectorRef, forwardRef,
+	ChangeDetectionStrategy, Component, Input, Inject, ChangeDetectorRef, forwardRef,
 	ViewChild, ElementRef, OnDestroy, AfterViewInit
 } from '@angular/core';
 
@@ -42,6 +42,8 @@ class Root implements ITreeComponentItem {
 }
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	selector: 'modelview-tree',
 	template: `
 		<div #input [ngStyle]="CSSStyles"></div>

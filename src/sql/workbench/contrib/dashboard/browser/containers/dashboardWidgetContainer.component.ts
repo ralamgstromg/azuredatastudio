@@ -5,7 +5,7 @@
 
 import 'vs/css!./dashboardWidgetContainer';
 
-import { Component, Inject, Input, forwardRef, ViewChild, ChangeDetectorRef, AfterContentInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Inject, Input, forwardRef, ViewChild, ChangeDetectorRef, AfterContentInit } from '@angular/core';
 
 import { TabConfig, WidgetConfig } from 'sql/workbench/contrib/dashboard/browser/core/dashboardWidget';
 import { DashboardTab } from 'sql/workbench/contrib/dashboard/browser/core/interfaces';
@@ -16,6 +16,8 @@ import { Event, Emitter } from 'vs/base/common/event';
 import { values } from 'vs/base/common/collections';
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	selector: 'dashboard-widget-container',
 	providers: [{ provide: TabChild, useExisting: forwardRef(() => DashboardWidgetContainer) }],
 	template: `
@@ -29,7 +31,7 @@ export class DashboardWidgetContainer extends DashboardTab implements AfterConte
 	private _onResize = new Emitter<void>();
 	public readonly onResize: Event<void> = this._onResize.event;
 
-	@ViewChild(WidgetContent) protected _widgetContent: WidgetContent;
+	@ViewChild(WidgetContent, { static: true }) protected _widgetContent: WidgetContent;
 
 	constructor(
 		@Inject(forwardRef(() => ChangeDetectorRef)) protected _cd: ChangeDetectorRef

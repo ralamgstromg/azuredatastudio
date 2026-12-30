@@ -118,7 +118,6 @@ function initLoader(opts) {
 			'@angular/platform-browser',
 			'@angular/platform-browser-dynamic',
 			'@angular/router',
-			'angular2-grid',
 			'gridstack/dist/h5/gridstack-dd-native',
 			'html-to-image',
 			'ng2-charts',

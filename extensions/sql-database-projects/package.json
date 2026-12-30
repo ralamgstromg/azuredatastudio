@@ -1,5 +1,6 @@
 {
   "name": "sql-database-projects",
+  "aiKey": "",
   "displayName": "SQL Database Projects",
   "description": "Enables users to develop and publish database schemas for MSSQL Databases",
   "version": "1.5.5",

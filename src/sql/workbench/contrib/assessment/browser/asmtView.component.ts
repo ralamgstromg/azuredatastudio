@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import 'vs/css!./media/asmt';
-import { Component, Inject, forwardRef, ChangeDetectorRef, Injectable, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Inject, forwardRef, ChangeDetectorRef, Injectable, OnInit } from '@angular/core';
 import { ServerInfo } from 'azdata';
 import { AngularDisposable } from 'sql/base/browser/lifecycle';
 import { CommonServiceInterface } from 'sql/workbench/services/bootstrap/browser/commonServiceInterface.service';
@@ -13,6 +13,8 @@ import { LocalizedStrings } from 'sql/workbench/contrib/assessment/common/string
 export const DASHBOARD_SELECTOR: string = 'asmtview-component';
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	selector: DASHBOARD_SELECTOR,
 	templateUrl: decodeURI(require.toUrl('./asmtView.component.html'))
 })

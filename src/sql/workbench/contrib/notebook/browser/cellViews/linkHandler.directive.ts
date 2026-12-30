@@ -15,6 +15,7 @@ import { FileAccess } from 'vs/base/common/network';
 
 const knownSchemes = new Set(['http', 'https', 'file', 'mailto', 'data', 'azuredatastudio', 'azuredatastudio-insiders', 'vscode', 'vscode-insiders', 'vscode-resource', 'onenote']);
 @Directive({
+	standalone: false,
 	selector: '[link-handler]',
 })
 export class LinkHandlerDirective {

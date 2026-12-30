@@ -5,7 +5,7 @@
 import 'vs/css!./markdownToolbar';
 import * as DOM from 'vs/base/browser/dom';
 import { Button } from 'sql/base/browser/ui/button/button';
-import { Component, Input, Inject, ViewChild, ElementRef, HostListener } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input, Inject, ViewChild, ElementRef, HostListener } from '@angular/core';
 import { localize } from 'vs/nls';
 import { CellEditModes, ICellModel } from 'sql/workbench/services/notebook/browser/models/modelInterfaces';
 import { ITaskbarContent, Taskbar } from 'sql/base/browser/ui/taskbar/taskbar';
@@ -33,11 +33,13 @@ export const MARKDOWN_TOOLBAR_SELECTOR: string = 'markdown-toolbar-component';
 const linksRegex = /\[(?<text>.+)\]\((?<url>[^ ]+)(?: "(?<title>.+)")?\)/;
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	selector: MARKDOWN_TOOLBAR_SELECTOR,
 	templateUrl: decodeURI(require.toUrl('./markdownToolbar.component.html'))
 })
 export class MarkdownToolbarComponent extends AngularDisposable {
-	@ViewChild('mdtoolbar', { read: ElementRef }) private mdtoolbar: ElementRef;
+	@ViewChild('mdtoolbar', { static: true, read: ElementRef }) private mdtoolbar: ElementRef;
 
 	@HostListener('document:keydown', ['$event'])
 	async onkeydown(e: KeyboardEvent) {

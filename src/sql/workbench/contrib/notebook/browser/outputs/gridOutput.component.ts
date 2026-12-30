@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { OnInit, Component, Input, Inject, ViewChild, ElementRef, ChangeDetectorRef, forwardRef } from '@angular/core';
+import { ChangeDetectionStrategy, OnInit, Component, Input, Inject, ViewChild, ElementRef, ChangeDetectorRef, forwardRef } from '@angular/core';
 import * as azdata from 'azdata';
 
 import { IGridDataProvider, copySelectionToClipboard, getTableHeaderString } from 'sql/workbench/services/query/common/gridDataProvider';
@@ -53,6 +53,8 @@ import { IContextKeyService } from 'vs/platform/contextkey/common/contextkey';
 import { ILogService } from 'vs/platform/log/common/log';
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	selector: GridOutputComponent.SELECTOR,
 	template: `
 	<loading-spinner [loading]="loading"></loading-spinner>
@@ -61,7 +63,7 @@ import { ILogService } from 'vs/platform/log/common/log';
 export class GridOutputComponent extends AngularDisposable implements IMimeComponent, OnInit {
 	public static readonly SELECTOR: string = 'grid-output';
 
-	@ViewChild('output', { read: ElementRef }) private output: ElementRef;
+	@ViewChild('output', { static: true, read: ElementRef }) private output: ElementRef;
 
 	private _initialized: boolean = false;
 	private _cellModel: ICellModel;

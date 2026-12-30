@@ -82,7 +82,7 @@
     }
   },
   "dependencies": {
-    "better-sqlite3": "^11.10.0",
+    "better-sqlite3": "^13.2.0",
     "sql-formatter": "^15.6.0"
   },
   "devDependencies": {

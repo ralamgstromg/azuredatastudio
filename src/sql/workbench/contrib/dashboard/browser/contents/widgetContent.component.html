@@ -6,9 +6,17 @@
 -->
 <div class="scroll-container" #scrollContainer>
 	<div #scrollable>
-		<div [ngGrid]="gridConfig" *ngIf="widgets" >
-			<dashboard-widget-wrapper *ngFor="let widget of widgets" [(ngGridItem)]="widget.gridItemConfig" [_config]="widget">
-			</dashboard-widget-wrapper>
+		<div #grid class="grid-stack" *ngIf="widgets">
+			<div class="grid-stack-item" *ngFor="let widget of widgets" [attr.gs-id]="widget.id"
+				[attr.gs-x]="widget.gridItemConfig?.col ? widget.gridItemConfig.col - 1 : null"
+				[attr.gs-y]="widget.gridItemConfig?.row ? widget.gridItemConfig.row - 1 : null"
+				[attr.gs-w]="widget.gridItemConfig?.sizex || 1"
+				[attr.gs-h]="widget.gridItemConfig?.sizey || 1">
+				<div class="grid-stack-item-content">
+					<dashboard-widget-wrapper [_config]="widget">
+					</dashboard-widget-wrapper>
+				</div>
+			</div>
 		</div>
 	</div>
 </div>

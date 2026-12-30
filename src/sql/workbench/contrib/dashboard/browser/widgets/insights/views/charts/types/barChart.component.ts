@@ -10,7 +10,7 @@ import * as chartjs from 'chart.js';
 
 import * as colors from 'vs/platform/theme/common/colorRegistry';
 import { editorLineNumbers } from 'vs/editor/common/core/editorColorRegistry';
-import { ChangeDetectorRef, Inject, forwardRef } from '@angular/core';
+import { ChangeDetectorRef, Inject, forwardRef, Component, ChangeDetectionStrategy } from '@angular/core';
 import { IThemeService, IColorTheme } from 'vs/platform/theme/common/themeService';
 import { IAdsTelemetryService } from 'sql/platform/telemetry/common/telemetry';
 import { customMixin } from 'sql/workbench/contrib/charts/browser/interfaces';
@@ -25,6 +25,12 @@ export interface IBarChartConfig extends IChartConfig {
 	xAxisLabel: string;
 }
 
+// Angular does not inherit the decorator: without its own, the base class is instantiated.
+@Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
+	templateUrl: decodeURI(require.toUrl('../chartInsight.component.html'))
+})
 export default class BarChart extends ChartInsight {
 	protected readonly chartType: ChartType = ChartType.Bar;
 

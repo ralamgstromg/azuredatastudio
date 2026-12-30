@@ -5,7 +5,7 @@
 import 'vs/css!./media/groupLayout';
 
 import {
-	Component, Input, Inject, ChangeDetectorRef, forwardRef,
+	ChangeDetectionStrategy, Component, Input, Inject, ChangeDetectorRef, forwardRef,
 	ElementRef, OnDestroy, AfterViewInit
 } from '@angular/core';
 
@@ -19,6 +19,8 @@ import { IComponent, IComponentDescriptor, IModelStore } from 'sql/platform/dash
 import { ILogService } from 'vs/platform/log/common/log';
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	selector: 'modelview-groupContainer',
 	template: `
 		<div *ngIf="hasHeader()" [class]="getHeaderClass()" (click)="changeState()" (keydown)="onKeyDown($event)" [tabindex]="isCollapsible()? 0 : -1" [attr.role]="isCollapsible() ? 'button' : null" [attr.aria-expanded]="isCollapsible() ? !collapsed : null">

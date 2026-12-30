@@ -5,7 +5,7 @@
 
 import 'vs/css!./controlHostContent';
 
-import { Component, forwardRef, Input, Inject, ChangeDetectorRef, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, forwardRef, Input, Inject, ChangeDetectorRef, ViewChild } from '@angular/core';
 
 import { Event, Emitter } from 'vs/base/common/event';
 import { CommonServiceInterface } from 'sql/workbench/services/bootstrap/browser/commonServiceInterface.service';
@@ -15,6 +15,8 @@ import { memoize } from 'vs/base/common/decorators';
 import { AgentViewComponent } from 'sql/workbench/contrib/jobManagement/browser/agentView.component';
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	templateUrl: decodeURI(require.toUrl('./controlHostContent.component.html')),
 	selector: 'controlhost-content'
 })

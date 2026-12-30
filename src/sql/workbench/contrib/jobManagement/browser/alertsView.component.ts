@@ -8,7 +8,7 @@ import 'vs/css!./media/jobs';
 import * as dom from 'vs/base/browser/dom';
 import * as nls from 'vs/nls';
 import * as azdata from 'azdata';
-import { Component, Inject, forwardRef, ElementRef, ChangeDetectorRef, ViewChild, OnInit, OnDestroy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Inject, forwardRef, ElementRef, ChangeDetectorRef, ViewChild, OnInit, OnDestroy } from '@angular/core';
 import { TabChild } from 'sql/base/browser/ui/panel/tab.component';
 import { Table } from 'sql/base/browser/ui/table/table';
 import { AgentViewComponent } from 'sql/workbench/contrib/jobManagement/browser/agentView.component';
@@ -33,6 +33,8 @@ export const VIEW_SELECTOR: string = 'jobalertsview-component';
 export const ROW_HEIGHT: number = 45;
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	selector: VIEW_SELECTOR,
 	templateUrl: decodeURI(require.toUrl('./alertsView.component.html')),
 	providers: [{ provide: TabChild, useExisting: forwardRef(() => AlertsViewComponent) }],
@@ -66,7 +68,7 @@ export class AlertsViewComponent extends JobManagementView implements OnInit, On
 	private _alertsCacheObject: AlertsCacheObject;
 
 	private _didTabChange: boolean;
-	@ViewChild('jobalertsgrid') _gridEl: ElementRef;
+	@ViewChild('jobalertsgrid', { static: true }) _gridEl: ElementRef;
 
 	public alerts: azdata.AgentAlertInfo[];
 	public override contextAction = NewAlertAction;

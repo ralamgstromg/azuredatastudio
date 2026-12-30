@@ -122,6 +122,8 @@ function generateHandleServerProviderEvent() {
 				outputChannel.appendLine('');
 				outputChannel.appendLine(localize('downloadServiceDoneChannelMsg', "Downloaded {0}", Constants.serviceName));
 				break;
+			case Events.ENTRY_EXTRACTED:
+				break;
 			case Events.LOG_EMITTED:
 				if (args[0] >= LogLevel.Warning) {
 					outputChannel.appendLine(args[1]);

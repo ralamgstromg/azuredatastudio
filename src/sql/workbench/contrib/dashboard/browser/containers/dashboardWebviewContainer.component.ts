@@ -5,7 +5,7 @@
 
 import 'vs/css!./dashboardWebviewContainer';
 
-import { Component, forwardRef, Input, AfterContentInit, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, forwardRef, Input, AfterContentInit, ViewChild } from '@angular/core';
 
 import { Event, Emitter } from 'vs/base/common/event';
 
@@ -15,6 +15,8 @@ import { WebviewContent } from 'sql/workbench/contrib/dashboard/browser/contents
 import { TabChild } from 'sql/base/browser/ui/panel/tab.component';
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	selector: 'dashboard-webview-container',
 	providers: [{ provide: TabChild, useExisting: forwardRef(() => DashboardWebviewContainer) }],
 	template: `
@@ -28,7 +30,7 @@ export class DashboardWebviewContainer extends DashboardTab implements AfterCont
 	private _onResize = new Emitter<void>();
 	public readonly onResize: Event<void> = this._onResize.event;
 
-	@ViewChild(WebviewContent) private _webviewContent: WebviewContent;
+	@ViewChild(WebviewContent, { static: true }) private _webviewContent: WebviewContent;
 	constructor() {
 		super();
 	}

@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import {
-	Component, Input, Inject, ChangeDetectorRef, forwardRef,
+	ChangeDetectionStrategy, Component, Input, Inject, ChangeDetectorRef, forwardRef,
 	ViewChild, ElementRef, OnDestroy, AfterViewInit
 } from '@angular/core';
 import * as azdata from 'azdata';
@@ -16,6 +16,8 @@ import { Separator } from 'sql/base/browser/ui/separator/separator';
 import { ILogService } from 'vs/platform/log/common/log';
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	selector: `modelview-separator`,
 	template: `
 		<div [ngStyle]="CSSStyles" #separator> </div>

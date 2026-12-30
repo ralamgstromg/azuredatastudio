@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import {
-	Component, Input, Inject, ChangeDetectorRef, forwardRef, ViewChild, ElementRef, OnDestroy, AfterViewInit
+	ChangeDetectionStrategy, Component, Input, Inject, ChangeDetectorRef, forwardRef, ViewChild, ElementRef, OnDestroy, AfterViewInit
 } from '@angular/core';
 
 import * as azdata from 'azdata';
@@ -18,6 +18,8 @@ import { IComponent, IComponentDescriptor, IModelStore, ComponentEventType } fro
 import { ILogService } from 'vs/platform/log/common/log';
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	selector: 'modelview-fileBrowserTree',
 	template: `
 		<div #fileBrowserTree [ngStyle]="CSSStyles"></div>

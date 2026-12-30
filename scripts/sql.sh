@@ -47,6 +47,9 @@ function code() {
 	if [[ -n "${WAYLAND_DISPLAY:-}" ]]; then
 		EXTRA_ARGS+=(--disable-features=Vulkan)
 	fi
+	# Azure Monitor's tools service needs OpenSSL 1.1; remove this line to enable the extension again.
+	EXTRA_ARGS+=(--disable-extension=Microsoft.azuremonitor)
+
 	exec "$CODE" . "${EXTRA_ARGS[@]}" "$@" --remote-debugging-port=9222
 }
 

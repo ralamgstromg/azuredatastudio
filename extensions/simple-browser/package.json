@@ -1,5 +1,6 @@
 {
   "name": "simple-browser",
+  "aiKey": "",
   "displayName": "%displayName%",
   "description": "%description%",
   "enabledApiProposals": [

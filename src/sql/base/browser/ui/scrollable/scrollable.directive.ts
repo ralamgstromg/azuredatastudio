@@ -11,6 +11,7 @@ import { getContentHeight, addDisposableListener, EventType, getContentWidth } f
 import { AngularDisposable } from 'sql/base/browser/lifecycle';
 
 @Directive({
+	standalone: false,
 	selector: '[scrollable]'
 })
 export class ScrollableDirective extends AngularDisposable {

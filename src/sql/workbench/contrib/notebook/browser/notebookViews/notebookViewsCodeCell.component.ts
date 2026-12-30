@@ -13,6 +13,7 @@ import { localize } from 'vs/nls';
 export const CODE_SELECTOR: string = 'views-code-cell-component';
 
 @Component({
+	standalone: false,
 	selector: CODE_SELECTOR,
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	templateUrl: decodeURI(require.toUrl('./notebookViewsCodeCell.component.html'))

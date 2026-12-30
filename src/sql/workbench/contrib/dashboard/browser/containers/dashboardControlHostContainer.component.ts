@@ -5,7 +5,7 @@
 
 import 'vs/css!./dashboardControlHostContainer';
 
-import { Component, forwardRef, Input, AfterContentInit, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, forwardRef, Input, AfterContentInit, ViewChild } from '@angular/core';
 
 import { Event, Emitter } from 'vs/base/common/event';
 
@@ -15,6 +15,8 @@ import { ControlHostContent } from 'sql/workbench/contrib/dashboard/browser/cont
 import { TabChild } from 'sql/base/browser/ui/panel/tab.component';
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	selector: 'dashboard-controlhost-container',
 	providers: [{ provide: TabChild, useExisting: forwardRef(() => DashboardControlHostContainer) }],
 	template: `
@@ -29,7 +31,7 @@ export class DashboardControlHostContainer extends DashboardTab implements After
 	private _onResize = new Emitter<void>();
 	public readonly onResize: Event<void> = this._onResize.event;
 
-	@ViewChild(ControlHostContent) private _hostContent: ControlHostContent;
+	@ViewChild(ControlHostContent, { static: true }) private _hostContent: ControlHostContent;
 	constructor() {
 		super();
 	}

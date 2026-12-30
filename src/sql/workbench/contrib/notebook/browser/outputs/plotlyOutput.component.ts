@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 
-import { OnInit, Component, Input, ElementRef, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, OnInit, Component, Input, ElementRef, ViewChild } from '@angular/core';
 import { localize } from 'vs/nls';
 import * as types from 'vs/base/common/types';
 import { AngularDisposable } from 'sql/base/browser/lifecycle';
@@ -31,6 +31,8 @@ interface Figure extends ObjectType {
 
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	selector: PlotlyOutputComponent.SELECTOR,
 	template: `<div #output class="plotly-wrapper"></div>
 		<pre *ngIf="hasError" class="p-Widget jp-RenderedText">{{errorText}}</pre>
@@ -41,7 +43,7 @@ export class PlotlyOutputComponent extends AngularDisposable implements IMimeCom
 
 	private static Plotly?: Promise<typeof Plotly>;
 
-	@ViewChild('output', { read: ElementRef }) private output: ElementRef;
+	@ViewChild('output', { static: true, read: ElementRef }) private output: ElementRef;
 
 	private _initialized: boolean = false;
 	private _rendered: boolean = false;

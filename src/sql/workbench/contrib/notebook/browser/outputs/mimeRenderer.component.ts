@@ -5,13 +5,15 @@
 
 import { IMimeComponent } from 'sql/workbench/contrib/notebook/browser/outputs/mimeRegistry';
 import { AngularDisposable } from 'sql/base/browser/lifecycle';
-import { ElementRef, forwardRef, Inject, Component, OnInit, Input } from '@angular/core';
+import { ChangeDetectionStrategy, ElementRef, forwardRef, Inject, Component, OnInit, Input } from '@angular/core';
 import { MimeModel } from 'sql/workbench/services/notebook/browser/outputs/mimemodel';
 import { INotebookService } from 'sql/workbench/services/notebook/browser/notebookService';
 import { RenderMimeRegistry } from 'sql/workbench/services/notebook/browser/outputs/registry';
 import { localize } from 'vs/nls';
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	selector: MimeRendererComponent.SELECTOR,
 	template: ``
 })

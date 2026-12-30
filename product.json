@@ -48,7 +48,7 @@
 	"recommendedExtensions": [
 		"Microsoft.ai-agents",
 		"Microsoft.mssql",
-		"Microsoft.azuredatastudio-postgresql",
+		"Microsoft.postgresql",
 		"Microsoft.mysql",
 		"Microsoft.azuredatastudio-mysql",
 		"Microsoft.duckdb",
@@ -56,10 +56,7 @@
 		"Microsoft.admin-pack",
 		"Microsoft.admin-tool-ext-win",
 		"Microsoft.agent",
-		"Microsoft.arc",
-		"Microsoft.azcli",
 		"Microsoft.azuredatastudio-mysql",
-		"Microsoft.azuredatastudio-postgresql",
 		"Microsoft.cms",
 		"Microsoft.dacpac",
 		"Microsoft.import",
@@ -69,7 +66,6 @@
 		"Microsoft.query-history",
 		"Microsoft.schema-compare",
 		"Microsoft.sql-assessment",
-		"Microsoft.datavirtualization",
 		"Microsoft.sql-database-projects",
 		"Microsoft.sql-migration",
 		"Microsoft.machine-learning",
@@ -93,7 +89,7 @@
 			"Microsoft.admin-pack"
 		],
 		"postgresql": [
-			"Microsoft.azuredatastudio-postgresql",
+			"Microsoft.postgresql",
 			"Microsoft.query-history",
 			"Microsoft.import",
 			"msrvida.azdata-sanddance"
@@ -154,22 +150,5 @@
 		"version": "0.0.76",
 		"serviceUrl": "https://sqlopsextensions.blob.core.windows.net/marketplace/v1/extensionsGallery.json"
 	},
-	"builtInExtensions": [
-		{
-			"name": "Microsoft.azuredatastudio-postgresql",
-			"version": "0.6.0",
-			"sha256": "db39024d9466c20e8e655852e510368eee03b2db4f725b4d777e603ed7939301",
-			"repo": "https://github.com/microsoft/azuredatastudio-postgresql",
-			"metadata": {
-				"id": "Microsoft.azuredatastudio-postgresql",
-				"publisherId": {
-					"publisherId": "Microsoft",
-					"publisherName": "Microsoft",
-					"displayName": "Microsoft",
-					"flags": "verified"
-				},
-				"publisherDisplayName": "Microsoft"
-			}
-		}
-	]
+	"builtInExtensions": [ ]
 }

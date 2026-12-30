@@ -1,5 +1,6 @@
 {
   "name": "admin-tool-ext-win",
+  "aiKey": "",
   "displayName": "%adminToolExtWin.displayName%",
   "description": "%adminToolExtWin.description%",
   "version": "0.1.3",

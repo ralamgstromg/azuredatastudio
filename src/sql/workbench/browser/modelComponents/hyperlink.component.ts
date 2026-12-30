@@ -5,7 +5,7 @@
 
 import 'vs/css!./media/hyperlink';
 import {
-	Component, Input, Inject, ChangeDetectorRef, forwardRef,
+	ChangeDetectionStrategy, Component, Input, Inject, ChangeDetectorRef, forwardRef,
 	OnDestroy, AfterViewInit, ElementRef
 } from '@angular/core';
 
@@ -24,6 +24,8 @@ import { KeyCode } from 'vs/base/common/keyCodes';
 import { DomEmitter } from 'vs/base/browser/event';
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	selector: 'modelview-hyperlink',
 	template: `<a [href]="url" [title]="getDisplayedTitle()" [attr.aria-label]="ariaLabel" [attr.role]="ariaRole" target="blank" [ngStyle]="CSSStyles" [class]="cssClass">{{label}}</a>`
 })

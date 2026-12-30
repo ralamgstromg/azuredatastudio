@@ -5,7 +5,7 @@
 
 import 'vs/css!./media/radioButton';
 import {
-	Component, Input, Inject, ChangeDetectorRef, forwardRef,
+	ChangeDetectionStrategy, Component, Input, Inject, ChangeDetectorRef, forwardRef,
 	ViewChild, ElementRef, OnDestroy, AfterViewInit
 } from '@angular/core';
 
@@ -17,6 +17,8 @@ import { IComponent, IComponentDescriptor, IModelStore, ComponentEventType } fro
 import { ILogService } from 'vs/platform/log/common/log';
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	selector: 'modelview-radioButton',
 	template: `
 		<div #input [ngStyle]="CSSStyles" class="modelview-radiobutton-container">

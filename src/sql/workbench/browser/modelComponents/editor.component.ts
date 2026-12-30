@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 import 'vs/css!./media/editor';
 import {
-	Component, Input, Inject, ChangeDetectorRef, forwardRef, ElementRef, OnDestroy
+	ChangeDetectionStrategy, Component, Input, Inject, ChangeDetectorRef, forwardRef, ElementRef, OnDestroy
 } from '@angular/core';
 
 import * as azdata from 'azdata';
@@ -28,6 +28,8 @@ import { IModelService } from 'vs/editor/common/services/model';
 // import { ILanguageService } from 'vs/editor/common/languages/language';
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	template: '',
 	selector: 'modelview-editor-component'
 })

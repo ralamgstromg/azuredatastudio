@@ -6,7 +6,7 @@
 import 'vs/css!./media/jobStepsView';
 import * as nls from 'vs/nls';
 import * as dom from 'vs/base/browser/dom';
-import { OnInit, Component, Inject, forwardRef, ElementRef, ViewChild, AfterContentChecked } from '@angular/core';
+import { ChangeDetectionStrategy, OnInit, Component, Inject, forwardRef, ElementRef, ViewChild, AfterContentChecked } from '@angular/core';
 import { attachListStyler } from 'sql/platform/theme/common/vsstyler';
 import { Tree } from 'sql/base/parts/tree/browser/treeImpl';
 import { ScrollbarVisibility } from 'vs/base/common/scrollable';
@@ -30,6 +30,8 @@ import { IAdsTelemetryService } from 'sql/platform/telemetry/common/telemetry';
 export const JOBSTEPSVIEW_SELECTOR: string = 'jobstepsview-component';
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	selector: JOBSTEPSVIEW_SELECTOR,
 	templateUrl: decodeURI(require.toUrl('./jobStepsView.component.html')),
 	providers: [{ provide: TabChild, useExisting: forwardRef(() => JobStepsViewComponent) }],
@@ -42,7 +44,7 @@ export class JobStepsViewComponent extends JobManagementView implements OnInit, 
 	private _treeRenderer = new JobStepsViewRenderer();
 	private _treeFilter = new JobStepsViewFilter();
 
-	@ViewChild('table') private _tableContainer: ElementRef;
+	@ViewChild('table', { static: true }) private _tableContainer: ElementRef;
 
 	constructor(
 		@Inject(forwardRef(() => CommonServiceInterface)) commonService: CommonServiceInterface,

@@ -5,7 +5,7 @@
 
 import 'vs/css!./media/card';
 import 'vs/css!./media/verticalCard';
-import { ChangeDetectorRef, Component, ElementRef, forwardRef, Inject, Input, OnDestroy, QueryList, ViewChildren } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, forwardRef, Inject, Input, OnDestroy, QueryList, ViewChildren } from '@angular/core';
 import * as azdata from 'azdata';
 import { ComponentEventType, IComponent, IComponentDescriptor, IModelStore } from 'sql/platform/dashboard/browser/interfaces';
 import { ComponentBase } from 'sql/workbench/browser/modelComponents/componentBase';
@@ -19,6 +19,8 @@ import { focusBorder, textLinkForeground } from 'vs/platform/theme/common/colorR
 import { IColorTheme, ICssStyleCollector, registerThemingParticipant } from 'vs/platform/theme/common/themeService';
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	templateUrl: decodeURI(require.toUrl('./radioCardGroup.component.html'))
 })
 export default class RadioCardGroup extends ComponentBase<azdata.RadioCardGroupComponentProperties> implements IComponent, OnDestroy {

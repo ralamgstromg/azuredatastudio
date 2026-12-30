@@ -5,7 +5,7 @@
 import 'vs/css!./code';
 import 'vs/css!./media/output';
 
-import { OnInit, Component, Input, Inject, ElementRef, ViewChild, SimpleChange, AfterViewInit, forwardRef, ChangeDetectorRef, ComponentRef } from '@angular/core';
+import { ChangeDetectionStrategy, OnInit, Component, Input, Inject, ElementRef, ViewChild, SimpleChange, AfterViewInit, forwardRef, ChangeDetectorRef, ComponentRef } from '@angular/core';
 import * as Mark from 'mark.js';
 import { Event } from 'vs/base/common/event';
 import { nb } from 'azdata';
@@ -31,6 +31,8 @@ const GRID_CLASS = '[class="grid-canvas"]';
 const componentRegistry = <IMimeComponentRegistry>Registry.as(Extensions.MimeComponentContribution);
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	selector: OUTPUT_SELECTOR,
 	templateUrl: decodeURI(require.toUrl('./output.component.html'))
 })

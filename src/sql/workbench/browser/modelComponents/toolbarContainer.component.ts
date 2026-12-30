@@ -5,7 +5,7 @@
 import 'vs/css!./media/toolbarLayout';
 
 import {
-	Component, Input, Inject, ChangeDetectorRef, forwardRef,
+	ChangeDetectionStrategy, Component, Input, Inject, ChangeDetectorRef, forwardRef,
 	ElementRef, OnDestroy, AfterViewInit
 } from '@angular/core';
 
@@ -32,6 +32,8 @@ export class ToolbarItem {
 }
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	selector: 'modelview-toolbarContainer',
 	template: `
 		<div #container *ngIf="items" [class]="toolbarClass" [ngStyle]="CSSStyles">

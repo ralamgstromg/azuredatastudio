@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import {
-	Component, Input, Inject, ChangeDetectorRef, forwardRef,
+	ChangeDetectionStrategy, Component, Input, Inject, ChangeDetectorRef, forwardRef,
 	ViewChild, ElementRef, OnDestroy, AfterViewInit
 } from '@angular/core';
 
@@ -18,6 +18,8 @@ import { Slider } from 'sql/base/browser/ui/slider/slider';
 import { convertSize } from 'sql/base/browser/dom';
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	selector: 'modelview-slider',
 	template: `
 			<div #slider [ngStyle]="CSSStyles"></div>

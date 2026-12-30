@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Component, forwardRef, Input, OnInit, Inject, ChangeDetectorRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, forwardRef, Input, OnInit, Inject, ChangeDetectorRef } from '@angular/core';
 
 import { Event, Emitter } from 'vs/base/common/event';
 import { addDisposableListener, EventType } from 'vs/base/browser/dom';
@@ -18,6 +18,8 @@ import * as azdata from 'azdata';
 import { ILogService } from 'vs/platform/log/common/log';
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	selector: 'modelview-content',
 	template: `
 	<div *ngIf="rootDescriptor" style="width: 100%; height: 100%;">

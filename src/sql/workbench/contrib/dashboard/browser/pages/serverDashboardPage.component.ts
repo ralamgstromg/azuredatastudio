@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { OnInit, Inject, forwardRef, ChangeDetectorRef, ElementRef } from '@angular/core';
+import { OnInit, Inject, forwardRef, ChangeDetectorRef, ElementRef, Component, ChangeDetectionStrategy } from '@angular/core';
 
 import { DashboardPage } from 'sql/workbench/contrib/dashboard/browser/core/dashboardPage.component';
 import { BreadcrumbClass } from 'sql/workbench/contrib/dashboard/browser/services/breadcrumb.service';
@@ -26,6 +26,13 @@ import { IWorkbenchThemeService } from 'vs/workbench/services/themes/common/work
 import { IInstantiationService } from 'vs/platform/instantiation/common/instantiation';
 import { IExtensionService } from 'vs/workbench/services/extensions/common/extensions';
 
+// Angular does not inherit the decorator: without its own, the base class is instantiated.
+@Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
+	selector: 'dashboard-page',
+	templateUrl: decodeURI(require.toUrl('../core/dashboardPage.component.html'))
+})
 export class ServerDashboardPage extends DashboardPage implements OnInit {
 	protected propertiesWidget: WidgetConfig = {
 		name: nls.localize('serverPageName', "Server Properties"),

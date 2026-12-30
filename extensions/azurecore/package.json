@@ -1,5 +1,6 @@
 {
   "name": "azurecore",
+  "aiKey": "",
   "displayName": "%azure.displayName%",
   "description": "%azure.description%",
   "version": "0.1.0",

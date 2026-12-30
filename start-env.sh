@@ -175,7 +175,7 @@ info "2/6 Instalando paquetes npm (root, build, extensions y motores BD)..."
 VSCODE_SKIP_EXTENSIONS_INSTALL=1 npm install --legacy-peer-deps
 npm --prefix build install --legacy-peer-deps
 npm --prefix extensions install --legacy-peer-deps
-for ext_dir in extensions/mysql extensions/duckdb extensions/sqlite; do
+for ext_dir in extensions/postgresql extensions/mysql extensions/duckdb extensions/sqlite; do
 	if [ -f "$ext_dir/package.json" ]; then
 		info "  -> $ext_dir"
 		npm --prefix "$ext_dir" install --legacy-peer-deps
@@ -221,6 +221,7 @@ if [ "$SKIP_COMPILE" = false ]; then
 	info "6/6 Compilando build/, extensiones integradas y cliente completo (out/)..."
 	export NODE_OPTIONS="${NODE_OPTIONS:---max-old-space-size=8192}"
 	npm --prefix build run compile
+	npm --prefix extensions/postgresql run compile
 	npm --prefix extensions/mysql run compile
 	npm --prefix extensions/duckdb run compile
 	npm --prefix extensions/sqlite run compile

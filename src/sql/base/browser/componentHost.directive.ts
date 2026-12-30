@@ -6,6 +6,7 @@
 import { Directive, ViewContainerRef, Inject, forwardRef } from '@angular/core';
 
 @Directive({
+	standalone: false,
 	selector: '[component-host]',
 })
 export class ComponentHostDirective {

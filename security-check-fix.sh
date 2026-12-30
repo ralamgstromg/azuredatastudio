@@ -58,7 +58,7 @@ add_report ""
 # --- Stage 1: npm Dependencies ---
 info "1/5 Auditando dependencias npm..."
 add_report "## 1. Dependencias npm"
-AUDIT_DIRS=("." "build" "extensions" "extensions/mysql" "extensions/duckdb" "extensions/sqlite" "test/automation" "test/smoke")
+AUDIT_DIRS=("." "build" "extensions" "extensions/postgresql" "extensions/mysql" "extensions/duckdb" "extensions/sqlite" "test/automation" "test/smoke")
 
 for dir in "${AUDIT_DIRS[@]}"; do
 	if [ ! -f "$dir/package.json" ] || [ ! -f "$dir/package-lock.json" ]; then
@@ -116,7 +116,7 @@ else
 	add_report "- tsec/eslint: SKIPPED"
 fi
 
-DANGEROUS_HITS="$(grep -rnE "rejectUnauthorized\s*:\s*false" src/sql/ extensions/mysql/src/ extensions/duckdb/src/ extensions/sqlite/src/ extensions/ai-agents/src/ docker/ 2>/dev/null || true)"
+DANGEROUS_HITS="$(grep -rnE "rejectUnauthorized\s*:\s*false" src/sql/ extensions/postgresql/src/ extensions/mysql/src/ extensions/duckdb/src/ extensions/sqlite/src/ extensions/ai-agents/src/ docker/ 2>/dev/null || true)"
 if [ -n "$DANGEROUS_HITS" ]; then
 	fail "  Se detecto rejectUnauthorized: false:"
 	printf '%s\n' "$DANGEROUS_HITS"
@@ -127,7 +127,7 @@ else
 	add_report "- rejectUnauthorized:false: PASS"
 fi
 
-EVAL_HITS="$(grep -rnE "\beval\s*\(|new\s+Function\s*\(" extensions/mysql/src/ extensions/duckdb/src/ extensions/sqlite/src/ extensions/ai-agents/src/ docker/ 2>/dev/null || true)"
+EVAL_HITS="$(grep -rnE "\beval\s*\(|new\s+Function\s*\(" extensions/postgresql/src/ extensions/mysql/src/ extensions/duckdb/src/ extensions/sqlite/src/ extensions/ai-agents/src/ docker/ 2>/dev/null || true)"
 if [ -n "$EVAL_HITS" ]; then
 	fail "  Se detecto eval()/new Function():"
 	printf '%s\n' "$EVAL_HITS"
@@ -159,7 +159,7 @@ elif command -v trufflehog >/dev/null 2>&1; then
 	ok "  trufflehog disponible (ejecutar 'trufflehog filesystem .' para escaneo profundo)"
 	add_report "- trufflehog: AVAILABLE"
 else
-	KEY_HITS="$(grep -rnE "BEGIN (RSA|EC|DSA|OPENSSH|PRIVATE) KEY" extensions/mysql/src/ extensions/duckdb/src/ extensions/sqlite/src/ extensions/ai-agents/src/ docker/ 2>/dev/null || true)"
+	KEY_HITS="$(grep -rnE "BEGIN (RSA|EC|DSA|OPENSSH|PRIVATE) KEY" extensions/postgresql/src/ extensions/mysql/src/ extensions/duckdb/src/ extensions/sqlite/src/ extensions/ai-agents/src/ docker/ 2>/dev/null || true)"
 	if [ -n "$KEY_HITS" ]; then
 		fail "  Llave privada detectada en codigo:"
 		printf '%s\n' "$KEY_HITS"

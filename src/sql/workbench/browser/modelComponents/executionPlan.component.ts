@@ -5,7 +5,7 @@
 
 import * as azdata from 'azdata';
 import { ContainerBase } from 'sql/workbench/browser/modelComponents/componentBase';
-import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, forwardRef, Inject, Input, OnDestroy, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, AfterViewInit, ChangeDetectorRef, Component, ElementRef, forwardRef, Inject, Input, OnDestroy, ViewChild } from '@angular/core';
 import { IComponent, IComponentDescriptor, IModelStore } from 'sql/platform/dashboard/browser/interfaces';
 import { ILogService } from 'vs/platform/log/common/log';
 import { IInstantiationService } from 'vs/platform/instantiation/common/instantiation';
@@ -14,6 +14,8 @@ import { equals } from 'vs/base/common/objects';
 import * as DOM from 'vs/base/browser/dom';
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	selector: 'modelview-executionplan',
 	templateUrl: decodeURI(require.toUrl('./executionPlan.component.html'))
 })

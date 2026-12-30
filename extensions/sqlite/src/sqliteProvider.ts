@@ -68,6 +68,44 @@ function makeColumnMetadata(escapedName: string, defaultValue: string, ordinal: 
 	};
 }
 
+// Comments, quoted text and identifiers may contain ";", so they are consumed as single tokens.
+const sqlToken = /(?<comment>--[^\n]*|\/\*[\s\S]*?(?:\*\/|$))|'(?:[^']|'')*'?|"(?:[^"]|"")*"?|`[^`]*`?|\[[^\]]*\]?|;|[^'"`\[;\-\/]+|[\s\S]/g;
+
+function splitStatements(db: Database.Database, script: string): string[] {
+	const statements: string[] = [];
+	let sql = '';
+	let code = ''; // `sql` without its comments
+	const flush = () => {
+		if (code.replace(/;/g, '').trim()) {
+			statements.push(sql.trim());
+		}
+		sql = code = '';
+	};
+	for (const match of script.matchAll(sqlToken)) {
+		sql += match[0];
+		code += match.groups?.comment ? ' ' : match[0];
+		// A trigger body holds its own ";": the statement is only complete at its END.
+		if (match[0] === ';' && (!/^\s*create\s+(temp\s+|temporary\s+)?trigger\b/i.test(code) || isCompleteTrigger(db, sql, code))) {
+			flush();
+		}
+	}
+	flush();
+	return statements;
+}
+
+function isCompleteTrigger(db: Database.Database, sql: string, code: string): boolean {
+	if (!/\bend\s*;$/i.test(code)) {
+		return false;
+	}
+	try {
+		db.prepare(sql);
+		return true;
+	} catch (err) {
+		// "END" may close a CASE expression inside the body. Any other error is reported when the trigger runs.
+		return !/incomplete input/i.test(String(err));
+	}
+}
+
 export class SqliteDataProvider implements
 	azdata.ConnectionProvider,
 	azdata.QueryProvider,
@@ -78,7 +116,7 @@ export class SqliteDataProvider implements
 
 	private readonly connections = new Map<string, ActiveConnection>();
 	private readonly sessions = new Map<string, { connInfo: azdata.ConnectionInfo; uri: string }>();
-	private readonly queryResults = new Map<string, QueryResultCache>();
+	private readonly queryResults = new Map<string, QueryResultCache[]>();
 
 	private readonly onConnectionCompleteEmitter = new vscode.EventEmitter<azdata.ConnectionInfoSummary>();
 	private readonly onIntelliSenseCacheCompleteEmitter = new vscode.EventEmitter<string>();
@@ -94,12 +132,18 @@ export class SqliteDataProvider implements
 	private readonly onSessionDisconnectedEmitter = new vscode.EventEmitter<azdata.ObjectExplorerSession>();
 	private readonly onExpandCompletedEmitter = new vscode.EventEmitter<azdata.ObjectExplorerExpandInfo>();
 
+	/** Result of the last statement in `query`. */
 	private runSql(db: Database.Database, query: string): azdata.SimpleExecuteResult {
-		const trimmed = query.trim();
-		if (!trimmed) {
-			return { rowCount: 0, columnInfo: [], rows: [] };
-		}
-		const stmt = db.prepare(trimmed);
+		return this.runStatements(db, query).pop() ?? { rowCount: 0, columnInfo: [], rows: [] };
+	}
+
+	/** `prepare` takes a single statement, so run a script one statement at a time. */
+	private runStatements(db: Database.Database, query: string): azdata.SimpleExecuteResult[] {
+		return splitStatements(db, query).map(sql => this.runStatement(db, sql));
+	}
+
+	private runStatement(db: Database.Database, sql: string): azdata.SimpleExecuteResult {
+		const stmt = db.prepare(sql);
 		if (stmt.reader) {
 			const cols = stmt.columns().map(c => makeDbColumn(c.name, c.type || 'unknown', true));
 			const rawRows = stmt.all() as Array<Record<string, unknown>>;
@@ -229,12 +273,13 @@ export class SqliteDataProvider implements
 		return { messages: '' };
 	}
 
-	public async runQuery(ownerUri: string, selection: azdata.ISelectionData): Promise<void> {
+	public async runQuery(ownerUri: string, selection: azdata.ISelectionData | undefined): Promise<void> {
 		const doc = vscode.workspace.textDocuments.find(d => d.uri.toString() === ownerUri);
 		let queryText = '';
 		if (doc) {
-			const range = new vscode.Range(selection.startLine, selection.startColumn, selection.endLine, selection.endColumn);
-			queryText = range.isEmpty ? doc.getText() : doc.getText(range);
+			// ADS sends no selection when the whole editor is run.
+			const range = selection && new vscode.Range(selection.startLine, selection.startColumn, selection.endLine, selection.endColumn);
+			queryText = !range || range.isEmpty ? doc.getText() : doc.getText(range);
 		}
 		await this.runQueryString(ownerUri, queryText);
 	}
@@ -261,23 +306,19 @@ export class SqliteDataProvider implements
 			if (!active) {
 				throw new Error('No active SQLite connection for this URI.');
 			}
-			const res = this.runSql(active.db, queryString);
+			const results = this.runStatements(active.db, queryString);
 			const end = new Date().toISOString();
-			const resultSetSummary: azdata.ResultSetSummary = {
-				id: 0,
-				batchId: 0,
-				rowCount: res.rowCount,
-				columnInfo: res.columnInfo,
-				complete: true
-			};
-			this.queryResults.set(ownerUri, { columnInfo: res.columnInfo, rows: res.rows });
-			batchSummary.resultSetSummaries = [resultSetSummary];
+			this.queryResults.set(ownerUri, results.map(r => ({ columnInfo: r.columnInfo, rows: r.rows })));
 			batchSummary.executionEnd = end;
-			this.onResultSetAvailableEmitter.fire({ ownerUri, resultSetSummary });
-			this.onResultSetUpdatedEmitter.fire({ ownerUri, resultSetSummary });
-			this.onMessageEmitter.fire({
-				ownerUri,
-				message: { batchId: 0, isError: false, time: end, message: `(${res.rowCount} row(s) returned)` }
+			results.forEach((res, id) => {
+				const resultSetSummary: azdata.ResultSetSummary = { id, batchId: 0, rowCount: res.rowCount, columnInfo: res.columnInfo, complete: true };
+				batchSummary.resultSetSummaries!.push(resultSetSummary);
+				this.onResultSetAvailableEmitter.fire({ ownerUri, resultSetSummary });
+				this.onResultSetUpdatedEmitter.fire({ ownerUri, resultSetSummary });
+				this.onMessageEmitter.fire({
+					ownerUri,
+					message: { batchId: 0, isError: false, time: end, message: `(${res.rowCount} row(s) returned)` }
+				});
 			});
 			this.onBatchCompleteEmitter.fire({ ownerUri, batchSummary });
 			this.onQueryCompleteEmitter.fire({ ownerUri, batchSummaries: [batchSummary] });
@@ -307,7 +348,7 @@ export class SqliteDataProvider implements
 	}
 
 	public async getQueryRows(rowData: azdata.QueryExecuteSubsetParams): Promise<azdata.QueryExecuteSubsetResult> {
-		const cached = this.queryResults.get(rowData.ownerUri);
+		const cached = this.queryResults.get(rowData.ownerUri)?.[rowData.resultSetIndex];
 		if (!cached) {
 			return { message: '', resultSubset: { rowCount: 0, rows: [] } };
 		}

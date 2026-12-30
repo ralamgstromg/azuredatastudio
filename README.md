@@ -29,7 +29,7 @@ Fork modernizado de Azure Data Studio orientado a productividad multi-motor y pr
 | Motor | Proveedor / Ubicación | Notas |
 | :--- | :--- | :--- |
 | **SQL Server** | `extensions/mssql` | Incluye por defecto `query-history`, `import`, `schema-compare`, `sql-database-projects` y `dacpac`. |
-| **PostgreSQL** | `Microsoft.azuredatastudio-postgresql@0.6.0` | Descargada desde GitHub Releases con verificación SHA-256 (`product.json` → `builtInExtensions`). |
+| **PostgreSQL** | `extensions/postgresql` | Proveedor nativo `azdata` basado en `postgres` (postgres.js) + `sql-formatter`. |
 | **MySQL** | `extensions/mysql` | Proveedor nativo `azdata` basado en `mysql2` + `sql-formatter`. |
 | **DuckDB** | `extensions/duckdb` | Proveedor nativo `azdata` basado en `@duckdb/node-api` + `sql-formatter` (`.duckdb`, `:memory:`, Parquet/CSV/JSON). |
 | **SQLite** | `extensions/sqlite` | Proveedor nativo `azdata` basado en `better-sqlite3` + `sql-formatter` (`.sqlite`, `.sqlite3`, `.db`, `:memory:`). |
@@ -109,6 +109,7 @@ El script unificado `./start-env.sh` valida prerrequisitos, instala dependencias
 npm --prefix build run compile
 
 # Compilar extensiones integradas
+npm --prefix extensions/postgresql run compile
 npm --prefix extensions/mysql run compile
 npm --prefix extensions/duckdb run compile
 npm --prefix extensions/sqlite run compile

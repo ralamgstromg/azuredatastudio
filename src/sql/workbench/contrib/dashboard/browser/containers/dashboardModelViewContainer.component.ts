@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Component, forwardRef, Input, AfterContentInit, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, forwardRef, Input, AfterContentInit, ViewChild } from '@angular/core';
 
 import { Event, Emitter } from 'vs/base/common/event';
 
@@ -13,6 +13,8 @@ import { ModelViewContent } from 'sql/workbench/browser/modelComponents/modelVie
 import { TabChild } from 'sql/base/browser/ui/panel/tab.component';
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	selector: 'dashboard-modelview-container',
 	providers: [{ provide: TabChild, useExisting: forwardRef(() => DashboardModelViewContainer) }],
 	template: `
@@ -26,7 +28,7 @@ export class DashboardModelViewContainer extends DashboardTab implements AfterCo
 	private _onResize = new Emitter<void>();
 	public readonly onResize: Event<void> = this._onResize.event;
 
-	@ViewChild(ModelViewContent) private _modelViewContent: ModelViewContent;
+	@ViewChild(ModelViewContent, { static: true }) private _modelViewContent: ModelViewContent;
 	constructor() {
 		super();
 	}

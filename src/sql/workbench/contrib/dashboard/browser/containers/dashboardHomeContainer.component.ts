@@ -6,7 +6,7 @@
 import 'vs/css!./dashboardHomeContainer';
 import * as DOM from 'vs/base/browser/dom';
 
-import { Component, forwardRef, Input, ChangeDetectorRef, Inject, ViewChild, ElementRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, forwardRef, Input, ChangeDetectorRef, Inject, ViewChild, ElementRef } from '@angular/core';
 
 import { DashboardWidgetContainer } from 'sql/workbench/contrib/dashboard/browser/containers/dashboardWidgetContainer.component';
 import { WidgetConfig } from 'sql/workbench/contrib/dashboard/browser/core/dashboardWidget';
@@ -23,6 +23,8 @@ import { contrastBorder } from 'vs/platform/theme/common/colorRegistry';
 import { DASHBOARD_BORDER } from 'sql/workbench/common/theme';
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	selector: 'dashboard-home-container',
 	providers: [{ provide: TabChild, useExisting: forwardRef(() => DashboardHomeContainer) }],
 	template: `
@@ -41,7 +43,7 @@ import { DASHBOARD_BORDER } from 'sql/workbench/common/theme';
 export class DashboardHomeContainer extends DashboardWidgetContainer {
 	@Input() private properties: WidgetConfig;
 	@ViewChild('propertiesClass') private _propertiesClass: DashboardWidgetWrapper;
-	@ViewChild('propertiesContainer') private _propertiesContainer: ElementRef;
+	@ViewChild('propertiesContainer', { static: true }) private _propertiesContainer: ElementRef;
 
 	constructor(
 		@Inject(forwardRef(() => ChangeDetectorRef)) _cd: ChangeDetectorRef,

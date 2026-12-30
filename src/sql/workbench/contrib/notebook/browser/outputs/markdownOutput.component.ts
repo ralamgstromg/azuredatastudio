@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { OnInit, Component, Input, Inject, ElementRef, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, OnInit, Component, Input, Inject, ElementRef, ViewChild } from '@angular/core';
 import { AngularDisposable } from 'sql/base/browser/lifecycle';
 import { IMimeComponent } from 'sql/workbench/contrib/notebook/browser/outputs/mimeRegistry';
 import { IInstantiationService } from 'vs/platform/instantiation/common/instantiation';
@@ -13,13 +13,15 @@ import { ICellModel } from 'sql/workbench/services/notebook/browser/models/model
 import { URI } from 'vs/base/common/uri';
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	selector: MarkdownOutputComponent.SELECTOR,
 	templateUrl: decodeURI(require.toUrl('./markdownOutput.component.html'))
 })
 export class MarkdownOutputComponent extends AngularDisposable implements IMimeComponent, OnInit {
 	public static readonly SELECTOR: string = 'markdown-output';
 
-	@ViewChild('output', { read: ElementRef }) private output: ElementRef;
+	@ViewChild('output', { static: true, read: ElementRef }) private output: ElementRef;
 
 	private _lastTrustedMode: boolean;
 

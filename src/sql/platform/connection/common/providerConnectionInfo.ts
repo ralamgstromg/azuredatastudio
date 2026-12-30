@@ -142,7 +142,11 @@ export class ProviderConnectionInfo implements azdata.ConnectionInfo {
 			if (this.serverCapabilities.connectionOptions?.find(option => option.specialValueType === ConnectionOptionSpecialType.databaseName)) {
 				title += `, ${this.databaseName || '<default>'}`;
 			}
-			title += ` (${this.userName || this.authenticationType})`;
+			// Providers without credentials (file databases) have neither.
+			const identity = this.userName || this.authenticationType;
+			if (identity) {
+				title += ` (${identity})`;
+			}
 		}
 		return title;
 	}
@@ -188,7 +192,10 @@ export class ProviderConnectionInfo implements azdata.ConnectionInfo {
 		}
 
 		let optionMetadata = this.serverCapabilities.connectionOptions.find(
-			option => option.specialValueType === ConnectionOptionSpecialType.password)!; // i guess we are going to assume there is a password field
+			option => option.specialValueType === ConnectionOptionSpecialType.password);
+		if (!optionMetadata) {
+			return false;
+		}
 		let isPasswordRequired = optionMetadata.isRequired;
 		if (this.providerName === Constants.mssqlProviderName) {
 			isPasswordRequired = this.authenticationType === Constants.AuthenticationType.SqlLogin && optionMetadata.isRequired;

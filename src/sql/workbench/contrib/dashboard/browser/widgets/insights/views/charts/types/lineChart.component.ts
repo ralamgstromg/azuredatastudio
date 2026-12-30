@@ -8,7 +8,7 @@ import * as chartjs from 'chart.js';
 
 import BarChart, { IBarChartConfig } from './barChart.component';
 import { defaultChartConfig } from 'sql/workbench/contrib/dashboard/browser/widgets/insights/views/charts/interfaces';
-import { ChangeDetectorRef, Inject, forwardRef } from '@angular/core';
+import { ChangeDetectorRef, Inject, forwardRef, Component, ChangeDetectionStrategy } from '@angular/core';
 import { IThemeService } from 'vs/platform/theme/common/themeService';
 import { DataType, ChartType } from 'sql/workbench/contrib/charts/browser/interfaces';
 import { values } from 'vs/base/common/collections';
@@ -20,6 +20,12 @@ export interface ILineConfig extends IBarChartConfig {
 
 const defaultLineConfig = mixin(deepClone(defaultChartConfig), { dataType: 'number' }) as ILineConfig;
 
+// Angular does not inherit the decorator: without its own, the base class is instantiated.
+@Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
+	templateUrl: decodeURI(require.toUrl('../chartInsight.component.html'))
+})
 export default class LineChart extends BarChart {
 	protected override readonly chartType: ChartType = ChartType.Line;
 	protected override _config: ILineConfig;

@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 import 'vs/css!./media/webview';
 import {
-	Component, Input, Inject, ChangeDetectorRef, forwardRef, ElementRef, OnDestroy
+	ChangeDetectionStrategy, Component, Input, Inject, ChangeDetectorRef, forwardRef, ElementRef, OnDestroy
 } from '@angular/core';
 
 import * as azdata from 'azdata';
@@ -34,6 +34,8 @@ interface WebViewProperties extends azdata.WebViewProperties {
 }
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	template: '',
 	selector: 'modelview-webview-component'
 })

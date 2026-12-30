@@ -2867,11 +2867,6 @@ ajv@^8.20.0:
     json-schema-traverse "^1.0.0"
     require-from-string "^2.0.2"
 
-angular2-grid@^4.0.0:
-  version "4.0.0"
-  resolved "https://registry.npmjs.org/angular2-grid/-/angular2-grid-4.0.0.tgz"
-  integrity sha512-MKe6M0ITHQDNM9YdncjI8Os7duW/piq8nVbZMeVgIxrVcq3f3t4bifTh6UC6mG1clLiV1KGjLzK5Ib9VDhizgg==
-
 ansi_up@^6.0.6:
   version "6.0.6"
   resolved "https://registry.npmjs.org/ansi_up/-/ansi_up-6.0.6.tgz"

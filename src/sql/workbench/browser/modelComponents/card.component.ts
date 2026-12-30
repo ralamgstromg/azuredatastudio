@@ -5,7 +5,7 @@
 import 'vs/css!./media/legacycard';
 
 import {
-	Component, Input, Inject, ChangeDetectorRef, forwardRef, ElementRef, OnDestroy, ViewChild
+	ChangeDetectionStrategy, Component, Input, Inject, ChangeDetectorRef, forwardRef, ElementRef, OnDestroy, ViewChild
 } from '@angular/core';
 
 import * as azdata from 'azdata';
@@ -58,6 +58,8 @@ export enum CardType {
 }
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	templateUrl: decodeURI(require.toUrl('./card.component.html'))
 })
 export default class CardComponent extends ComponentWithIconBase<azdata.CardProperties> implements IComponent, OnDestroy {

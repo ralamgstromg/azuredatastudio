@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Component, Input, Inject, forwardRef, ElementRef, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input, Inject, forwardRef, ElementRef, OnInit } from '@angular/core';
 
 import { getContentHeight, getContentWidth, Dimension } from 'vs/base/browser/dom';
 import { Disposable } from 'vs/base/common/lifecycle';
@@ -17,6 +17,8 @@ import { IComponentContextService } from 'sql/workbench/services/componentContex
 import { defaultTableStyles } from 'sql/platform/theme/browser/defaultStyles';
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	template: ''
 })
 export default class TableInsight extends Disposable implements IInsightsView, OnInit {

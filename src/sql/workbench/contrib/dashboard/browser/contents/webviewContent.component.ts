@@ -5,7 +5,7 @@
 
 import 'vs/css!./webviewContent';
 
-import { Component, forwardRef, Input, OnInit, Inject, ElementRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, forwardRef, Input, OnInit, Inject, ElementRef } from '@angular/core';
 
 import { Event, Emitter } from 'vs/base/common/event';
 import { IDisposable } from 'vs/base/common/lifecycle';
@@ -20,6 +20,8 @@ import * as azdata from 'azdata';
 import { IWebviewElement, IWebviewService } from 'vs/workbench/contrib/webview/browser/webview';
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	template: '',
 	selector: 'webview-content'
 })

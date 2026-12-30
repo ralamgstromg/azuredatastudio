@@ -8,7 +8,7 @@ import 'vs/css!./media/jobs';
 import * as dom from 'vs/base/browser/dom';
 import * as azdata from 'azdata';
 import * as nls from 'vs/nls';
-import { Component, Inject, forwardRef, ElementRef, ChangeDetectorRef, ViewChild, OnInit, OnDestroy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Inject, forwardRef, ElementRef, ChangeDetectorRef, ViewChild, OnInit, OnDestroy } from '@angular/core';
 import { Table } from 'sql/base/browser/ui/table/table';
 import { AgentViewComponent } from 'sql/workbench/contrib/jobManagement/browser/agentView.component';
 import { IJobManagementService } from 'sql/workbench/services/jobManagement/common/interfaces';
@@ -33,6 +33,8 @@ export const VIEW_SELECTOR: string = 'jobproxiesview-component';
 export const ROW_HEIGHT: number = 45;
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	selector: VIEW_SELECTOR,
 	templateUrl: decodeURI(require.toUrl('./proxiesView.component.html')),
 	providers: [{ provide: TabChild, useExisting: forwardRef(() => ProxiesViewComponent) }],
@@ -69,7 +71,7 @@ export class ProxiesViewComponent extends JobManagementView implements OnInit, O
 	public override readonly contextAction = NewProxyAction;
 
 	private _didTabChange: boolean;
-	@ViewChild('proxiesgrid') _gridEl: ElementRef;
+	@ViewChild('proxiesgrid', { static: true }) _gridEl: ElementRef;
 
 	constructor(
 		@Inject(forwardRef(() => ChangeDetectorRef)) private _cd: ChangeDetectorRef,

@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import {
-	Component, ContentChildren, QueryList, Inject, forwardRef, NgZone,
+	ChangeDetectionStrategy, Component, ContentChildren, QueryList, Inject, forwardRef, NgZone,
 	Input, EventEmitter, Output, ViewChild, ElementRef, ChangeDetectorRef, ViewChildren
 } from '@angular/core';
 
@@ -48,6 +48,8 @@ const defaultOptions: IPanelOptions = {
 let idPool = 0;
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	selector: 'panel',
 	template: `
 		<div #rootContainer class="tabbedPanel fullsize" [ngClass]="_options.layout === NavigationBarLayout.vertical ? 'vertical' : 'horizontal'">
@@ -94,7 +96,7 @@ export class PanelComponent extends Disposable {
 	}
 
 	@Input() public actions?: Array<Action>;
-	@ContentChildren(TabComponent) private readonly _tabs!: QueryList<TabComponent>;
+	@ContentChildren(TabComponent, { descendants: true }) private readonly _tabs!: QueryList<TabComponent>;
 	@ViewChildren(TabHeaderComponent) private readonly _tabHeaders!: QueryList<TabHeaderComponent>;
 	@ViewChild(ScrollableDirective) private scrollable?: ScrollableDirective;
 
@@ -112,7 +114,7 @@ export class PanelComponent extends Disposable {
 	protected NavigationBarLayout = NavigationBarLayout; // used by angular template
 
 	@ViewChild('panelActionbar', { read: ElementRef }) private _actionbarRef!: ElementRef;
-	@ViewChild('rootContainer', { read: ElementRef }) private _rootContainer!: ElementRef;
+	@ViewChild('rootContainer', { static: true, read: ElementRef }) private _rootContainer!: ElementRef;
 
 	constructor(
 		@Inject(forwardRef(() => NgZone)) private _zone: NgZone,

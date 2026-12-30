@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 import 'vs/css!./media/image';
 import {
-	Component, Input, Inject, ChangeDetectorRef, forwardRef,
+	ChangeDetectionStrategy, Component, Input, Inject, ChangeDetectorRef, forwardRef,
 	OnDestroy, AfterViewInit, ElementRef, ViewChild
 } from '@angular/core';
 
@@ -15,6 +15,8 @@ import { IComponent, IComponentDescriptor, IModelStore } from 'sql/platform/dash
 import { ILogService } from 'vs/platform/log/common/log';
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	selector: 'modelview-image',
 	template: `
 		<div #imageContainer role="img" [ngStyle]="CSSStyles" [title]="title">`

@@ -12,13 +12,10 @@ const os = require('os');
 const extensionList = [
 	'admin-tool-ext-win',
 	'agent',
-	'arc',
-	'azcli',
 	'azurecore',
 	'cms',
 	'dacpac',
 	'data-workspace',
-	'datavirtualization',
 	'import',
 	'machine-learning',
 	//'mssql',

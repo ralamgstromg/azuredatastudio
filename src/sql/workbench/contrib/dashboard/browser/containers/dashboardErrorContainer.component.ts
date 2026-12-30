@@ -5,7 +5,7 @@
 
 import 'vs/css!./dashboardErrorContainer';
 
-import { Component, Inject, Input, forwardRef, ViewChild, ElementRef, ChangeDetectorRef, AfterViewInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Inject, Input, forwardRef, ViewChild, ElementRef, ChangeDetectorRef, AfterViewInit } from '@angular/core';
 
 import { TabConfig } from 'sql/workbench/contrib/dashboard/browser/core/dashboardWidget';
 import { DashboardTab } from 'sql/workbench/contrib/dashboard/browser/core/interfaces';
@@ -15,6 +15,8 @@ import { Event, Emitter } from 'vs/base/common/event';
 import * as nls from 'vs/nls';
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	selector: 'dashboard-error-container',
 	providers: [{ provide: TabChild, useExisting: forwardRef(() => DashboardErrorContainer) }],
 	template: `

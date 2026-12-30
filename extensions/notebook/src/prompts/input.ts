@@ -5,8 +5,6 @@ import { window, InputBoxOptions } from 'vscode';
 import Prompt from './prompt';
 import EscapeException from './escapeException';
 
-const figures = require('figures');
-
 export default class InputPrompt extends Prompt {
 
 	protected _options: InputBoxOptions;
@@ -46,7 +44,7 @@ export default class InputPrompt extends Prompt {
 				const validationError = this._question.validate ? this._question.validate(result || '') : undefined;
 
 				if (validationError) {
-					this._question.default = new Error(`${figures.warning} ${validationError}`);
+					this._question.default = new Error(`⚠ ${validationError}`);
 
 					return this.render();
 				}

@@ -6,7 +6,7 @@
 import 'vs/css!./stdin';
 
 import {
-	Component, Input, Inject,
+	ChangeDetectionStrategy, Component, Input, Inject,
 	ViewChild, ElementRef, AfterViewInit, HostListener
 } from '@angular/core';
 import { nb } from 'azdata';
@@ -26,6 +26,8 @@ import { getInputBoxStyle } from 'vs/platform/theme/browser/defaultStyles';
 
 export const STDIN_SELECTOR: string = 'stdin-component';
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	selector: STDIN_SELECTOR,
 	template: `
 		<div class="prompt">{{prompt}}</div>

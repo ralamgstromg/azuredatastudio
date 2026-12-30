@@ -5,16 +5,17 @@
 
 import 'vs/css!./widgetContent';
 
-import { Component, Inject, Input, forwardRef, ViewChild, ViewChildren, QueryList, ChangeDetectorRef, ElementRef, AfterViewInit } from '@angular/core';
-import { NgGridConfig, NgGrid, NgGridItem } from 'angular2-grid';
+import { ChangeDetectionStrategy, Component, Inject, Input, forwardRef, ViewChild, ViewChildren, QueryList, ChangeDetectorRef, ElementRef, AfterViewInit } from '@angular/core';
+import type { GridItemHTMLElement } from 'gridstack';
+import { GridStack } from 'sql/base/browser/gridstack';
 
 import { DashboardServiceInterface } from 'sql/workbench/contrib/dashboard/browser/services/dashboardServiceInterface.service';
 import { CommonServiceInterface } from 'sql/workbench/services/bootstrap/browser/commonServiceInterface.service';
 import { WidgetConfig } from 'sql/workbench/contrib/dashboard/browser/core/dashboardWidget';
 import { DashboardWidgetWrapper } from 'sql/workbench/contrib/dashboard/browser/contents/dashboardWidgetWrapper.component';
-import { subscriptionToDisposable, AngularDisposable } from 'sql/base/browser/lifecycle';
+import { AngularDisposable } from 'sql/base/browser/lifecycle';
 
-import { IDisposable } from 'vs/base/common/lifecycle';
+import { toDisposable, IDisposable } from 'vs/base/common/lifecycle';
 import { ConfigurationTarget } from 'vs/platform/configuration/common/configuration';
 import * as objects from 'vs/base/common/objects';
 import { Event, Emitter } from 'vs/base/common/event';
@@ -68,6 +69,8 @@ function configSorter(a, b): number {
 }
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	selector: 'widget-content',
 	templateUrl: decodeURI(require.toUrl('./widgetContent.component.html'))
 })
@@ -82,35 +85,32 @@ export class WidgetContent extends AngularDisposable implements AfterViewInit {
 	private _onResize = new Emitter<void>();
 	public readonly onResize: Event<void> = this._onResize.event;
 
-	protected SKELETON_WIDTH = 5;
-	protected gridConfig: NgGridConfig = {
-		'margins': [10],            //  The size of the margins of each item. Supports up to four values in the same way as CSS margins. Can be updated using setMargins()
-		'draggable': false,          //  Whether the items can be dragged. Can be updated using enableDrag()/disableDrag()
-		'resizable': false,          //  Whether the items can be resized. Can be updated using enableResize()/disableResize()
-		'max_cols': this.SKELETON_WIDTH,              //  The maximum number of columns allowed. Set to 0 for infinite. Cannot be used with max_rows
-		'max_rows': 0,              //  The maximum number of rows allowed. Set to 0 for infinite. Cannot be used with max_cols
-		'visible_cols': 0,          //  The number of columns shown on screen when auto_resize is set to true. Set to 0 to not auto_resize. Will be overriden by max_cols
-		'visible_rows': 0,          //  The number of rows shown on screen when auto_resize is set to true. Set to 0 to not auto_resize. Will be overriden by max_rows
-		'min_cols': 0,              //  The minimum number of columns allowed. Can be any number greater than or equal to 1.
-		'min_rows': 0,              //  The minimum number of rows allowed. Can be any number greater than or equal to 1.
-		'col_width': 250,           //  The width of each column
-		'row_height': 250,          //  The height of each row
-		'cascade': 'left',            //  The direction to cascade grid items ('up', 'right', 'down', 'left')
-		'min_width': 100,           //  The minimum width of an item. If greater than col_width, this will update the value of min_cols
-		'min_height': 100,          //  The minimum height of an item. If greater than row_height, this will update the value of min_rows
-		'fix_to_grid': false,       //  Fix all item movements to the grid
-		'auto_style': true,         //  Automatically add required element styles at run-time
-		'auto_resize': false,       //  Automatically set col_width/row_height so that max_cols/max_rows fills the screen. Only has effect is max_cols or max_rows is set
-		'maintain_ratio': false,    //  Attempts to maintain aspect ratio based on the colWidth/rowHeight values set in the config
-		'prefer_new': false,        //  When adding new items, will use that items position ahead of existing items
-		'limit_to_screen': false,   //  When resizing the screen, with this true and auto_resize false, the grid will re-arrange to fit the screen size. Please note, at present this only works with cascade direction up.
-	};
+	protected readonly SKELETON_WIDTH = 5;
+	// Cells are 250x250 with a 10px margin; widgetContent.css fixes the grid width to match.
+	private readonly CELL_SIZE = 270;
 
 	private _editDispose: Array<IDisposable> = [];
 
-	@ViewChild(NgGrid) private _grid: NgGrid;
+	private _grid: GridStack;
+	private _editing = false;
+
+
+	// The grid only exists once `widgets` is set, which can happen after ngAfterViewInit.
+	@ViewChild('grid', { read: ElementRef }) set gridElement(element: ElementRef | undefined) {
+		if (element && !this._grid) {
+			this._grid = GridStack.init({
+				column: this.SKELETON_WIDTH,
+				cellHeight: this.CELL_SIZE,
+				margin: 10,
+				mode: 'float', // keep widgets where the configuration places them
+				disableDrag: true,
+				disableResize: true,
+				resizable: { handles: 'e,s,se' }
+			}, element.nativeElement);
+			this._register(toDisposable(() => this._grid.destroy(false)));
+		}
+	}
 	@ViewChildren(DashboardWidgetWrapper) private _widgets: QueryList<DashboardWidgetWrapper>;
-	@ViewChildren(NgGridItem) private _items: QueryList<NgGridItem>;
 	@ViewChild('scrollable', { read: ElementRef }) private _scrollable: ElementRef;
 	@ViewChild('scrollContainer', { read: ElementRef }) private _scrollContainer: ElementRef;
 
@@ -169,13 +169,17 @@ export class WidgetContent extends AngularDisposable implements AfterViewInit {
 				item.layout();
 			});
 		}
-		this._grid.triggerResize();
+		this._grid?.onResize();
 		if (this.scrollContent) {
 			this.resetScrollDimensions();
 		}
 	}
 
 	private resetScrollDimensions() {
+		if (!this._scrollableElement) {
+			return;
+		}
+
 		const container = this._scrollContainer.nativeElement as HTMLElement;
 		const scrollable = this._scrollable.nativeElement as HTMLElement;
 
@@ -194,9 +198,12 @@ export class WidgetContent extends AngularDisposable implements AfterViewInit {
 	}
 
 	public enableEdit(): void {
-		if (this._grid.dragEnable) {
-			this._grid.disableDrag();
-			this._grid.disableResize();
+		this._editing = !this._editing;
+		this._grid.enableMove(this._editing);
+		this._grid.enableResize(this._editing);
+
+		if (!this._editing) {
+			this._grid.off('resizestop dragstop');
 			this._editDispose.forEach(i => i.dispose());
 			this._widgets.forEach(i => {
 				if (i.id) {
@@ -204,60 +211,67 @@ export class WidgetContent extends AngularDisposable implements AfterViewInit {
 				}
 			});
 			this._editDispose = [];
-		} else {
-			this._grid.enableResize();
-			this._grid.enableDrag();
-			this._editDispose.push(this.dashboardService.onDeleteWidget(e => {
-				let index = this.widgets.findIndex(i => i.id === e);
-				this.widgets.splice(index, 1);
+			return;
+		}
 
-				index = this.originalConfig.findIndex(i => i.id === e);
-				this.originalConfig.splice(index, 1);
+		this._editDispose.push(this.dashboardService.onDeleteWidget(e => {
+			const element = this.gridItems.find(i => i.gridstackNode.id === e);
+			if (element) {
+				this._grid.removeWidget(element, false); // Angular owns the DOM node
+			}
 
-				this._rewriteConfig();
-				this._cd.detectChanges();
-			}));
-			this._editDispose.push(subscriptionToDisposable(this._grid.onResizeStop.subscribe((e: NgGridItem) => {
-				this._onResize.fire();
-				const event = e.getEventOutput();
-				const config = this.originalConfig.find(i => i.id === event.payload.id);
+			let index = this.widgets.findIndex(i => i.id === e);
+			this.widgets.splice(index, 1);
 
-				if (!config.gridItemConfig) {
-					config.gridItemConfig = {};
-				}
-				config.gridItemConfig.sizex = e.sizex;
-				config.gridItemConfig.sizey = e.sizey;
+			index = this.originalConfig.findIndex(i => i.id === e);
+			this.originalConfig.splice(index, 1);
 
-				const component = this._widgets.find(i => i.id === event.payload.id);
+			this._rewriteConfig();
+			this._cd.detectChanges();
+		}));
+		this._grid.on('resizestop', (_event, element: GridItemHTMLElement) => {
+			this._onResize.fire();
+			const node = element.gridstackNode;
+			const config = this.originalConfig.find(i => i.id === node.id);
 
-				component.layout();
-				this._rewriteConfig();
-				this.resetScrollDimensions();
-			})));
-			this._editDispose.push(subscriptionToDisposable(this._grid.onDragStop.subscribe((e: NgGridItem) => {
-				this._onResize.fire();
-				const event = e.getEventOutput();
-				this._items.forEach(i => {
-					const config = this.originalConfig.find(j => j.id === i.getEventOutput().payload.id);
-					if ((config.gridItemConfig && config.gridItemConfig.col) || config.id === event.payload.id) {
-						if (!config.gridItemConfig) {
-							config.gridItemConfig = {};
-						}
-						config.gridItemConfig.col = i.col;
-						config.gridItemConfig.row = i.row;
+			if (!config.gridItemConfig) {
+				config.gridItemConfig = {};
+			}
+			config.gridItemConfig.sizex = node.w;
+			config.gridItemConfig.sizey = node.h;
+
+			this._widgets.find(i => i.id === node.id).layout();
+			this._rewriteConfig();
+			this.resetScrollDimensions();
+		});
+		this._grid.on('dragstop', (_event, element: GridItemHTMLElement) => {
+			this._onResize.fire();
+			const draggedId = element.gridstackNode.id;
+			this.gridItems.forEach(({ gridstackNode: node }) => {
+				const config = this.originalConfig.find(j => j.id === node.id);
+				if ((config.gridItemConfig && config.gridItemConfig.col) || config.id === draggedId) {
+					if (!config.gridItemConfig) {
+						config.gridItemConfig = {};
 					}
-				});
-				this.originalConfig.sort(configSorter);
-
-				this._rewriteConfig();
-				this.resetScrollDimensions();
-			})));
-			this._widgets.forEach(i => {
-				if (i.id) {
-					i.enableEdit();
+					// the configuration is 1-based, the grid is 0-based
+					config.gridItemConfig.col = node.x + 1;
+					config.gridItemConfig.row = node.y + 1;
 				}
 			});
-		}
+			this.originalConfig.sort(configSorter);
+
+			this._rewriteConfig();
+			this.resetScrollDimensions();
+		});
+		this._widgets.forEach(i => {
+			if (i.id) {
+				i.enableEdit();
+			}
+		});
+	}
+
+	private get gridItems(): GridItemHTMLElement[] {
+		return this._grid.getGridItems();
 	}
 
 	private _rewriteConfig(): void {

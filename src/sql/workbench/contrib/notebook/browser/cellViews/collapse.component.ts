@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 import 'vs/css!./code';
 
-import { OnInit, Component, Input, ElementRef, ViewChild, SimpleChange, OnChanges } from '@angular/core';
+import { ChangeDetectionStrategy, OnInit, Component, Input, ElementRef, ViewChild, SimpleChange, OnChanges } from '@angular/core';
 import { CellView } from 'sql/workbench/contrib/notebook/browser/cellViews/interfaces';
 import { ICellModel } from 'sql/workbench/services/notebook/browser/models/modelInterfaces';
 import { localize } from 'vs/nls';
@@ -12,12 +12,14 @@ import { localize } from 'vs/nls';
 export const COLLAPSE_SELECTOR: string = 'collapse-component';
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	selector: COLLAPSE_SELECTOR,
 	templateUrl: decodeURI(require.toUrl('./collapse.component.html'))
 })
 
 export class CollapseComponent extends CellView implements OnInit, OnChanges {
-	@ViewChild('collapseCellButton', { read: ElementRef }) private collapseCellButtonElement: ElementRef;
+	@ViewChild('collapseCellButton', { static: true, read: ElementRef }) private collapseCellButtonElement: ElementRef;
 
 	private readonly expandButtonTitle = localize('expandCellContents', "Expand code cell contents");
 	private readonly expandButtonClass = 'arrow-down';

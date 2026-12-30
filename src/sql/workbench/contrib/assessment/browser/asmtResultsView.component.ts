@@ -9,7 +9,7 @@ import 'vs/css!./media/detailview';
 import * as nls from 'vs/nls';
 import * as azdata from 'azdata';
 import * as dom from 'vs/base/browser/dom';
-import { Component, Inject, forwardRef, ElementRef, ChangeDetectorRef, ViewChild, OnInit, OnDestroy, AfterContentChecked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Inject, forwardRef, ElementRef, ChangeDetectorRef, ViewChild, OnInit, OnDestroy, AfterContentChecked } from '@angular/core';
 import { TabChild } from 'sql/base/browser/ui/panel/tab.component';
 import { Table } from 'sql/base/browser/ui/table/table';
 import { AsmtViewComponent } from 'sql/workbench/contrib/assessment/browser/asmtView.component';
@@ -76,6 +76,8 @@ const KIND_CLASS: { [kind: number]: string } = {
 };
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	selector: ASMTRESULTSVIEW_SELECTOR,
 	templateUrl: decodeURI(require.toUrl('./asmtResultsView.component.html')),
 	providers: [{ provide: TabChild, useExisting: forwardRef(() => AsmtResultsViewComponent) }],
@@ -133,7 +135,7 @@ export class AsmtResultsViewComponent extends TabChild implements IAssessmentCom
 	private lastInvokedResult: SqlAssessmentResultInfo;
 	private initialConnectionInfo: ConnectionManagementInfo;
 
-	@ViewChild('resultsgrid') _gridEl: ElementRef;
+	@ViewChild('resultsgrid', { static: true }) _gridEl: ElementRef;
 	@ViewChild('actionbarContainer') protected actionBarContainer: ElementRef;
 
 	constructor(

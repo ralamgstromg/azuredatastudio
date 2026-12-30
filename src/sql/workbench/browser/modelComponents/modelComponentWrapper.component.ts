@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import {
-	Component, Input, Inject, forwardRef, ViewChild,
+	ChangeDetectionStrategy, Component, Input, Inject, forwardRef, ViewChild,
 	ChangeDetectorRef, Injector, ComponentRef, AfterViewInit
 } from '@angular/core';
 
@@ -31,6 +31,8 @@ export interface ModelComponentParams extends IBootstrapParams {
 }
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	selector: 'model-component-wrapper',
 	template: `
 		<ng-template component-host>

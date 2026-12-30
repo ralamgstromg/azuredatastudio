@@ -5,7 +5,7 @@
 
 import 'vs/css!./media/dropdown';
 import {
-	Component, Input, Inject, ChangeDetectorRef, forwardRef,
+	ChangeDetectionStrategy, Component, Input, Inject, ChangeDetectorRef, forwardRef,
 	ViewChild, ElementRef, OnDestroy, AfterViewInit
 } from '@angular/core';
 
@@ -25,6 +25,8 @@ import { Dropdown, IDropdownOptions } from 'sql/base/browser/ui/editableDropdown
 import { defaultEditableDropdownStyles, defaultSelectBoxStyles } from 'sql/platform/theme/browser/defaultStyles';
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	selector: 'modelview-dropdown',
 	template: `
 

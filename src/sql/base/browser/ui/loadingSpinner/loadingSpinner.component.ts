@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import 'vs/css!./media/loadingComponent';
-import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input, OnChanges, SimpleChanges } from '@angular/core';
 import * as nls from 'vs/nls';
 import { status } from 'vs/base/browser/ui/aria/aria';
 
@@ -12,6 +12,8 @@ const DefaultLoadingMessage = nls.localize('loadingMessage', "Loading");
 const DefaultLoadingCompletedMessage = nls.localize('loadingCompletedMessage', "Loading completed");
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	selector: 'loading-spinner',
 	template: `
 		<div class="loading-spinner-container">

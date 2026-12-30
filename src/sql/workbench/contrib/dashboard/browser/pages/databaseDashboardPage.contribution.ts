@@ -99,9 +99,7 @@ export const databaseDashboardSettingSchema: IJSONSchema = {
 			widget: {
 				'tasks-widget': [
 					NewQueryTask.ID,
-					NewNotebookTask.ID,
-					{ name: 'backup', when: 'connectionProvider == \'PGSQL\'' },
-					{ name: 'restore', when: 'connectionProvider == \'PGSQL\'' }
+					NewNotebookTask.ID
 				]
 			}
 		},

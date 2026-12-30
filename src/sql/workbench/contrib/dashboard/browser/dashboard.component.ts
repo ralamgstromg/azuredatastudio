@@ -2,7 +2,7 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-import { OnInit, Component, Inject, forwardRef, ElementRef, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, OnInit, Component, Inject, forwardRef, ElementRef, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 
 import { CommonServiceInterface } from 'sql/workbench/services/bootstrap/browser/commonServiceInterface.service';
@@ -20,13 +20,15 @@ import { contrastBorder } from 'vs/platform/theme/common/colorRegistry';
 export const DASHBOARD_SELECTOR: string = 'dashboard-component';
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	selector: DASHBOARD_SELECTOR,
 	templateUrl: decodeURI(require.toUrl('./dashboard.component.html'))
 })
 export class DashboardComponent extends AngularDisposable implements OnInit {
 	private _currentPage: DashboardPage;
 
-	@ViewChild('header', { read: ElementRef }) private header: ElementRef;
+	@ViewChild('header', { static: true, read: ElementRef }) private header: ElementRef;
 
 	constructor(
 		@Inject(forwardRef(() => CommonServiceInterface)) private _bootstrapService: CommonServiceInterface,

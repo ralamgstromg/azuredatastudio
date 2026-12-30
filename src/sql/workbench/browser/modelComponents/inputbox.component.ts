@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import {
-	Component, Input, Inject, ChangeDetectorRef, forwardRef,
+	ChangeDetectionStrategy, Component, Input, Inject, ChangeDetectorRef, forwardRef,
 	ViewChild, ElementRef, OnDestroy, AfterViewInit
 } from '@angular/core';
 
@@ -28,6 +28,8 @@ import { ILogService } from 'vs/platform/log/common/log';
 import { getInputBoxStyle } from 'vs/platform/theme/browser/defaultStyles';
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	selector: 'modelview-inputBox',
 	template: `
 			<div #input [ngStyle]="inputBoxCSSStyles"></div>

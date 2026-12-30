@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { NgModuleRef, PlatformRef, Provider, enableProdMode } from '@angular/core';
+import { NgModuleRef, PlatformRef, Provider, enableProdMode, provideZoneChangeDetection, ɵresetCompiledComponents as resetCompiledComponents } from '@angular/core';
 import { platformBrowserDynamic } from '@angular/platform-browser-dynamic';
 import { IInstantiationService, _util, ServicesAccessor } from 'vs/platform/instantiation/common/instantiation';
 import { Trace } from 'vs/platform/instantiation/common/instantiationService';
@@ -38,6 +38,7 @@ function createUniqueSelector(selector: string): string {
 }
 
 let platform: PlatformRef;
+let lastBootstrap: Promise<void> | undefined;
 
 export function bootstrapAngular<T>(accessor: ServicesAccessor, moduleType: IModuleFactory<T>, container: HTMLElement, selectorString: string, params: IBootstrapParams, input?: EditorInput, callbackSetModule?: (value: NgModuleRef<T>) => void): string {
 	// Create the uniqueSelectorString
@@ -57,7 +58,15 @@ export function bootstrapAngular<T>(accessor: ServicesAccessor, moduleType: IMod
 		platform = platformBrowserDynamic();
 	}
 
-	platform.bootstrapModule(moduleType(params, uniqueSelectorString, instantiationService)).then(moduleRef => {
+	const bootstrap = async () => {
+		// Every editor builds a new NgModule class that declares the same components, but Ivy allows a
+		// single declaring module per component. Forget the previous owners, only after that bootstrap
+		// has finished: resetting also discards module scopes that are still queued.
+		if (lastBootstrap) {
+			resetCompiledComponents();
+		}
+		// Components rely on zone.js to notice model changes; Angular is zoneless unless asked.
+		const moduleRef = await platform.bootstrapModule(moduleType(params, uniqueSelectorString, instantiationService), { applicationProviders: [provideZoneChangeDetection()] });
 		if (input) {
 			input.onWillDispose(() => {
 				moduleRef.destroy();
@@ -66,7 +75,10 @@ export function bootstrapAngular<T>(accessor: ServicesAccessor, moduleType: IMod
 		if (callbackSetModule) {
 			callbackSetModule(moduleRef);
 		}
-	}).catch((e) => {
+	};
+
+	// one at a time, see above
+	lastBootstrap = (lastBootstrap ? lastBootstrap.then(bootstrap) : bootstrap()).catch(e => {
 		logService.error(e);
 	});
 

@@ -5,7 +5,7 @@
 import 'vs/css!./media/formLayout';
 
 import {
-	Component, Input, Inject, ChangeDetectorRef, forwardRef,
+	ChangeDetectionStrategy, Component, Input, Inject, ChangeDetectorRef, forwardRef,
 	ElementRef, OnDestroy, AfterViewInit
 } from '@angular/core';
 
@@ -35,6 +35,8 @@ class FormItem {
 }
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	template: `
 		<div #container [ngStyle]="CSSStyles" *ngIf="items" class="form-table" role="presentation">
 			<ng-container *ngFor="let item of items">

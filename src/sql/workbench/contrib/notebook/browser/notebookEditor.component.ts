@@ -2,7 +2,7 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-import { Component, Inject, ChangeDetectorRef, forwardRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Inject, ChangeDetectorRef, forwardRef } from '@angular/core';
 import { NotebookModel } from 'sql/workbench/services/notebook/browser/models/notebookModel';
 import * as notebookUtils from 'sql/workbench/services/notebook/browser/models/notebookUtils';
 import { AngularDisposable } from 'sql/base/browser/lifecycle';
@@ -31,6 +31,8 @@ import * as path from 'vs/base/common/path';
 export const NOTEBOOKEDITOR_SELECTOR: string = 'notebookeditor-component';
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	selector: NOTEBOOKEDITOR_SELECTOR,
 	templateUrl: decodeURI(require.toUrl('./notebookEditor.component.html'))
 })

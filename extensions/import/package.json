@@ -1,5 +1,6 @@
 {
   "name": "import",
+  "aiKey": "",
   "displayName": "SQL Server Import",
   "description": "SQL Server Import for Azure Data Studio supports importing CSV or JSON files into SQL Server.",
   "version": "1.6.1",

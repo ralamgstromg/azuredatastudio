@@ -103,10 +103,6 @@ node-pty/scripts/**
 @angular/**/src/**
 @angular/**/testing/**
 
-angular2-grid/components/**
-angular2-grid/directives/**
-angular2-grid/interfaces/**
-angular2-grid/modules/**
 
 angular2-slickgrid/.vscode/**
 angular2-slickgrid/components/**

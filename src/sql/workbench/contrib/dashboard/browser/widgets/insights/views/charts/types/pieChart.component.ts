@@ -4,11 +4,17 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { ChartInsight } from 'sql/workbench/contrib/dashboard/browser/widgets/insights/views/charts/chartInsight.component';
-import { ChangeDetectorRef, Inject, forwardRef } from '@angular/core';
+import { ChangeDetectorRef, Inject, forwardRef, Component, ChangeDetectionStrategy } from '@angular/core';
 import { IThemeService } from 'vs/platform/theme/common/themeService';
 import { IAdsTelemetryService } from 'sql/platform/telemetry/common/telemetry';
 import { ChartType } from 'sql/workbench/contrib/charts/browser/interfaces';
 
+// Angular does not inherit the decorator: without its own, the base class is instantiated.
+@Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
+	templateUrl: decodeURI(require.toUrl('../chartInsight.component.html'))
+})
 export default class PieChart extends ChartInsight {
 	protected readonly chartType: ChartType = ChartType.Pie;
 

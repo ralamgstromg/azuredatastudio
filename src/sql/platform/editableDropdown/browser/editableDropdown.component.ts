@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import {
-	Component, Inject, forwardRef, ElementRef, OnInit, Input,
+	ChangeDetectionStrategy, Component, Inject, forwardRef, ElementRef, OnInit, Input,
 	Output, OnChanges, SimpleChanges, EventEmitter
 } from '@angular/core';
 
@@ -14,6 +14,8 @@ import { defaultEditableDropdownStyles } from 'sql/platform/theme/browser/defaul
 import { IContextViewService } from 'vs/platform/contextview/browser/contextView';
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	selector: 'editable-select-box',
 	template: ''
 })

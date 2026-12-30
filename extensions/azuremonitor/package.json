@@ -1,5 +1,6 @@
 {
   "name": "azuremonitor",
+  "aiKey": "",
   "description": "%azuremonitor.description%",
   "version": "0.1.10",
   "publisher": "Microsoft",

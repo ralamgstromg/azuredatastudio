@@ -5,7 +5,7 @@
 
 import 'vs/css!./media/breadcrumb';
 
-import { Component, Inject, forwardRef, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Inject, forwardRef, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 
 import { IBreadcrumbService, MenuItem } from './interfaces';
@@ -14,6 +14,8 @@ import { IDisposable } from 'vs/base/common/lifecycle';
 import { subscriptionToDisposable } from 'sql/base/browser/lifecycle';
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	selector: 'breadcrumb',
 	template: `
 				<span class="breadcrumb-container">

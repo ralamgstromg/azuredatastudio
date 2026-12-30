@@ -16,3 +16,71 @@ widget-content {
 .scrollable {
 	position: relative;
 }
+
+/* 5 columns of 270px (see CELL_SIZE). The rules below are the layout subset of gridstack.css. */
+widget-content .grid-stack {
+	position: relative;
+	width: 1350px;
+}
+
+widget-content .grid-stack > .grid-stack-item {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: var(--gs-column-width);
+	height: var(--gs-cell-height);
+}
+
+widget-content .grid-stack-item > .grid-stack-item-content,
+widget-content .grid-stack > .grid-stack-placeholder > .placeholder-content {
+	position: absolute;
+	top: var(--gs-item-margin-top);
+	right: var(--gs-item-margin-right);
+	bottom: var(--gs-item-margin-bottom);
+	left: var(--gs-item-margin-left);
+	overflow: hidden;
+}
+
+widget-content .grid-stack > .grid-stack-placeholder > .placeholder-content {
+	background-color: rgba(128, 128, 128, 0.2);
+}
+
+widget-content .grid-stack-item > .ui-resizable-handle {
+	position: absolute;
+	z-index: 100;
+	touch-action: none;
+}
+
+widget-content .grid-stack-item.ui-resizable-disabled > .ui-resizable-handle {
+	display: none;
+}
+
+widget-content .grid-stack-item > .ui-resizable-e {
+	top: 10px;
+	bottom: 10px;
+	right: var(--gs-item-margin-right);
+	width: 10px;
+	cursor: e-resize;
+}
+
+widget-content .grid-stack-item > .ui-resizable-s {
+	left: 10px;
+	right: 10px;
+	bottom: var(--gs-item-margin-bottom);
+	height: 10px;
+	cursor: s-resize;
+}
+
+widget-content .grid-stack-item > .ui-resizable-se {
+	right: var(--gs-item-margin-right);
+	bottom: var(--gs-item-margin-bottom);
+	width: 14px;
+	height: 14px;
+	cursor: se-resize;
+}
+
+widget-content .grid-stack-item.ui-draggable-dragging,
+widget-content .grid-stack-item.ui-resizable-resizing {
+	z-index: 1000;
+	opacity: 0.8;
+}

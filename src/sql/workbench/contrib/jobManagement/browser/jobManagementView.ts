@@ -31,7 +31,7 @@ export abstract class JobManagementView extends TabChild implements AfterContent
 	protected _serverName: string;
 	public contextAction: any;
 
-	@ViewChild('actionbarContainer') protected actionBarContainer: ElementRef;
+	@ViewChild('actionbarContainer', { static: true }) protected actionBarContainer: ElementRef;
 
 	constructor(
 		protected _commonService: CommonServiceInterface,

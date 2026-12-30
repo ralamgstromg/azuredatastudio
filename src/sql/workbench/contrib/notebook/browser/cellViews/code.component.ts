@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 import 'vs/css!./code';
 
-import { OnInit, Component, Input, Inject, ElementRef, ViewChild, Output, EventEmitter, OnChanges, SimpleChange, forwardRef, ChangeDetectorRef } from '@angular/core';
+import { ChangeDetectionStrategy, OnInit, Component, Input, Inject, ElementRef, ViewChild, Output, EventEmitter, OnChanges, SimpleChange, forwardRef, ChangeDetectorRef } from '@angular/core';
 
 import { QueryTextEditor } from 'sql/workbench/browser/modelComponents/queryTextEditor';
 import { ICellModel, CellExecutionState, CellEditModes } from 'sql/workbench/services/notebook/browser/models/modelInterfaces';
@@ -47,12 +47,14 @@ const MARKDOWN_CLASS = 'markdown';
 const DEFAULT_OR_LOCAL_CONTEXT_ID = '-1';
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	selector: CODE_SELECTOR,
 	templateUrl: decodeURI(require.toUrl('./code.component.html'))
 })
 export class CodeComponent extends CellView implements OnInit, OnChanges {
-	@ViewChild('toolbar', { read: ElementRef }) private toolbarElement: ElementRef;
-	@ViewChild('editor', { read: ElementRef }) private codeElement: ElementRef;
+	@ViewChild('toolbar', { static: true, read: ElementRef }) private toolbarElement: ElementRef;
+	@ViewChild('editor', { static: true, read: ElementRef }) private codeElement: ElementRef;
 	@ViewChild('cellLanguage', { read: ElementRef }) private languageElement: ElementRef;
 
 	public get cellModel(): ICellModel {

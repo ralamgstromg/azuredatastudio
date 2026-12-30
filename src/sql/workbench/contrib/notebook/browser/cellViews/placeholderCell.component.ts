@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 import 'vs/css!./placeholder';
 
-import { OnInit, Component, Input, Inject, forwardRef, ChangeDetectorRef, SimpleChange, OnChanges } from '@angular/core';
+import { ChangeDetectionStrategy, OnInit, Component, Input, Inject, forwardRef, ChangeDetectorRef, SimpleChange, OnChanges } from '@angular/core';
 import { CellView } from 'sql/workbench/contrib/notebook/browser/cellViews/interfaces';
 import { ICellModel } from 'sql/workbench/services/notebook/browser/models/modelInterfaces';
 import { NotebookModel } from 'sql/workbench/services/notebook/browser/models/notebookModel';
@@ -15,6 +15,8 @@ import { CellType } from 'sql/workbench/services/notebook/common/contracts';
 export const PLACEHOLDER_SELECTOR: string = 'placeholder-cell-component';
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	selector: PLACEHOLDER_SELECTOR,
 	templateUrl: decodeURI(require.toUrl('./placeholderCell.component.html'))
 })

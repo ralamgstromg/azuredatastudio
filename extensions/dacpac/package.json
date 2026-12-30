@@ -1,5 +1,6 @@
 {
   "name": "dacpac",
+  "aiKey": "",
   "displayName": "SQL Server Dacpac",
   "description": "SQL Server Dacpac for Azure Data Studio.",
   "version": "1.15.0",

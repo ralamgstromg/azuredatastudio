@@ -5,7 +5,7 @@
 #---------------------------------------------------------------------------------------------
 # Production build script for Azure Data Studio.
 # Produces distributable binaries for Linux, macOS, and Windows with all 5 default DB engines:
-# SQL Server (mssql), PostgreSQL (built-in), MySQL (mysql), DuckDB (duckdb), SQLite (sqlite).
+# SQL Server (mssql), PostgreSQL (postgresql), MySQL (mysql), DuckDB (duckdb), SQLite (sqlite).
 
 set -euo pipefail
 
@@ -106,7 +106,7 @@ fi
 verify_db_engines() {
 	info "Verificando soporte de los 5 motores de BD..."
 	local missing=0
-	for ext in mssql mysql duckdb sqlite ai-agents; do
+	for ext in mssql postgresql mysql duckdb sqlite ai-agents; do
 		if [ -f "$ROOT_DIR/extensions/$ext/package.json" ]; then
 			ok "Extension integrada: $ext"
 		else
@@ -114,12 +114,6 @@ verify_db_engines() {
 			missing=$((missing + 1))
 		fi
 	done
-	if [ -f "$ROOT_DIR/.build/builtInExtensions/Microsoft.azuredatastudio-postgresql/package.json" ]; then
-		ok "Extension built-in descargada: Microsoft.azuredatastudio-postgresql"
-	else
-		warn "Microsoft.azuredatastudio-postgresql no esta en .build/builtInExtensions; se intentara descargar."
-		npm run download-builtin-extensions
-	fi
 	if [ "$missing" -gt 0 ]; then
 		fail "Faltan extensiones de BD requeridas."
 		exit 1
@@ -131,6 +125,7 @@ verify_db_engines
 if [ "$SKIP_COMPILE" = false ]; then
 	info "Compilando build/, extensiones y cliente minificado..."
 	npm --prefix build run compile
+	npm --prefix extensions/postgresql run compile
 	npm --prefix extensions/mysql run compile
 	npm --prefix extensions/duckdb run compile
 	npm --prefix extensions/sqlite run compile

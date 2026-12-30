@@ -6,7 +6,7 @@
 import 'vs/css!./dashboardPage';
 import 'sql/workbench/contrib/dashboard/browser/core/dashboardPanelStyles';
 
-import { Component, Inject, forwardRef, ViewChild, ElementRef, ViewChildren, QueryList, ChangeDetectorRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Inject, forwardRef, ViewChild, ElementRef, ViewChildren, QueryList, ChangeDetectorRef } from '@angular/core';
 
 import { DashboardServiceInterface } from 'sql/workbench/contrib/dashboard/browser/services/dashboardServiceInterface.service';
 import { CommonServiceInterface, SingleConnectionManagementService } from 'sql/workbench/services/bootstrap/browser/commonServiceInterface.service';
@@ -60,6 +60,8 @@ const dashboardRegistry = Registry.as<IDashboardRegistry>(DashboardExtensions.Da
 const homeTabGroupId = 'home';
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	selector: 'dashboard-page',
 	templateUrl: decodeURI(require.toUrl('./dashboardPage.component.html'))
 })
@@ -74,8 +76,8 @@ export abstract class DashboardPage extends AngularDisposable implements IConfig
 	private _tabSettingConfigs: Array<TabSettingConfig> = [];
 
 	@ViewChildren(TabChild) private _tabs: QueryList<DashboardTab>;
-	@ViewChild(PanelComponent) private _panel: PanelComponent;
-	@ViewChild('toolbar', { read: ElementRef }) private toolbarContainer: ElementRef;
+	@ViewChild(PanelComponent, { static: true }) private _panel: PanelComponent;
+	@ViewChild('toolbar', { static: true, read: ElementRef }) private toolbarContainer: ElementRef;
 	protected toolbar: Taskbar;
 	public showToolbar: boolean;
 

@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import {
-	Component, Inject, forwardRef, ElementRef, OnInit, Input,
+	ChangeDetectionStrategy, Component, Inject, forwardRef, ElementRef, OnInit, Input,
 	Output, OnChanges, SimpleChanges, EventEmitter
 } from '@angular/core';
 
@@ -14,6 +14,8 @@ import { IContextViewService } from 'vs/platform/contextview/browser/contextView
 import { defaultInputBoxStyles } from 'vs/platform/theme/browser/defaultStyles';
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	selector: 'input-box',
 	template: ''
 })

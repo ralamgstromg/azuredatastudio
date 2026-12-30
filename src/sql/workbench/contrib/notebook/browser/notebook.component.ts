@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { nb } from 'azdata';
-import { OnInit, Component, Inject, forwardRef, ElementRef, ChangeDetectorRef, ViewChild, OnDestroy, ViewChildren, QueryList, Input } from '@angular/core';
+import { ChangeDetectionStrategy, OnInit, Component, Inject, forwardRef, ElementRef, ChangeDetectorRef, ViewChild, OnDestroy, ViewChildren, QueryList, Input } from '@angular/core';
 
 import { IWorkbenchThemeService } from 'vs/workbench/services/themes/common/workbenchThemeService';
 import * as themeColors from 'vs/workbench/common/theme';
@@ -64,13 +64,15 @@ import { AnchorAlignment } from 'vs/base/browser/ui/contextview/contextview';
 export const NOTEBOOK_SELECTOR: string = 'notebook-component';
 const PRIORITY = 105;
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	selector: NOTEBOOK_SELECTOR,
 	templateUrl: decodeURI(require.toUrl('./notebook.component.html'))
 })
 export class NotebookComponent extends AngularDisposable implements OnInit, OnDestroy, INotebookEditor {
-	@ViewChild('toolbar', { read: ElementRef }) private toolbar: ElementRef;
-	@ViewChild('container', { read: ElementRef }) private container: ElementRef;
-	@ViewChild('bookNav', { read: ElementRef }) private bookNav: ElementRef;
+	@ViewChild('toolbar', { static: true, read: ElementRef }) private toolbar: ElementRef;
+	@ViewChild('container', { static: true, read: ElementRef }) private container: ElementRef;
+	@ViewChild('bookNav', { static: true, read: ElementRef }) private bookNav: ElementRef;
 
 	@ViewChildren(CodeCellComponent) private codeCells: QueryList<CodeCellComponent>;
 	@ViewChildren(TextCellComponent) private textCells: QueryList<TextCellComponent>;

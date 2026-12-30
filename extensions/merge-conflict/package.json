@@ -1,5 +1,6 @@
 {
   "name": "merge-conflict",
+  "aiKey": "",
   "publisher": "vscode",
   "displayName": "%displayName%",
   "description": "%description%",

@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import {
-	Component, Inject, forwardRef, ElementRef, OnInit, Input,
+	ChangeDetectionStrategy, Component, Inject, forwardRef, ElementRef, OnInit, Input,
 	Output, OnChanges, SimpleChanges, EventEmitter
 } from '@angular/core';
 
@@ -16,6 +16,8 @@ import { ISelectData } from 'vs/base/browser/ui/selectBox/selectBox';
 import { defaultSelectBoxStyles } from 'sql/platform/theme/browser/defaultStyles';
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	selector: 'select-box',
 	template: ''
 })

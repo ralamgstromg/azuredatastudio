@@ -8,7 +8,7 @@ import 'vs/css!./media/jobs';
 import * as dom from 'vs/base/browser/dom';
 import * as nls from 'vs/nls';
 import * as azdata from 'azdata';
-import { Component, Inject, forwardRef, ElementRef, ChangeDetectorRef, ViewChild, OnInit, OnDestroy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Inject, forwardRef, ElementRef, ChangeDetectorRef, ViewChild, OnInit, OnDestroy } from '@angular/core';
 import { Table } from 'sql/base/browser/ui/table/table';
 import { AgentViewComponent } from 'sql/workbench/contrib/jobManagement/browser/agentView.component';
 import { IJobManagementService } from 'sql/workbench/services/jobManagement/common/interfaces';
@@ -33,6 +33,8 @@ export const VIEW_SELECTOR: string = 'joboperatorsview-component';
 export const ROW_HEIGHT: number = 45;
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	selector: VIEW_SELECTOR,
 	templateUrl: decodeURI(require.toUrl('./operatorsView.component.html')),
 	providers: [{ provide: TabChild, useExisting: forwardRef(() => OperatorsViewComponent) }],
@@ -65,7 +67,7 @@ export class OperatorsViewComponent extends JobManagementView implements OnInit,
 	private _operatorsCacheObject: OperatorsCacheObject;
 
 	private _didTabChange: boolean;
-	@ViewChild('operatorsgrid') _gridEl: ElementRef;
+	@ViewChild('operatorsgrid', { static: true }) _gridEl: ElementRef;
 
 	public operators: azdata.AgentOperatorInfo[];
 	public override contextAction = NewOperatorAction;

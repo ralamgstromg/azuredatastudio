@@ -1,5 +1,6 @@
 {
   "name": "microsoft-authentication",
+  "aiKey": "",
   "publisher": "vscode",
   "license": "MIT",
   "displayName": "%displayName%",

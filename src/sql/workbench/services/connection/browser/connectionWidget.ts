@@ -254,8 +254,10 @@ export class ConnectionWidget extends lifecycle.Disposable {
 		}
 		const userNameOption: azdata.ConnectionOption = this._optionsMaps[ConnectionOptionSpecialType.userName];
 		this._serverNameInputBox.required = !this.useConnectionString;
-		this._userNameInputBox.required = (!this.useConnectionString) && userNameOption?.isRequired;
-		this._userNameInputBox.value = '';
+		if (this._userNameInputBox) {
+			this._userNameInputBox.required = (!this.useConnectionString) && userNameOption.isRequired;
+			this._userNameInputBox.value = '';
+		}
 		if (this.useConnectionString) {
 			this._tableContainer.classList.add('hide-customOptions');
 		} else {
@@ -408,31 +410,35 @@ export class ConnectionWidget extends lifecycle.Disposable {
 		// Username
 		let self = this;
 		let userNameOption: azdata.ConnectionOption = this._optionsMaps[ConnectionOptionSpecialType.userName];
-		let userName = DialogHelper.appendRow(this._tableContainer, userNameOption.displayName, 'connection-label', 'connection-input', 'username-row', userNameOption.isRequired);
-		this._userNameInputBox = new InputBox(userName, this._contextViewService, {
-			validationOptions: {
-				validation: (value: string) => self.validateUsername(value, userNameOption.isRequired) ? ({ type: MessageType.ERROR, content: localize('connectionWidget.missingRequireField', "{0} is required.", userNameOption.displayName) }) : null
-			},
-			ariaLabel: userNameOption.displayName,
-			placeholder: userNameOption.placeholder,
-			inputBoxStyles: defaultInputBoxStyles
-		});
-		this._register(this._userNameInputBox);
+		if (userNameOption) {
+			let userName = DialogHelper.appendRow(this._tableContainer, userNameOption.displayName, 'connection-label', 'connection-input', 'username-row', userNameOption.isRequired);
+			this._userNameInputBox = new InputBox(userName, this._contextViewService, {
+				validationOptions: {
+					validation: (value: string) => self.validateUsername(value, userNameOption.isRequired) ? ({ type: MessageType.ERROR, content: localize('connectionWidget.missingRequireField', "{0} is required.", userNameOption.displayName) }) : null
+				},
+				ariaLabel: userNameOption.displayName,
+				placeholder: userNameOption.placeholder,
+				inputBoxStyles: defaultInputBoxStyles
+			});
+			this._register(this._userNameInputBox);
+		}
 		// Password
 		let passwordOption: azdata.ConnectionOption = this._optionsMaps[ConnectionOptionSpecialType.password];
-		let password = DialogHelper.appendRow(this._tableContainer, passwordOption.displayName, 'connection-label', 'connection-input', 'password-row');
-		this._passwordInputBox = new InputBox(password, this._contextViewService, {
-			ariaLabel: passwordOption.displayName,
-			placeholder: passwordOption.placeholder,
-			inputBoxStyles: defaultInputBoxStyles
-		});
-		this._passwordInputBox.inputElement.type = 'password';
-		this._register(this._passwordInputBox);
+		if (passwordOption) {
+			let password = DialogHelper.appendRow(this._tableContainer, passwordOption.displayName, 'connection-label', 'connection-input', 'password-row');
+			this._passwordInputBox = new InputBox(password, this._contextViewService, {
+				ariaLabel: passwordOption.displayName,
+				placeholder: passwordOption.placeholder,
+				inputBoxStyles: defaultInputBoxStyles
+			});
+			this._passwordInputBox.inputElement.type = 'password';
+			this._register(this._passwordInputBox);
 
-		// Remember password
-		let rememberPasswordLabel = localize('rememberPassword', "Remember password");
-		this._rememberPasswordCheckBox = this.appendCheckbox(this._tableContainer, rememberPasswordLabel, 'connection-input', 'password-row', false);
-		this._register(this._rememberPasswordCheckBox);
+			// Remember password
+			let rememberPasswordLabel = localize('rememberPassword', "Remember password");
+			this._rememberPasswordCheckBox = this.appendCheckbox(this._tableContainer, rememberPasswordLabel, 'connection-input', 'password-row', false);
+			this._register(this._rememberPasswordCheckBox);
+		}
 
 		// Azure account picker
 		let accountLabel = localize('connection.azureAccountDropdownLabel', "Account");
@@ -602,9 +608,11 @@ export class ConnectionWidget extends lifecycle.Disposable {
 			this.serverNameChanged(serverName);
 		}));
 
-		this._register(this._userNameInputBox.onDidChange(userName => {
-			this.setConnectButton();
-		}));
+		if (this._userNameInputBox) {
+			this._register(this._userNameInputBox.onDidChange(userName => {
+				this.setConnectButton();
+			}));
+		}
 	}
 
 	private onGroupSelected(selectedGroup: string) {
@@ -623,7 +631,7 @@ export class ConnectionWidget extends lifecycle.Disposable {
 			shouldEnableConnectButton = this._connectionStringInputBox.isInputValid();
 		} else {
 			const showUsername: boolean = this.authType && (this.authType === AuthenticationType.SqlLogin || this.authType === AuthenticationType.AzureMFAAndUser);
-			shouldEnableConnectButton = showUsername ? (this._serverNameInputBox.isInputValid() && this._userNameInputBox.isInputValid()) : this._serverNameInputBox.isInputValid();
+			shouldEnableConnectButton = showUsername ? (this._serverNameInputBox.isInputValid() && (this._userNameInputBox?.isInputValid() ?? true)) : this._serverNameInputBox.isInputValid();
 		}
 		this._callbacks.onSetConnectButton(shouldEnableConnectButton);
 	}
@@ -631,11 +639,15 @@ export class ConnectionWidget extends lifecycle.Disposable {
 	protected onAuthTypeSelected(selectedAuthType: string, clearCredentials: boolean): void {
 		let currentAuthType = this.getMatchingAuthType(selectedAuthType);
 		if (clearCredentials) {
-			this._userNameInputBox.value = '';
-			this._passwordInputBox.value = '';
+			if (this._userNameInputBox) {
+				this._userNameInputBox.value = '';
+			}
+			if (this._passwordInputBox) {
+				this._passwordInputBox.value = '';
+			}
 		}
-		this._userNameInputBox.hideMessage();
-		this._passwordInputBox.hideMessage();
+		this._userNameInputBox?.hideMessage();
+		this._passwordInputBox?.hideMessage();
 		this._azureAccountDropdown.hideMessage();
 		this._azureTenantDropdown.hideMessage();
 		if (this._mssqlAuthProviderEnabled) {
@@ -686,9 +698,11 @@ export class ConnectionWidget extends lifecycle.Disposable {
 		} else if (currentAuthType === AuthenticationType.SqlLogin) {
 			this._tableContainer.classList.remove('hide-username');
 			this._tableContainer.classList.remove('hide-password');
-			this._userNameInputBox.enable();
-			this._passwordInputBox.enable();
-			this._rememberPasswordCheckBox.enabled = true;
+			this._userNameInputBox?.enable();
+			this._passwordInputBox?.enable();
+			if (this._rememberPasswordCheckBox) {
+				this._rememberPasswordCheckBox.enabled = true;
+			}
 
 			if (this._initialConnectionInfo) {
 				this._initialConnectionInfo.authenticationType = AuthenticationType.SqlLogin;
@@ -873,7 +887,7 @@ export class ConnectionWidget extends lifecycle.Disposable {
 
 	private clearValidationMessages(): void {
 		this._serverNameInputBox.hideMessage();
-		this._userNameInputBox.hideMessage();
+		this._userNameInputBox?.hideMessage();
 		this._azureAccountDropdown.hideMessage();
 		this._connectionStringInputBox?.hideMessage();
 	}
@@ -890,8 +904,12 @@ export class ConnectionWidget extends lifecycle.Disposable {
 			}
 			this._serverNameInputBox.value = this.getModelValue(connectionInfo.serverName);
 			this._connectionNameInputBox.value = this.getModelValue(connectionInfo.connectionName);
-			this._userNameInputBox.value = this.getModelValue(connectionInfo.userName);
-			this._passwordInputBox.value = this.getModelValue(connectionInfo.password);
+			if (this._userNameInputBox) {
+				this._userNameInputBox.value = this.getModelValue(connectionInfo.userName);
+			}
+			if (this._passwordInputBox) {
+				this._passwordInputBox.value = this.getModelValue(connectionInfo.password);
+			}
 			this._azureTenantId = connectionInfo.azureTenantId;
 			if (this._databaseNameInputBox) {
 				this._databaseNameInputBox.value = this.getModelValue(connectionInfo.databaseName);
@@ -908,15 +926,13 @@ export class ConnectionWidget extends lifecycle.Disposable {
 			}
 
 			// To handle the empty password case
-			if (this.getModelValue(connectionInfo.password) === '') {
-				this._rememberPasswordCheckBox.checked = false;
-			} else {
-				this._rememberPasswordCheckBox.checked = connectionInfo.savePassword;
+			if (this._rememberPasswordCheckBox) {
+				this._rememberPasswordCheckBox.checked = this.getModelValue(connectionInfo.password) === '' ? false : connectionInfo.savePassword;
 			}
 
 			if (connectionInfo.authenticationType !== null && connectionInfo.authenticationType !== undefined) {
 				let authTypeDisplayName = this.getAuthTypeDisplayName(connectionInfo.authenticationType);
-				this._authTypeSelectBox.selectWithOptionName(authTypeDisplayName);
+				this._authTypeSelectBox?.selectWithOptionName(authTypeDisplayName);
 			}
 
 			if (this._authTypeSelectBox) {
@@ -1032,10 +1048,12 @@ export class ConnectionWidget extends lifecycle.Disposable {
 		this._focusedBeforeHandleOnConnection = <HTMLElement>document.activeElement;
 		this._advancedButton.enabled = false;
 		this._serverNameInputBox.disable();
-		this._userNameInputBox.disable();
-		this._passwordInputBox.disable();
+		this._userNameInputBox?.disable();
+		this._passwordInputBox?.disable();
 		this._connectionNameInputBox.disable();
-		this._rememberPasswordCheckBox.enabled = false;
+		if (this._rememberPasswordCheckBox) {
+			this._rememberPasswordCheckBox.enabled = false;
+		}
 		if (this._serverGroupSelectBox) {
 			this._serverGroupSelectBox.disable();
 		}
@@ -1076,11 +1094,13 @@ export class ConnectionWidget extends lifecycle.Disposable {
 		}
 
 		if (!currentAuthType || currentAuthType === AuthenticationType.SqlLogin) {
-			this._userNameInputBox.enable();
-			this._passwordInputBox.enable();
-			this._rememberPasswordCheckBox.enabled = true;
+			this._userNameInputBox?.enable();
+			this._passwordInputBox?.enable();
+			if (this._rememberPasswordCheckBox) {
+				this._rememberPasswordCheckBox.enabled = true;
+			}
 		} else if (currentAuthType === AuthenticationType.AzureMFAAndUser) {
-			this._userNameInputBox.enable();
+			this._userNameInputBox?.enable();
 		}
 
 		if (this._focusedBeforeHandleOnConnection) {
@@ -1133,11 +1153,11 @@ export class ConnectionWidget extends lifecycle.Disposable {
 	}
 
 	public get userName(): string {
-		return this.authenticationType === AuthenticationType.AzureMFA ? this._azureAccountDropdown.label : this._userNameInputBox.value;
+		return this.authenticationType === AuthenticationType.AzureMFA ? this._azureAccountDropdown.label : this._userNameInputBox?.value;
 	}
 
 	public get password(): string {
-		return this._passwordInputBox.value;
+		return this._passwordInputBox?.value;
 	}
 
 	public get authenticationType(): string {
@@ -1189,14 +1209,14 @@ export class ConnectionWidget extends lifecycle.Disposable {
 				this._serverNameInputBox.focus();
 				isFocused = true;
 			}
-			const isUserNameValid = this._userNameInputBox.validate() === undefined;
+			const isUserNameValid = this._userNameInputBox?.validate() === undefined;
 			if (!isUserNameValid && !isFocused) {
-				this._userNameInputBox.focus();
+				this._userNameInputBox?.focus();
 				isFocused = true;
 			}
-			const isPasswordValid = this._passwordInputBox.validate() === undefined;
+			const isPasswordValid = this._passwordInputBox?.validate() === undefined;
 			if (!isPasswordValid && !isFocused) {
-				this._passwordInputBox.focus();
+				this._passwordInputBox?.focus();
 				isFocused = true;
 			}
 			const isAzureAccountValid = this.validateAzureAccountSelection();
@@ -1235,7 +1255,7 @@ export class ConnectionWidget extends lifecycle.Disposable {
 					// set the azureAccount only if one has been selected, otherwise preserve the initial model value
 					model.azureAccount = azureAccount;
 				}
-				model.savePassword = this._rememberPasswordCheckBox.checked;
+				model.savePassword = this._rememberPasswordCheckBox?.checked ?? false;
 				model.databaseName = this.databaseName;
 				if (this._customOptionWidgets) {
 					this._customOptionWidgets.forEach((widget, i) => {
@@ -1306,7 +1326,7 @@ export class ConnectionWidget extends lifecycle.Disposable {
 
 	private focusPasswordIfNeeded(): void {
 		if (this.authType && this.authType === AuthenticationType.SqlLogin && this.userName && !this.password) {
-			this._passwordInputBox.focus();
+			this._passwordInputBox?.focus();
 		}
 	}
 }

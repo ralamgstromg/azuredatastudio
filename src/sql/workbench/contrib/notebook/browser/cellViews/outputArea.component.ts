@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 import 'vs/css!./code';
 import 'vs/css!./outputArea';
-import { OnInit, Component, Input, Inject, ElementRef, ViewChild, forwardRef, ChangeDetectorRef, ViewChildren, QueryList } from '@angular/core';
+import { ChangeDetectionStrategy, OnInit, Component, Input, Inject, ElementRef, ViewChild, forwardRef, ChangeDetectorRef, ViewChildren, QueryList } from '@angular/core';
 import { ICellModel } from 'sql/workbench/services/notebook/browser/models/modelInterfaces';
 import * as themeColors from 'vs/workbench/common/theme';
 import { IWorkbenchThemeService } from 'vs/workbench/services/themes/common/workbenchThemeService';
@@ -17,11 +17,13 @@ import { ICellEditorProvider } from 'sql/workbench/services/notebook/browser/not
 export const OUTPUT_AREA_SELECTOR: string = 'output-area-component';
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	selector: OUTPUT_AREA_SELECTOR,
 	templateUrl: decodeURI(require.toUrl('./outputArea.component.html'))
 })
 export class OutputAreaComponent extends CellView implements OnInit {
-	@ViewChild('outputarea', { read: ElementRef }) private outputArea: ElementRef;
+	@ViewChild('outputarea', { static: true, read: ElementRef }) private outputArea: ElementRef;
 	@ViewChildren(OutputComponent) private outputCells: QueryList<ICellEditorProvider>;
 
 	@Input() cellModel: ICellModel;

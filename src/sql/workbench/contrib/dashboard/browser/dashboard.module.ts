@@ -8,7 +8,6 @@ import { CommonModule, APP_BASE_HREF } from '@angular/common';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule, Routes, UrlSerializer, Router, NavigationEnd } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { NgGridModule } from 'angular2-grid';
 
 import CustomUrlSerializer from 'sql/base/browser/urlSerializer';
 import { Extensions, IInsightRegistry } from 'sql/platform/dashboard/browser/insightRegistry';
@@ -132,7 +131,6 @@ export const DashboardModule = (params, selector: string, instantiationService: 
 			CommonModule,
 			BrowserModule,
 			FormsModule,
-			NgGridModule,
 			RouterModule.forRoot(appRoutes),
 			PanelModule,
 			ScrollableModule,

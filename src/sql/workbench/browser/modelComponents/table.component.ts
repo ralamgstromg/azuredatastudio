@@ -6,7 +6,7 @@
 import 'vs/css!./media/table';
 
 import {
-	Component, Input, Inject, ChangeDetectorRef, forwardRef, ViewChild, ElementRef, OnDestroy, AfterViewInit
+	ChangeDetectionStrategy, Component, Input, Inject, ChangeDetectorRef, forwardRef, ViewChild, ElementRef, OnDestroy, AfterViewInit
 } from '@angular/core';
 
 import * as azdata from 'azdata';
@@ -60,6 +60,8 @@ type TableCellInputDataType = string | azdata.IconColumnCellValue | azdata.Butto
 type TableCellDataType = string | CssIconCellValue | ButtonCellValue | HyperlinkCellValue | ContextMenuCellValue | undefined;
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	selector: 'modelview-table',
 	template: `
 		<div #table [ngStyle]="CSSStyles"></div>

@@ -8,7 +8,8 @@ import { Component, OnInit, ViewChildren, QueryList, Input, Inject, forwardRef, 
 import { NotebookViewsCardComponent } from 'sql/workbench/contrib/notebook/browser/notebookViews/notebookViewsCard.component';
 import { ICellModel } from 'sql/workbench/services/notebook/browser/models/modelInterfaces';
 import { NotebookModel } from 'sql/workbench/services/notebook/browser/models/notebookModel';
-import { GridItemHTMLElement, GridStack, GridStackEvent, GridStackNode } from 'gridstack';
+import type { GridItemHTMLElement, GridStackEvent, GridStackNode } from 'gridstack';
+import { GridStack } from 'sql/base/browser/gridstack';
 import { localize } from 'vs/nls';
 import { NotebookViewsExtension } from 'sql/workbench/services/notebook/browser/notebookViews/notebookViewsExtension';
 import { CellChangeEvent, INotebookView, INotebookViewCard } from 'sql/workbench/services/notebook/browser/notebookViews/notebookViews';
@@ -19,6 +20,7 @@ export interface INotebookViewsGridOptions {
 }
 
 @Component({
+	standalone: false,
 	selector: 'notebook-views-grid-component',
 	templateUrl: decodeURI(require.toUrl('./notebookViewsGrid.component.html')),
 	changeDetection: ChangeDetectionStrategy.OnPush,

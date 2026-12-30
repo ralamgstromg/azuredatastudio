@@ -9,7 +9,7 @@ import * as chartjs from 'chart.js';
 
 import { mixin, deepClone } from 'vs/base/common/objects';
 import { Color } from 'vs/base/common/color';
-import { ChangeDetectorRef, Inject, forwardRef } from '@angular/core';
+import { ChangeDetectorRef, Inject, forwardRef, Component, ChangeDetectionStrategy } from '@angular/core';
 import { IThemeService } from 'vs/platform/theme/common/themeService';
 import { ChartType } from 'sql/workbench/contrib/charts/browser/interfaces';
 import { values } from 'vs/base/common/collections';
@@ -17,6 +17,12 @@ import { IAdsTelemetryService } from 'sql/platform/telemetry/common/telemetry';
 
 const defaultTimeSeriesConfig = mixin(deepClone(defaultChartConfig), { dataType: 'point', dataDirection: 'horizontal' }) as ILineConfig;
 
+// Angular does not inherit the decorator: without its own, the base class is instantiated.
+@Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
+	templateUrl: decodeURI(require.toUrl('../chartInsight.component.html'))
+})
 export default class TimeSeriesChart extends LineChart {
 	protected override _defaultConfig = defaultTimeSeriesConfig;
 

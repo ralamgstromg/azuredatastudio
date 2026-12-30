@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { InjectionToken, OnDestroy, ChangeDetectorRef } from '@angular/core';
-import { NgGridItemConfig } from 'angular2-grid';
 import { Action } from 'vs/base/common/actions';
 import { Disposable } from 'vs/base/common/lifecycle';
 import { TabType } from 'sql/base/browser/ui/panel/tab.component';
@@ -20,6 +19,15 @@ export interface IDashboardWidget {
 
 export const WIDGET_CONFIG = new InjectionToken<WidgetConfig>('widget_config');
 
+/** Widget placement as stored in the settings; `col` and `row` are 1-based. */
+export interface GridItemConfig {
+	col?: number;
+	row?: number;
+	sizex?: number;
+	sizey?: number;
+	payload?: { id: string };
+}
+
 export interface WidgetConfig {
 	id?: string; // used to track the widget lifespan operations
 	name?: string;
@@ -28,7 +36,7 @@ export interface WidgetConfig {
 	provider: string | Array<string>;
 	edition: number | Array<number>;
 	when?: string;
-	gridItemConfig?: NgGridItemConfig;
+	gridItemConfig?: GridItemConfig;
 	widget: { [key: string]: any };
 	background_color?: string;
 	border?: string;

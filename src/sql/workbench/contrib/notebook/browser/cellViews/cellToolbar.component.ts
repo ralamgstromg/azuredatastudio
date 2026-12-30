@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import 'vs/css!./cellToolbar';
-import { Component, Inject, ViewChild, ElementRef, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Inject, ViewChild, ElementRef, Input } from '@angular/core';
 import { localize } from 'vs/nls';
 import { Taskbar, ITaskbarContent } from 'sql/base/browser/ui/taskbar/taskbar';
 import { IInstantiationService } from 'vs/platform/instantiation/common/instantiation';
@@ -18,11 +18,13 @@ import { DisposableStore, IDisposable } from 'vs/base/common/lifecycle';
 export const CELL_TOOLBAR_SELECTOR: string = 'cell-toolbar-component';
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	selector: CELL_TOOLBAR_SELECTOR,
 	template: `<div #celltoolbar></div>`
 })
 export class CellToolbarComponent {
-	@ViewChild('celltoolbar', { read: ElementRef }) private celltoolbar: ElementRef;
+	@ViewChild('celltoolbar', { static: true, read: ElementRef }) private celltoolbar: ElementRef;
 
 	public buttonAdd = localize('buttonAdd', "Add cell");
 	public optionCodeCell = localize('optionCodeCell', "Code cell");

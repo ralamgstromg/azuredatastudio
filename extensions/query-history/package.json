@@ -1,5 +1,6 @@
 {
   "name": "query-history",
+  "aiKey": "",
   "displayName": "%queryHistory.displayName%",
   "description": "%queryHistory.description%",
   "version": "0.5.4",

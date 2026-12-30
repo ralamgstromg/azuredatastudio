@@ -5,7 +5,7 @@
 
 import 'vs/css!./media/backupDialog';
 
-import { ElementRef, Component, Inject, forwardRef, ViewChild, ChangeDetectorRef } from '@angular/core';
+import { ChangeDetectionStrategy, ElementRef, Component, Inject, forwardRef, ViewChild, ChangeDetectorRef } from '@angular/core';
 import { Button } from 'sql/base/browser/ui/button/button';
 import { Checkbox } from 'sql/base/browser/ui/checkbox/checkbox';
 import { InputBox } from 'sql/base/browser/ui/inputBox/inputBox';
@@ -119,42 +119,44 @@ const LocalizedStrings = {
 };
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	selector: BACKUP_SELECTOR,
 	templateUrl: decodeURI(require.toUrl('./backup.component.html'))
 })
 export class BackupComponent extends AngularDisposable {
-	@ViewChild('urlPathContainer', { read: ElementRef }) urlPathElement?: ElementRef;
-	@ViewChild('filePathContainer', { read: ElementRef }) filePathElement?: ElementRef;
-	@ViewChild('backupTypeContainer', { read: ElementRef }) backupTypeElement?: ElementRef;
-	@ViewChild('backupsetName', { read: ElementRef }) backupNameElement?: ElementRef;
-	@ViewChild('compressionContainer', { read: ElementRef }) compressionElement?: ElementRef;
+	@ViewChild('urlPathContainer', { static: true, read: ElementRef }) urlPathElement?: ElementRef;
+	@ViewChild('filePathContainer', { static: true, read: ElementRef }) filePathElement?: ElementRef;
+	@ViewChild('backupTypeContainer', { static: true, read: ElementRef }) backupTypeElement?: ElementRef;
+	@ViewChild('backupsetName', { static: true, read: ElementRef }) backupNameElement?: ElementRef;
+	@ViewChild('compressionContainer', { static: true, read: ElementRef }) compressionElement?: ElementRef;
 	@ViewChild('tlogOption', { read: ElementRef }) tlogOptionElement?: ElementRef;
-	@ViewChild('algorithmContainer', { read: ElementRef }) encryptionAlgorithmElement?: ElementRef;
-	@ViewChild('encryptorContainer', { read: ElementRef }) encryptorElement?: ElementRef;
-	@ViewChild('mediaName', { read: ElementRef }) mediaNameElement?: ElementRef;
-	@ViewChild('mediaDescription', { read: ElementRef }) mediaDescriptionElement?: ElementRef;
-	@ViewChild('recoveryModelContainer', { read: ElementRef }) recoveryModelElement?: ElementRef;
-	@ViewChild('backupDaysContainer', { read: ElementRef }) backupDaysElement?: ElementRef;
-	@ViewChild('backupButtonContainer', { read: ElementRef }) backupButtonElement?: ElementRef;
-	@ViewChild('cancelButtonContainer', { read: ElementRef }) cancelButtonElement?: ElementRef;
-	@ViewChild('filePathButtonsContainer', { read: ElementRef }) filePathButtonsElement?: ElementRef;
-	@ViewChild('addFilePathContainer', { read: ElementRef }) addFilePathElement?: ElementRef;
-	@ViewChild('removeFilePathContainer', { read: ElementRef }) removeFilePathElement?: ElementRef;
-	@ViewChild('urlPathButtonsContainer', { read: ElementRef }) urlPathButtonsElement?: ElementRef;
-	@ViewChild('addUrlPathContainer', { read: ElementRef }) addUrlPathElement?: ElementRef;
-	@ViewChild('copyOnlyContainer', { read: ElementRef }) copyOnlyElement?: ElementRef;
-	@ViewChild('filePathContainerLabel', { read: ElementRef }) filePathLabelElement?: ElementRef;
-	@ViewChild('urlPathContainerLabel', { read: ElementRef }) urlPathLabelElement?: ElementRef;
-	@ViewChild('toUrlContainer', { read: ElementRef }) toUrlElement?: ElementRef;
-	@ViewChild('encryptCheckContainer', { read: ElementRef }) encryptElement?: ElementRef;
+	@ViewChild('algorithmContainer', { static: true, read: ElementRef }) encryptionAlgorithmElement?: ElementRef;
+	@ViewChild('encryptorContainer', { static: true, read: ElementRef }) encryptorElement?: ElementRef;
+	@ViewChild('mediaName', { static: true, read: ElementRef }) mediaNameElement?: ElementRef;
+	@ViewChild('mediaDescription', { static: true, read: ElementRef }) mediaDescriptionElement?: ElementRef;
+	@ViewChild('recoveryModelContainer', { static: true, read: ElementRef }) recoveryModelElement?: ElementRef;
+	@ViewChild('backupDaysContainer', { static: true, read: ElementRef }) backupDaysElement?: ElementRef;
+	@ViewChild('backupButtonContainer', { static: true, read: ElementRef }) backupButtonElement?: ElementRef;
+	@ViewChild('cancelButtonContainer', { static: true, read: ElementRef }) cancelButtonElement?: ElementRef;
+	@ViewChild('filePathButtonsContainer', { static: true, read: ElementRef }) filePathButtonsElement?: ElementRef;
+	@ViewChild('addFilePathContainer', { static: true, read: ElementRef }) addFilePathElement?: ElementRef;
+	@ViewChild('removeFilePathContainer', { static: true, read: ElementRef }) removeFilePathElement?: ElementRef;
+	@ViewChild('urlPathButtonsContainer', { static: true, read: ElementRef }) urlPathButtonsElement?: ElementRef;
+	@ViewChild('addUrlPathContainer', { static: true, read: ElementRef }) addUrlPathElement?: ElementRef;
+	@ViewChild('copyOnlyContainer', { static: true, read: ElementRef }) copyOnlyElement?: ElementRef;
+	@ViewChild('filePathContainerLabel', { static: true, read: ElementRef }) filePathLabelElement?: ElementRef;
+	@ViewChild('urlPathContainerLabel', { static: true, read: ElementRef }) urlPathLabelElement?: ElementRef;
+	@ViewChild('toUrlContainer', { static: true, read: ElementRef }) toUrlElement?: ElementRef;
+	@ViewChild('encryptCheckContainer', { static: true, read: ElementRef }) encryptElement?: ElementRef;
 	@ViewChild('encryptContainer', { read: ElementRef }) encryptContainerElement?: ElementRef;
-	@ViewChild('verifyContainer', { read: ElementRef }) verifyElement?: ElementRef;
-	@ViewChild('checksumContainer', { read: ElementRef }) checksumElement?: ElementRef;
-	@ViewChild('continueOnErrorContainer', { read: ElementRef }) continueOnErrorElement?: ElementRef;
+	@ViewChild('verifyContainer', { static: true, read: ElementRef }) verifyElement?: ElementRef;
+	@ViewChild('checksumContainer', { static: true, read: ElementRef }) checksumElement?: ElementRef;
+	@ViewChild('continueOnErrorContainer', { static: true, read: ElementRef }) continueOnErrorElement?: ElementRef;
 	@ViewChild('encryptWarningContainer', { read: ElementRef }) encryptWarningElement?: ElementRef;
 	@ViewChild('inProgressContainer', { read: ElementRef }) inProgressElement?: ElementRef;
-	@ViewChild('modalFooterContainer', { read: ElementRef }) modalFooterElement?: ElementRef;
-	@ViewChild('scriptButtonContainer', { read: ElementRef }) scriptButtonElement?: ElementRef;
+	@ViewChild('modalFooterContainer', { static: true, read: ElementRef }) modalFooterElement?: ElementRef;
+	@ViewChild('scriptButtonContainer', { static: true, read: ElementRef }) scriptButtonElement?: ElementRef;
 	@ViewChild('advancedOptionContainer', { read: ElementRef }) advancedOptionElement?: ElementRef;
 	@ViewChild('advancedOptionBodyContainer', { read: ElementRef }) advancedOptionBodyElement?: ElementRef;
 

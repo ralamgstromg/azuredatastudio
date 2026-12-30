@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Component, Input, Inject, ChangeDetectorRef, forwardRef, ViewChild, OnInit, ElementRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input, Inject, ChangeDetectorRef, forwardRef, ViewChild, OnInit, ElementRef } from '@angular/core';
 
 import { mixin } from 'vs/base/common/objects';
 import { IInsightsView, IInsightData } from 'sql/platform/dashboard/browser/insightRegistry';
@@ -19,6 +19,8 @@ const defaultConfig: IConfig = {
 };
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	template: `
 		<div *ngIf="hasData" #container style="display: block">
 			<img #image src="{{source}}" >

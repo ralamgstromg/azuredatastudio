@@ -4,13 +4,15 @@
  *--------------------------------------------------------------------------------------------*/
 
 import {
-	Component, Inject, forwardRef, ElementRef, OnInit, Input,
+	ChangeDetectionStrategy, Component, Inject, forwardRef, ElementRef, OnInit, Input,
 	Output, OnChanges, SimpleChanges, EventEmitter
 } from '@angular/core';
 
 import { Checkbox as sqlCheckbox } from 'sql/base/browser/ui/checkbox/checkbox';
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	selector: 'checkbox',
 	template: ''
 })

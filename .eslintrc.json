@@ -765,7 +765,6 @@
 					"ng2-charts",
 					"chart.js",
 					"plotly.js",
-					"angular2-grid",
 					"kburtram-query-plan",
 					"html-to-image",
 					"turndown",

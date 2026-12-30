@@ -1,5 +1,6 @@
 {
   "name": "sql-assessment",
+  "aiKey": "",
   "displayName": "%displayName%",
   "description": "%description%",
   "version": "0.6.4",

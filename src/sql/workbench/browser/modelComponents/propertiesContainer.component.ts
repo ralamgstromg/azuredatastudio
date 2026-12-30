@@ -5,7 +5,7 @@
 
 import 'vs/css!./media/propertiesContainer';
 import {
-	Component, Input, Inject, ChangeDetectorRef, forwardRef,
+	ChangeDetectionStrategy, Component, Input, Inject, ChangeDetectorRef, forwardRef,
 	ViewChild, ElementRef, OnDestroy
 } from '@angular/core';
 
@@ -18,6 +18,8 @@ import { ILogService } from 'vs/platform/log/common/log';
 import { PROPERTIES_CONTAINER_PROPERTY_NAME, PROPERTIES_CONTAINER_PROPERTY_VALUE } from 'sql/workbench/common/theme';
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	selector: `modelview-properties-container`,
 	template: `
 		<properties-container> </properties-container>

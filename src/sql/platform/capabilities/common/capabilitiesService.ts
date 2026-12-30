@@ -27,7 +27,7 @@ export const clientCapabilities = {
  * 			handleUnsupportedProvider needs to be updated to handle those cases.
  */
 export const ConnectionProviderAndExtensionMap = new Map<string, string>([
-	['PGSQL', 'microsoft.azuredatastudio-postgresql'],
+	['PGSQL', 'microsoft.postgresql'],
 	['KUSTO', 'microsoft.kusto'],
 	['LOGANALYTICS', 'microsoft.azuremonitor'],
 	['COSMOSDB_MONGO', 'microsoft.azure-cosmosdb-ads-extension'],

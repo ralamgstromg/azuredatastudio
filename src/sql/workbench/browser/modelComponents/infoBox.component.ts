@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 import {
-	Component, Input, Inject, ChangeDetectorRef, forwardRef,
+	ChangeDetectionStrategy, Component, Input, Inject, ChangeDetectorRef, forwardRef,
 	OnDestroy, AfterViewInit, ElementRef, ViewChild
 } from '@angular/core';
 
@@ -16,6 +16,8 @@ import { InfoBox, InfoBoxStyle } from 'sql/workbench/browser/ui/infoBox/infoBox'
 import { defaultInfoBoxStyles } from 'sql/platform/theme/browser/defaultStyles';
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	selector: 'modelview-infobox',
 	template: `
 		<div #container [ngStyle]="CSSStyles">

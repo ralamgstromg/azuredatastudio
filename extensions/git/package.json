@@ -1,5 +1,6 @@
 {
   "name": "git",
+  "aiKey": "",
   "displayName": "%displayName%",
   "description": "%description%",
   "publisher": "vscode",

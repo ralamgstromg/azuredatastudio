@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ChangeDetectorRef, Component, ElementRef, forwardRef, Inject, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, forwardRef, Inject, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DatabaseInfo } from 'azdata';
 import { subscriptionToDisposable } from 'sql/base/browser/lifecycle';
@@ -37,6 +37,8 @@ import { getInputBoxStyle } from 'vs/platform/theme/browser/defaultStyles';
 import { settingsTextInputBackground, settingsTextInputBorder, settingsTextInputForeground } from 'vs/workbench/contrib/preferences/common/settingsEditorColorRegistry';
 
 @Component({
+	standalone: false,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	selector: 'explorer-widget',
 	templateUrl: decodeURI(require.toUrl('./explorerWidget.component.html'))
 })
@@ -45,8 +47,8 @@ export class ExplorerWidget extends DashboardWidget implements IDashboardWidget,
 	private _table: ExplorerTable;
 	private _filterDelayer = new Delayer<void>(200);
 
-	@ViewChild('input') private _inputContainer: ElementRef;
-	@ViewChild('table') private _tableContainer: ElementRef;
+	@ViewChild('input', { static: true }) private _inputContainer: ElementRef;
+	@ViewChild('table', { static: true }) private _tableContainer: ElementRef;
 
 	constructor(
 		@Inject(forwardRef(() => CommonServiceInterface)) private readonly _bootstrap: CommonServiceInterface,
