@@ -23,7 +23,7 @@ abstract class ExternalTerminalService {
 		return {
 			windows: WindowsExternalTerminalService.getDefaultTerminalWindows(),
 			linux: await LinuxExternalTerminalService.getDefaultTerminalLinuxReady(),
-			osx: 'xterm'
+			osx: '@xterm/xterm'
 		};
 	}
 }
@@ -285,7 +285,7 @@ export class LinuxExternalTerminalService extends ExternalTerminalService implem
 	public static async getDefaultTerminalLinuxReady(): Promise<string> {
 		if (!LinuxExternalTerminalService._DEFAULT_TERMINAL_LINUX_READY) {
 			if (!env.isLinux) {
-				LinuxExternalTerminalService._DEFAULT_TERMINAL_LINUX_READY = Promise.resolve('xterm');
+				LinuxExternalTerminalService._DEFAULT_TERMINAL_LINUX_READY = Promise.resolve('@xterm/xterm');
 			} else {
 				const isDebian = await pfs.Promises.exists('/etc/debian_version');
 				LinuxExternalTerminalService._DEFAULT_TERMINAL_LINUX_READY = new Promise<string>(r => {
@@ -300,7 +300,7 @@ export class LinuxExternalTerminalService extends ExternalTerminalService implem
 					} else if (process.env.TERM) {
 						r(process.env.TERM);
 					} else {
-						r('xterm');
+						r('@xterm/xterm');
 					}
 				});
 			}

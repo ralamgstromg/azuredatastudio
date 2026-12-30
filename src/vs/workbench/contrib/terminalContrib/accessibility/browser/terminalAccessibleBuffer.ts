@@ -20,7 +20,7 @@ import { ITerminalInstance, ITerminalService, IXtermTerminal } from 'vs/workbenc
 import { TerminalContextKeys } from 'vs/workbench/contrib/terminal/common/terminalContextKey';
 import { BufferContentTracker } from 'vs/workbench/contrib/terminalContrib/accessibility/browser/bufferContentTracker';
 import { TerminalAccessibleWidget } from 'vs/workbench/contrib/terminalContrib/accessibility/browser/terminalAccessibleWidget';
-import type { Terminal } from 'xterm';
+import type { Terminal } from '@xterm/xterm';
 
 export const enum NavigationType {
 	Next = 'next',
