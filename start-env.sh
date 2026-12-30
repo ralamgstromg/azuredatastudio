@@ -3,10 +3,10 @@
 #  Copyright (c) Microsoft Corporation. All rights reserved.
 #  Licensed under the MIT License. See License.txt in the project root for license information.
 #---------------------------------------------------------------------------------------------
-# Bootstrap script for Azure Data Studio development environment.
-# Validates prerequisites, installs npm dependencies across root/build/extensions,
-# approves required native scripts (npm 12+), downloads built-in DB extensions,
-# and optionally compiles the application.
+# Unified bootstrap script for Azure Data Studio development environment.
+# Validates prerequisites, installs npm dependencies (with --legacy-peer-deps),
+# approves required native scripts (npm 12+), downloads Electron and built-in DB extensions,
+# and compiles build/, custom extensions (MySQL, DuckDB, SQLite, AI Agents), and full client.
 
 set -euo pipefail
 
@@ -16,7 +16,9 @@ cd "$ROOT_DIR"
 CHECK_ONLY=false
 SKIP_COMPILE=false
 SKIP_BUILTIN_EXT=false
+SKIP_ELECTRON=false
 WITH_DB_CLIS=false
+WITH_AI_CLIS=false
 
 usage() {
 	cat <<'EOF'
@@ -24,9 +26,12 @@ Uso: ./start-env.sh [opciones]
 
 Opciones:
   --check-only        Solo valida prerrequisitos y herramientas sin instalar ni compilar.
-  --skip-compile      Instala dependencias y extensiones pero omite la compilacion inicial.
+  --skip-compile      Omite la compilacion inicial (build/, extensiones y out/).
   --skip-builtin-ext  Omite la descarga de extensiones built-in (ej. PostgreSQL).
-  --with-db-clis      Verifica disponibilidad de clientes CLI (sqlcmd, psql, mysql, duckdb, sqlite3).
+  --skip-electron     Omite la descarga del binario de Electron (.build/electron/).
+  --with-db-clis      Verifica clientes CLI de BD (sqlcmd, psql, mysql, duckdb, sqlite3).
+  --with-ai-clis      Verifica clientes CLI de IA (claude, agy, codex, ollama).
+  --with-all-clis     Equivale a --with-db-clis --with-ai-clis.
   -h, --help          Muestra esta ayuda.
 EOF
 }
@@ -36,7 +41,10 @@ for arg in "$@"; do
 		--check-only) CHECK_ONLY=true ;;
 		--skip-compile) SKIP_COMPILE=true ;;
 		--skip-builtin-ext) SKIP_BUILTIN_EXT=true ;;
+		--skip-electron) SKIP_ELECTRON=true ;;
 		--with-db-clis) WITH_DB_CLIS=true ;;
+		--with-ai-clis) WITH_AI_CLIS=true ;;
+		--with-all-clis) WITH_DB_CLIS=true; WITH_AI_CLIS=true ;;
 		-h|--help) usage; exit 0 ;;
 		*) echo "Error: opcion desconocida '$arg'" >&2; usage; exit 1 ;;
 	esac
@@ -60,7 +68,7 @@ check_cmd() {
 	fi
 }
 
-info "1/5 Validando prerrequisitos del sistema..."
+info "1/6 Validando prerrequisitos del sistema..."
 check_cmd git "Git"
 check_cmd node "Node.js"
 check_cmd npm "npm"
@@ -136,6 +144,17 @@ if [ "$WITH_DB_CLIS" = true ]; then
 	done
 fi
 
+if [ "$WITH_AI_CLIS" = true ]; then
+	info "Verificando clientes CLI de Agentes de IA..."
+	for cli in claude agy codex ollama; do
+		if command -v "$cli" >/dev/null 2>&1; then
+			ok "CLI IA: $cli ($(command -v "$cli"))"
+		else
+			warn "CLI IA opcional no instalado: $cli"
+		fi
+	done
+fi
+
 if [ "$CHECK_ONLY" = true ]; then
 	if [ "$MISSING" -gt 0 ]; then
 		fail "Faltan $MISSING prerrequisito(s) obligatorio(s)."
@@ -150,7 +169,7 @@ if [ "$MISSING" -gt 0 ]; then
 	exit 1
 fi
 
-info "2/5 Instalando paquetes npm (root, build, extensions y motores BD)..."
+info "2/6 Instalando paquetes npm (root, build, extensions y motores BD)..."
 # Skip legacy extension postinstall downloads (e.g. admin-tool-ext-win hits retired blob storage HTTP 403);
 # extensions/ and the 5 default DB engines are installed explicitly below.
 VSCODE_SKIP_EXTENSIONS_INSTALL=1 npm install --legacy-peer-deps
@@ -163,7 +182,7 @@ for ext_dir in extensions/mysql extensions/duckdb extensions/sqlite; do
 	fi
 done
 
-info "3/5 Revisando scripts nativos requeridos (npm 12+)..."
+info "3/6 Configurando scripts nativos requeridos (npm 12+)..."
 if npm install-scripts --help >/dev/null 2>&1; then
 	NATIVE_PKGS=(electron node-pty @parcel/watcher @vscode/sqlite3 kerberos keytar @swc/core esbuild better-sqlite3 @duckdb/node-api)
 	for pkg in "${NATIVE_PKGS[@]}"; do
@@ -174,32 +193,40 @@ else
 	warn "Este npm no soporta 'install-scripts approve'; omitiendo."
 fi
 
+if [ "$SKIP_ELECTRON" = false ]; then
+	info "4/6 Descargando/verificando binario de Electron..."
+	npm run electron
+	ok "Electron listo en .build/electron/."
+else
+	warn "4/6 Descarga de Electron omitida (--skip-electron)."
+fi
+
 if [ "$SKIP_BUILTIN_EXT" = false ]; then
-	info "4/5 Descargando extensiones built-in (incl. PostgreSQL oficial v0.6.0)..."
+	info "5/6 Descargando extensiones built-in (incl. PostgreSQL oficial v0.6.0)..."
 	npm run download-builtin-extensions
 else
-	warn "4/5 Descarga de extensiones built-in omitida (--skip-builtin-ext)."
+	warn "5/6 Descarga de extensiones built-in omitida (--skip-builtin-ext)."
 fi
 
 if [ "$SKIP_COMPILE" = false ]; then
-	info "5/5 Compilando build/ y extensiones de BD..."
+	info "6/6 Compilando build/, extensiones integradas y cliente completo (out/)..."
 	export NODE_OPTIONS="${NODE_OPTIONS:---max-old-space-size=8192}"
 	npm --prefix build run compile
 	npm --prefix extensions/mysql run compile
 	npm --prefix extensions/duckdb run compile
 	npm --prefix extensions/sqlite run compile
 	npm --prefix extensions/ai-agents run compile
-	npm run compile-build
-	ok "Compilacion completada con exito."
+	npm run compile
+	ok "Compilacion completa finalizada con exito."
 else
-	warn "5/5 Compilacion inicial omitida (--skip-compile)."
+	warn "6/6 Compilacion inicial omitida (--skip-compile)."
 fi
 
 cat <<'EOF'
 
-Entorno listo. Siguientes pasos:
+Entorno unificado listo (sin telemetria). Siguientes pasos:
   - Iniciar aplicacion de escritorio: ./scripts/sql.sh
   - Generar binarios de produccion:   ./build.sh --os linux --arch x64
   - Construir imagen Docker web:      ./docker-build.sh
-  - Ejecutar auditoria de seguridad:  ./security-check-fix.sh --check
+  - Ejecutar auditoria de seguridad:  ./security-check-fix.sh --check --report security-report/report.md
 EOF
