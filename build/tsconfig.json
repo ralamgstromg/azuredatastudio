@@ -21,6 +21,7 @@
 		"noUnusedLocals": true,
 		"noUnusedParameters": true,
 		"newLine": "lf",
+		"skipLibCheck": true,
 		"noEmit": true
 	},
 	"include": [
