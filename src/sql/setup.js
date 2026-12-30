@@ -5,6 +5,23 @@
 define(['require', 'exports'], function (require) {
 	const jquerylib = require.__$__nodeRequire('jquery');
 
+	// Compatibility shims for slickgrid's bundled jquery-ui-1.9.2 with jQuery 4.x
+	if (typeof jquerylib.isFunction !== 'function') {
+		jquerylib.isFunction = fn => typeof fn === 'function';
+	}
+	if (typeof jquerylib.isArray !== 'function') {
+		jquerylib.isArray = Array.isArray;
+	}
+	if (typeof jquerylib.trim !== 'function') {
+		jquerylib.trim = text => (text == null ? '' : String(text).trim());
+	}
+	if (typeof jquerylib.isNumeric !== 'function') {
+		jquerylib.isNumeric = obj => !Array.isArray(obj) && (obj - parseFloat(obj) + 1) >= 0;
+	}
+	if (typeof jquerylib.type !== 'function') {
+		jquerylib.type = obj => (obj == null ? String(obj) : Object.prototype.toString.call(obj).slice(8, -1).toLowerCase());
+	}
+
 	window['jQuery'] = jquerylib;
 	window['$'] = jquerylib;
 
@@ -29,6 +46,7 @@ define(['require', 'exports'], function (require) {
 	// load using commonjs before continuing.
 	const amd = define.amd;
 	define.amd = false;
+	require.__$__nodeRequire('@angular/compiler');
 	require.__$__nodeRequire('zone.js/bundles/zone.umd');
 	require.__$__nodeRequire('zone.js/bundles/zone-error.umd');
 	define.amd = amd;
