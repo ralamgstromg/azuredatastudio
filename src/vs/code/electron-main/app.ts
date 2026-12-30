@@ -176,7 +176,7 @@ export class CodeApplication extends Disposable {
 				return callback(allowedPermissionsInWebview.has(permission));
 			}
 
-			if (details.isMainFrame && details.securityOrigin === 'vscode-file://vscode-app/') {
+			if (details.isMainFrame && (details as { securityOrigin?: string }).securityOrigin === 'vscode-file://vscode-app/') {
 				return callback(allowedPermissionsInMainFrame.has(permission));
 			}
 
@@ -188,7 +188,7 @@ export class CodeApplication extends Disposable {
 				return allowedPermissionsInWebview.has(permission);
 			}
 
-			if (details.isMainFrame && details.securityOrigin === 'vscode-file://vscode-app/') {
+			if (details.isMainFrame && (details as { securityOrigin?: string }).securityOrigin === 'vscode-file://vscode-app/') {
 				return allowedPermissionsInMainFrame.has(permission);
 			}
 

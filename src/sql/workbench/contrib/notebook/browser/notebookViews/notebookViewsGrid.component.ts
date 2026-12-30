@@ -157,14 +157,14 @@ export class NotebookViewsGridComponent extends AngularDisposable implements OnI
 			return;
 		}
 
-		this._grid.batchUpdate();
+		this._grid.batchUpdate(true);
 		this.activeView.cards.forEach(card => {
 			const el = this._grid.getGridItems().find(x => x.getAttribute('data-card-guid') === card.guid);
 			if (el) {
 				this._grid.update(el, { x: card.x, y: card.y, w: card.width, h: card.height });
 			}
 		});
-		this._grid.commit();
+		this._grid.batchUpdate(false);
 	}
 
 	private resizeCards(): void {

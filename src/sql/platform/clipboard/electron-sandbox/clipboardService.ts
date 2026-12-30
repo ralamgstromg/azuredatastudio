@@ -21,7 +21,9 @@ export class ClipboardService extends BrowserClipboardService {
 	 * Writes the input image as a dataurl to the clipboard
 	 */
 	override async writeImageDataUrl(data: string): Promise<void> {
-		let image = nativeImage.createFromDataURL(data);
-		return clipboard.writeImage(image);
+		const image = nativeImage.createFromDataURL(data);
+		const png = image.toPNG();
+		const blob = new Blob([png as BlobPart], { type: 'image/png' });
+		await clipboard.write([new ClipboardItem({ 'image/png': blob }) as any]);
 	}
 }

@@ -8,7 +8,7 @@ import * as TypeMoq from 'typemoq';
 import * as azdata from 'azdata';
 import * as os from 'os';
 import * as path from 'path';
-import * as fs from 'fs-extra';
+import * as fs from 'fs';
 import * as uuid from 'uuid';
 import * as sinon from 'sinon';
 import { DataResourceDataProvider } from '../../browser/outputs/gridOutput.component';
@@ -114,7 +114,7 @@ suite('Data Resource Data Provider', function () {
 			rowCount: 2
 		};
 		let tempFolderPath = path.join(os.tmpdir(), `TestDataResourceDataProvider_${uuid.v4()}`);
-		await fs.mkdir(tempFolderPath);
+		await fs.promises.mkdir(tempFolderPath);
 		let dataResourceDataProvider = new DataResourceDataProvider(
 			source,
 			resultSet,
@@ -150,10 +150,10 @@ suite('Data Resource Data Provider', function () {
 		await dataResourceDataProvider.serializeResults(SaveFormat.CSV, undefined);
 		fileDialogServiceStub.restore();
 
-		const noHeadersResult = await fs.readFile(noHeadersFile.fsPath);
+		const noHeadersResult = await fs.promises.readFile(noHeadersFile.fsPath);
 		assert.strictEqual(noHeadersResult.toString(), '1 2\n3 4\n', 'result data should not include headers');
 
-		const withHeadersResult = await fs.readFile(withHeadersFile.fsPath);
+		const withHeadersResult = await fs.promises.readFile(withHeadersFile.fsPath);
 		assert.strictEqual(withHeadersResult.toString(), 'col1 col2\n1 2\n3 4\n', 'result data should include headers');
 	}
 });

@@ -572,37 +572,74 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
 
 	//#region Clipboard
 
+	private _clipboardFindText = '';
+
+	private getClipboard(type?: 'selection' | 'clipboard') {
+		return type === 'selection' && clipboard.selection ? clipboard.selection : clipboard;
+	}
+
+	private toClipboardMime(format: string): string {
+		return format.includes('/') ? format : `electron application/osclipboard;format="${format}"`;
+	}
+
 	async readClipboardText(windowId: number | undefined, type?: 'selection' | 'clipboard'): Promise<string> {
-		return clipboard.readText(type);
+		return this.getClipboard(type).readText();
 	}
 
 	async writeClipboardText(windowId: number | undefined, text: string, type?: 'selection' | 'clipboard'): Promise<void> {
-		return clipboard.writeText(text, type);
+		return this.getClipboard(type).writeText(text);
 	}
 
 	// {{SQL CARBON EDIT}}
 	async writeClipboardData(windowId: number | undefined, data: any, type?: 'selection' | 'clipboard'): Promise<void> {
-		return clipboard.write(data, type);
+		const entries: Record<string, Blob> = {};
+		if (typeof data?.text === 'string') {
+			entries['text/plain'] = new Blob([data.text], { type: 'text/plain' });
+		}
+		if (typeof data?.html === 'string') {
+			entries['text/html'] = new Blob([data.html], { type: 'text/html' });
+		}
+		if (typeof data?.rtf === 'string') {
+			entries['text/rtf'] = new Blob([data.rtf], { type: 'text/rtf' });
+		}
+		if (Object.keys(entries).length === 0) {
+			return;
+		}
+		await this.getClipboard(type).write([new ClipboardItem(entries) as any]);
 	}
 
 	async readClipboardFindText(windowId: number | undefined,): Promise<string> {
-		return clipboard.readFindText();
+		return this._clipboardFindText;
 	}
 
 	async writeClipboardFindText(windowId: number | undefined, text: string): Promise<void> {
-		return clipboard.writeFindText(text);
+		this._clipboardFindText = text;
 	}
 
 	async writeClipboardBuffer(windowId: number | undefined, format: string, buffer: VSBuffer, type?: 'selection' | 'clipboard'): Promise<void> {
-		return clipboard.writeBuffer(format, Buffer.from(buffer.buffer), type);
+		const mime = this.toClipboardMime(format);
+		const blob = new Blob([buffer.buffer as BlobPart], { type: mime });
+		await this.getClipboard(type).write([new ClipboardItem({ [mime]: blob }) as any]);
 	}
 
 	async readClipboardBuffer(windowId: number | undefined, format: string): Promise<VSBuffer> {
-		return VSBuffer.wrap(clipboard.readBuffer(format));
+		const mime = this.toClipboardMime(format);
+		const items = await clipboard.read();
+		for (const item of items) {
+			const matched = item.types.find(t => t === mime || t === format);
+			if (matched) {
+				const blob = await item.getType(matched);
+				if (blob instanceof Blob) {
+					const ab = await blob.arrayBuffer();
+					return VSBuffer.wrap(new Uint8Array(ab));
+				}
+			}
+		}
+		return VSBuffer.alloc(0);
 	}
 
 	async hasClipboard(windowId: number | undefined, format: string, type?: 'selection' | 'clipboard'): Promise<boolean> {
-		return clipboard.has(format, type);
+		return this.getClipboard(type).has(this.toClipboardMime(format));
 	}
 
 	//#endregion
@@ -752,7 +789,7 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
 	async sendInputEvent(windowId: number | undefined, event: MouseInputEvent): Promise<void> {
 		const window = this.windowById(windowId);
 		if (window?.win && (event.type === 'mouseDown' || event.type === 'mouseUp')) {
-			window.win.webContents.sendInputEvent(event);
+			window.win.webContents.sendInputEvent(event as any);
 		}
 	}
 

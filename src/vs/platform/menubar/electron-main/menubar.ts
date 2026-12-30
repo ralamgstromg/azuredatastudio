@@ -491,7 +491,7 @@ export class Menubar {
 						(this.windowsMainService.getWindowCount() > 0 && this.noActiveWindow)) {
 						// In the fallback scenario, we are either disabled or using a fallback handler
 						if (this.fallbackMenuHandlers[item.id]) {
-							menu.append(new MenuItem(this.likeAction(item.id, { label: this.mnemonicLabel(item.label), click: this.fallbackMenuHandlers[item.id] })));
+							menu.append(new MenuItem(this.likeAction(item.id, { label: this.mnemonicLabel(item.label), click: this.fallbackMenuHandlers[item.id] as any })));
 						} else {
 							menu.append(this.createMenuItem(item.label, item.id, false, item.checked));
 						}
@@ -696,17 +696,17 @@ export class Menubar {
 				options.click = this.makeContextAwareClickHandler(click, {
 					inDevTools: devTools => devTools.undo(),
 					inNoWindow: () => Menu.sendActionToFirstResponder('undo:')
-				});
+				}) as any;
 			} else if (commandId === 'redo') {
 				options.click = this.makeContextAwareClickHandler(click, {
 					inDevTools: devTools => devTools.redo(),
 					inNoWindow: () => Menu.sendActionToFirstResponder('redo:')
-				});
+				}) as any;
 			} else if (commandId === 'editor.action.selectAll') {
 				options.click = this.makeContextAwareClickHandler(click, {
 					inDevTools: devTools => devTools.selectAll(),
 					inNoWindow: () => Menu.sendActionToFirstResponder('selectAll:')
-				});
+				}) as any;
 			}
 		}
 

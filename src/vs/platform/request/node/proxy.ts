@@ -37,15 +37,13 @@ export async function getProxyAgent(rawRequestURL: string, env: typeof process.e
 		return null;
 	}
 
-	const opts = {
-		host: proxyEndpoint.hostname || '',
-		port: proxyEndpoint.port || (proxyEndpoint.protocol === 'https' ? '443' : '80'),
-		auth: proxyEndpoint.auth,
-		rejectUnauthorized: isBoolean(options.strictSSL) ? options.strictSSL : true,
-	};
+	const rejectUnauthorized = isBoolean(options.strictSSL) ? options.strictSSL : true;
 
 	// {{SQL CARBON EDIT}} Using updated 'http-proxy-agent' and 'https-proxy-agent' packages.
-	return requestURL.protocol === 'http:'
-		? (await import('http-proxy-agent'))(opts as any as Url)
-		: (await import('https-proxy-agent'))(opts);
+	if (requestURL.protocol === 'http:') {
+		const { HttpProxyAgent } = await import('http-proxy-agent' as string);
+		return new HttpProxyAgent(proxyURL, { rejectUnauthorized });
+	}
+	const { HttpsProxyAgent } = await import('https-proxy-agent' as string);
+	return new HttpsProxyAgent(proxyURL, { rejectUnauthorized });
 }

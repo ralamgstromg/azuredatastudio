@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { app, BrowserWindow, BrowserWindowConstructorOptions, Display, Event as ElectronEvent, nativeImage, NativeImage, Rectangle, screen, SegmentedControlSegment, systemPreferences, TouchBar, TouchBarSegmentedControl } from 'electron';
+import { app, BrowserWindow, BrowserWindowConstructorOptions, Display, nativeImage, NativeImage, Rectangle, screen, SegmentedControlSegment, systemPreferences, TouchBar, TouchBarSegmentedControl } from 'electron';
 import { DeferredPromise, RunOnceScheduler, timeout } from 'vs/base/common/async';
 import { CancellationToken } from 'vs/base/common/cancellation';
 import { toErrorMessage } from 'vs/base/common/errorMessage';
@@ -552,20 +552,20 @@ export class CodeWindow extends Disposable implements ICodeWindow {
 		});
 
 		// Window (Un)Maximize
-		this._win.on('maximize', (e: ElectronEvent) => {
+		this._win.on('maximize', () => {
 			if (this._config) {
 				this._config.maximized = true;
 			}
 
-			app.emit('browser-window-maximize', e, this._win);
+			app.emit('browser-window-maximize', undefined, this._win);
 		});
 
-		this._win.on('unmaximize', (e: ElectronEvent) => {
+		this._win.on('unmaximize', () => {
 			if (this._config) {
 				this._config.maximized = false;
 			}
 
-			app.emit('browser-window-unmaximize', e, this._win);
+			app.emit('browser-window-unmaximize', undefined, this._win);
 		});
 
 		// Window Fullscreen

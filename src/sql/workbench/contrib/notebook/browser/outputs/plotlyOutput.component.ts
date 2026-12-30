@@ -77,7 +77,7 @@ export class PlotlyOutputComponent extends AngularDisposable implements IMimeCom
 
 	ngOnInit() {
 		if (!PlotlyOutputComponent.Plotly) {
-			PlotlyOutputComponent.Plotly = import('plotly.js-dist-min');
+			PlotlyOutputComponent.Plotly = import('plotly.js-dist-min') as unknown as typeof PlotlyOutputComponent.Plotly;
 		}
 		this._plotDiv = this.output.nativeElement;
 		this._plotDiv.style.width = '100%';
