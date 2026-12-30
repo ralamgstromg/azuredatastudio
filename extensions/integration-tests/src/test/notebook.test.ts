@@ -74,17 +74,17 @@ suite('Notebook integration test suite', function () {
 		let notebook = await openNotebook(sqlNotebookMultipleCellsContent, sqlKernelMetadata, this.test.title);
 		// When running all cells above a cell, ensure that only cells preceding current cell have output
 		await runCells(notebook, true, undefined, notebook.document.cells[1]);
-		assert(notebook.document.cells[0].contents.outputs.length === 3, `Expected length: '3', Actual: '${notebook.document.cells[0].contents.outputs.length}'`);
-		assert(notebook.document.cells[1].contents.outputs.length === 0, `Expected length: '0', Actual: '${notebook.document.cells[1].contents.outputs.length}'`);
-		assert(notebook.document.cells[2].contents.outputs.length === 0, `Expected length: '0', Actual: '${notebook.document.cells[2].contents.outputs.length}'`);
+		assert.strictEqual(notebook.document.cells[0].contents.outputs.length, 3, `Expected length: '3', Actual: '${notebook.document.cells[0].contents.outputs.length}'`);
+		assert.strictEqual(notebook.document.cells[1].contents.outputs.length, 0, `Expected length: '0', Actual: '${notebook.document.cells[1].contents.outputs.length}'`);
+		assert.strictEqual(notebook.document.cells[2].contents.outputs.length, 0, `Expected length: '0', Actual: '${notebook.document.cells[2].contents.outputs.length}'`);
 
 		await notebook.clearAllOutputs();
 
 		// When running all cells below a cell, ensure that current cell and cells after have output
 		await runCells(notebook, undefined, true, notebook.document.cells[1]);
-		assert(notebook.document.cells[0].contents.outputs.length === 0, `Expected length: '0', Actual: '${notebook.document.cells[0].contents.outputs.length}'`);
-		assert(notebook.document.cells[1].contents.outputs.length === 3, `Expected length: '3', Actual: '${notebook.document.cells[1].contents.outputs.length}'`);
-		assert(notebook.document.cells[2].contents.outputs.length === 3, `Expected length: '3', Actual: '${notebook.document.cells[2].contents.outputs.length}'`);
+		assert.strictEqual(notebook.document.cells[0].contents.outputs.length, 0, `Expected length: '0', Actual: '${notebook.document.cells[0].contents.outputs.length}'`);
+		assert.strictEqual(notebook.document.cells[1].contents.outputs.length, 3, `Expected length: '3', Actual: '${notebook.document.cells[1].contents.outputs.length}'`);
+		assert.strictEqual(notebook.document.cells[2].contents.outputs.length, 3, `Expected length: '3', Actual: '${notebook.document.cells[2].contents.outputs.length}'`);
 	});
 
 	test('Clear cell output - SQL notebook', async function () {
@@ -118,9 +118,9 @@ suite('Notebook integration test suite', function () {
 		// Given a notebook that's been edited (in this case, open notebook runs the 1st cell and adds an output)
 		let notebook = await openNotebook(sqlNotebookContent, sqlKernelMetadata, this.test.title);
 		await runCell(notebook);
-		assert(notebook.document.providerId === 'sql', `Expected providerId to be sql, Actual: ${notebook.document.providerId}`);
-		assert(notebook.document.kernelSpec.name === 'SQL', `Expected first kernel name: SQL, Actual: ${notebook.document.kernelSpec.name}`);
-		assert(notebook.document.isDirty === true, 'Notebook should be dirty after edit');
+		assert.strictEqual(notebook.document.providerId, 'sql', `Expected providerId to be sql, Actual: ${notebook.document.providerId}`);
+		assert.strictEqual(notebook.document.kernelSpec.name, 'SQL', `Expected first kernel name: SQL, Actual: ${notebook.document.kernelSpec.name}`);
+		assert.strictEqual(notebook.document.isDirty, true, 'Notebook should be dirty after edit');
 
 		// When I save it, it should no longer be dirty
 		let saved = await notebook.document.save();
@@ -129,7 +129,7 @@ suite('Notebook integration test suite', function () {
 		// We need to give back the thread or the event won't have been drained.
 		// This is consistent with VSCode APIs, so keeping as-is
 		await sleep(100);
-		assert(notebook.document.isDirty === false, 'Notebook should not be dirty after initial save');
+		assert.strictEqual(notebook.document.isDirty, false, 'Notebook should not be dirty after initial save');
 
 		// And when I edit again, should become dirty
 		let edited = await notebook.edit(builder => {
@@ -140,13 +140,13 @@ suite('Notebook integration test suite', function () {
 		});
 		assert(edited === true, 'Expect edit to succeed');
 		await sleep(100);
-		assert(notebook.document.isDirty === true, 'Notebook should be dirty after edit');
+		assert.strictEqual(notebook.document.isDirty, true, 'Notebook should be dirty after edit');
 
 		// Finally on 2nd save it should no longer be dirty
 		saved = await notebook.document.save();
 		await sleep(100);
 		assert(saved === true, 'Expect save after edit to succeed');
-		assert(notebook.document.isDirty === false, 'Notebook should not be dirty after 2nd save');
+		assert.strictEqual(notebook.document.isDirty, false, 'Notebook should not be dirty after 2nd save');
 	});
 
 	if (process.env['RUN_PYTHON3_TEST'] === '1') {
@@ -186,46 +186,46 @@ suite('Notebook integration test suite', function () {
 		test('Change kernel different provider SQL to Python to SQL', async function () {
 			let notebook = await openNotebook(sqlNotebookContent, sqlKernelMetadata, this.test.title);
 			await runCell(notebook);
-			assert(notebook.document.providerId === 'sql', `Expected providerId to be sql, Actual: ${notebook.document.providerId}`);
-			assert(notebook.document.kernelSpec.name === 'SQL', `Expected first kernel name: SQL, Actual: ${notebook.document.kernelSpec.name}`);
+			assert.strictEqual(notebook.document.providerId, 'sql', `Expected providerId to be sql, Actual: ${notebook.document.providerId}`);
+			assert.strictEqual(notebook.document.kernelSpec.name, 'SQL', `Expected first kernel name: SQL, Actual: ${notebook.document.kernelSpec.name}`);
 
 			let kernelChanged = await notebook.changeKernel(pythonKernelSpec);
-			assert(notebook.document.providerId === 'jupyter', `Expected providerId to be jupyter, Actual: ${notebook.document.providerId}`);
-			assert(kernelChanged && notebook.document.kernelSpec.name === 'python3', `Expected second kernel name: python3, Actual: ${notebook.document.kernelSpec.name}`);
+			assert.strictEqual(notebook.document.providerId, 'jupyter', `Expected providerId to be jupyter, Actual: ${notebook.document.providerId}`);
+			assert.ok(kernelChanged); assert.strictEqual(notebook.document.kernelSpec.name, 'python3', `Expected second kernel name: python3, Actual: ${notebook.document.kernelSpec.name}`);
 
 			kernelChanged = await notebook.changeKernel(sqlKernelSpec);
-			assert(notebook.document.providerId === 'sql', `Expected providerId to be sql, Actual: ${notebook.document.providerId}`);
-			assert(kernelChanged && notebook.document.kernelSpec.name === 'SQL', `Expected third kernel name: SQL, Actual: ${notebook.document.kernelSpec.name}`);
+			assert.strictEqual(notebook.document.providerId, 'sql', `Expected providerId to be sql, Actual: ${notebook.document.providerId}`);
+			assert.ok(kernelChanged); assert.strictEqual(notebook.document.kernelSpec.name, 'SQL', `Expected third kernel name: SQL, Actual: ${notebook.document.kernelSpec.name}`);
 		});
 
 		test('Change kernel different provider Python to SQL to Python', async function () {
 			let notebook = await openNotebook(pythonNotebookContent, pythonKernelMetadata, this.test.title);
 			await runCell(notebook);
-			assert(notebook.document.providerId === 'jupyter', `Expected providerId to be jupyter, Actual: ${notebook.document.providerId}`);
-			assert(notebook.document.kernelSpec.name === 'python3', `Expected first kernel name: python3, Actual: ${notebook.document.kernelSpec.name}`);
+			assert.strictEqual(notebook.document.providerId, 'jupyter', `Expected providerId to be jupyter, Actual: ${notebook.document.providerId}`);
+			assert.strictEqual(notebook.document.kernelSpec.name, 'python3', `Expected first kernel name: python3, Actual: ${notebook.document.kernelSpec.name}`);
 
 			let kernelChanged = await notebook.changeKernel(sqlKernelSpec);
-			assert(notebook.document.providerId === 'sql', `Expected providerId to be sql, Actual: ${notebook.document.providerId}`);
-			assert(kernelChanged && notebook.document.kernelSpec.name === 'SQL', `Expected second kernel name: SQL, Actual: ${notebook.document.kernelSpec.name}`);
+			assert.strictEqual(notebook.document.providerId, 'sql', `Expected providerId to be sql, Actual: ${notebook.document.providerId}`);
+			assert.ok(kernelChanged); assert.strictEqual(notebook.document.kernelSpec.name, 'SQL', `Expected second kernel name: SQL, Actual: ${notebook.document.kernelSpec.name}`);
 
 			kernelChanged = await notebook.changeKernel(pythonKernelSpec);
-			assert(notebook.document.providerId === 'jupyter', `Expected providerId to be jupyter, Actual: ${notebook.document.providerId}`);
-			assert(kernelChanged && notebook.document.kernelSpec.name === 'python3', `Expected third kernel name: python3, Actual: ${notebook.document.kernelSpec.name}`);
+			assert.strictEqual(notebook.document.providerId, 'jupyter', `Expected providerId to be jupyter, Actual: ${notebook.document.providerId}`);
+			assert.ok(kernelChanged); assert.strictEqual(notebook.document.kernelSpec.name, 'python3', `Expected third kernel name: python3, Actual: ${notebook.document.kernelSpec.name}`);
 		});
 
 		test('Change kernel same provider Python to Powershell to Python', async function () {
 			let notebook = await openNotebook(pythonNotebookContent, pythonKernelMetadata, this.test.title);
 			await runCell(notebook);
-			assert(notebook.document.providerId === 'jupyter', `Expected providerId to be jupyter, Actual: ${notebook.document.providerId}`);
-			assert(notebook.document.kernelSpec.name === 'python3', `Expected first kernel name: python3, Actual: ${notebook.document.kernelSpec.name}`);
+			assert.strictEqual(notebook.document.providerId, 'jupyter', `Expected providerId to be jupyter, Actual: ${notebook.document.providerId}`);
+			assert.strictEqual(notebook.document.kernelSpec.name, 'python3', `Expected first kernel name: python3, Actual: ${notebook.document.kernelSpec.name}`);
 
 			let kernelChanged = await notebook.changeKernel(powershellKernelSpec);
-			assert(notebook.document.providerId === 'jupyter', `Expected providerId to be jupyter, Actual: ${notebook.document.providerId}`);
-			assert(kernelChanged && notebook.document.kernelSpec.name === 'powershell', `Expected second kernel name: powershell, Actual: ${notebook.document.kernelSpec.name}`);
+			assert.strictEqual(notebook.document.providerId, 'jupyter', `Expected providerId to be jupyter, Actual: ${notebook.document.providerId}`);
+			assert.ok(kernelChanged); assert.strictEqual(notebook.document.kernelSpec.name, 'powershell', `Expected second kernel name: powershell, Actual: ${notebook.document.kernelSpec.name}`);
 
 			kernelChanged = await notebook.changeKernel(pythonKernelSpec);
-			assert(notebook.document.providerId === 'jupyter', `Expected providerId to be jupyter, Actual: ${notebook.document.providerId}`);
-			assert(kernelChanged && notebook.document.kernelSpec.name === 'python3', `Expected third kernel name: python3, Actual: ${notebook.document.kernelSpec.name}`);
+			assert.strictEqual(notebook.document.providerId, 'jupyter', `Expected providerId to be jupyter, Actual: ${notebook.document.providerId}`);
+			assert.ok(kernelChanged); assert.strictEqual(notebook.document.kernelSpec.name, 'python3', `Expected third kernel name: python3, Actual: ${notebook.document.kernelSpec.name}`);
 		});
 	}
 

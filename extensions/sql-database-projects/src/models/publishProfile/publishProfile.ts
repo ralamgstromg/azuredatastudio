@@ -44,7 +44,7 @@ export async function readPublishProfile(profileUri: vscode.Uri): Promise<Publis
  */
 export async function load(profileUri: vscode.Uri, dacfxService: utils.IDacFxService): Promise<PublishProfile> {
 	const profileText = await fs.readFile(profileUri.fsPath);
-	const profileXmlDoc: Document = new xmldom.DOMParser().parseFromString(profileText.toString());
+	const profileXmlDoc = new xmldom.DOMParser().parseFromString(profileText.toString(), 'text/xml') as unknown as Document;
 
 	// read target database name
 	let targetDbName: string = '';

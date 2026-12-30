@@ -195,7 +195,7 @@ describe('PlatformService', () => {
 			it(`non-sudo, commandSucceeds: ${commandSucceeds}, ignoreError: ${ignoreError}`, async () => {
 				const command = __dirname; // arbitrary command string, and success string on successful execution and error string on error
 				const child = new TestChildProcessPromise<cp.Output>();
-				const stub = sinon.stub(cp, 'spawn').returns(child);
+				const stub = sinon.stub(cp, 'spawn').returns(child as any);
 				const runningCommand = platformService.runCommand(command, { commandTitle: 'title', ignoreError: ignoreError });
 				// fake runCommand to behave like echo, returning the command back as stdout/stderr/error.
 				// TestChildProcessPromise object shares the stdout/stderr stream for convenience with the child stream.
@@ -217,9 +217,9 @@ describe('PlatformService', () => {
 				const stub = sinon.stub(sudo, 'exec').callsFake((cmd, _options, cb) => {
 					// behaves like echo, returning the _cmd back as stdout/stderr/error.
 					if (commandSucceeds) {
-						cb(''/* error */, cmd/* stdout */, ''/* stderr */);
+						cb?.(undefined/* error */, cmd/* stdout */, ''/* stderr */);
 					} else {
-						cb(cmd/* error */, ''/* stdout */, cmd/* stderr */);
+						cb?.(new Error(cmd)/* error */, ''/* stdout */, cmd/* stderr */);
 					}
 				});
 				const { error, result } = await tryExecuteAction(() => platformService.runCommand(command, { commandTitle: 'title', ignoreError: ignoreError, sudo: true, workingDirectory: __dirname }));

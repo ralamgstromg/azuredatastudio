@@ -524,24 +524,24 @@
     ]
   },
   "dependencies": {
-    "@microsoft/ads-extension-telemetry": "^3.0.1",
-    "axios": "^1.8.2",
+    "@microsoft/ads-extension-telemetry": "^3.0.2",
+    "axios": "^1.13.2",
     "linux-release-info": "^2.0.0",
-    "promisify-child-process": "^3.1.1",
-    "semver": "^7.5.2",
-    "sudo-prompt": "9.1.1",
-    "vscode-nls": "^4.0.0",
+    "promisify-child-process": "^4.1.2",
+    "semver": "^7.8.6",
+    "sudo-prompt": "^9.2.1",
+    "vscode-nls": "^5.2.0",
     "yamljs": "^0.3.0"
   },
   "devDependencies": {
-    "@types/mocha": "^7.0.2",
-    "@types/semver": "^7.3.1",
-    "@types/sinon": "^9.0.8",
-    "@types/yamljs": "0.2.30",
+    "@types/mocha": "^10.0.10",
+    "@types/semver": "^7.8.0",
+    "@types/sinon": "^22.0.2",
+    "@types/yamljs": "^0.2.34",
     "@microsoft/azdata-test": "^3.0.4",
-    "mocha": "^9.2.2",
+    "mocha": "^12.0.3",
     "should": "^13.2.3",
-    "sinon": "^9.2.0",
+    "sinon": "^22.1.0",
     "typemoq": "^2.1.0",
     "@microsoft/vscodetestcover": "^1.2.2"
   }

@@ -49,7 +49,7 @@ export default class CodeAdapter implements IPrompter {
 			});
 		}, Promise.resolve());
 
-		return promptResult.catch(err => {
+		return promptResult.catch((err: any): void => {
 			if (err instanceof EscapeException || err instanceof TypeError) {
 				return undefined;
 			}

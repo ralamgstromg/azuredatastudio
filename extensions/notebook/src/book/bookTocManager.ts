@@ -150,8 +150,8 @@ export class BookTocManager implements IBookTocManager {
 		}
 
 		for (const [key, value] of this.tocFiles.entries()) {
-			const yamlFile = yaml.safeLoad(value);
-			await fs.writeFile(key, yaml.safeDump(yamlFile, { lineWidth: Infinity, noRefs: true, skipInvalid: true }));
+			const yamlFile = yaml.load(value);
+			await fs.writeFile(key, yaml.dump(yamlFile, { lineWidth: Infinity, noRefs: true, skipInvalid: true }));
 		}
 	}
 
@@ -192,7 +192,7 @@ export class BookTocManager implements IBookTocManager {
 	*/
 	async updateTOC(version: BookVersion, tocPath: string, findSection?: JupyterBookSection, addSection?: JupyterBookSection): Promise<void> {
 		const tocFile = await fs.readFile(tocPath, 'utf8');
-		this.tableofContents = yaml.safeLoad(tocFile) as JupyterBookSection[];
+		this.tableofContents = yaml.load(tocFile) as JupyterBookSection[];
 		if (!this.tocFiles.has(tocPath)) {
 			this.tocFiles.set(tocPath, tocFile);
 		}
@@ -204,7 +204,7 @@ export class BookTocManager implements IBookTocManager {
 			isModified = true;
 		}
 		if (isModified) {
-			await fs.writeFile(tocPath, yaml.safeDump(this.tableofContents, { lineWidth: Infinity, noRefs: true, skipInvalid: true }));
+			await fs.writeFile(tocPath, yaml.dump(this.tableofContents, { lineWidth: Infinity, noRefs: true, skipInvalid: true }));
 		} else {
 			throw (new Error(loc.sectionNotFound(findSection.title, tocPath)));
 		}
@@ -265,8 +265,8 @@ export class BookTocManager implements IBookTocManager {
 			contents.unshift(initFile.base);
 		}
 		this.tableofContents = await this.createTocFromDir(contents, bookContentPath, bookContentPath);
-		await fs.writeFile(path.join(bookContentPath, '_config.yml'), yaml.safeDump({ title: path.basename(bookContentPath) }));
-		await fs.writeFile(path.join(bookContentPath, '_toc.yml'), yaml.safeDump(this.tableofContents, { lineWidth: Infinity }));
+		await fs.writeFile(path.join(bookContentPath, '_config.yml'), yaml.dump({ title: path.basename(bookContentPath) }));
+		await fs.writeFile(path.join(bookContentPath, '_toc.yml'), yaml.dump(this.tableofContents, { lineWidth: Infinity }));
 		await vscode.commands.executeCommand('notebook.command.openNotebookFolder', undefined, bookContentPath, undefined, true);
 	}
 

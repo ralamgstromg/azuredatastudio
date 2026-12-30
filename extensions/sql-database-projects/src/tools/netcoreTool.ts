@@ -154,7 +154,7 @@ export class NetCoreTool extends ShellExecutionHelper {
 
 			await new Promise((resolve, reject) => {
 				child.on('exit', () => {
-					this.netCoreSdkInstalledVersion = Buffer.concat(stdoutBuffers).toString('utf8').trim();
+					this.netCoreSdkInstalledVersion = Buffer.concat(stdoutBuffers as readonly Uint8Array[]).toString('utf8').trim();
 
 					try {
 						if (semver.gte(this.netCoreSdkInstalledVersion, minSupportedNetCoreVersionForBuild)) {		// Net core version greater than or equal to minSupportedNetCoreVersion are supported for Build

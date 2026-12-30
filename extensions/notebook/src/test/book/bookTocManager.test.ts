@@ -405,7 +405,7 @@ describe('BookTocManagerTests', function () {
 					'title': 'Duplicated Notebook',
 					'root': duplicatedNotebookPath,
 					'contentFolder': duplicatedNotebookPath,
-					'tocPath': undefined,
+					'tocPath': undefined as string | undefined,
 					'contentPath': path.posix.join(duplicatedNotebookPath, 'notebook5.ipynb'),
 					'tocEntry': [
 						{
@@ -508,7 +508,7 @@ describe('BookTocManagerTests', function () {
 				});
 
 				it('Remove notebook from book', async () => {
-					let toc: JupyterBookSection[] = yaml.safeLoad((await fs.promises.readFile(notebook5.tableOfContentsPath)).toString()) as JupyterBookSection[];
+					let toc: JupyterBookSection[] = yaml.load((await fs.promises.readFile(notebook5.tableOfContentsPath)).toString()) as JupyterBookSection[];
 					let notebookInToc = toc.some(section => {
 						if (section.title === 'Notebook 5' && section.file === path.posix.join(path.posix.sep, 'notebook5')) {
 							return true;
@@ -519,7 +519,7 @@ describe('BookTocManagerTests', function () {
 					bookTocManager = new BookTocManager(sourceBookModel);
 					await bookTocManager.removeNotebook(notebook5);
 					const listFiles = await fs.promises.readdir(run.sourceBook.contentFolder);
-					toc = yaml.safeLoad((await fs.promises.readFile(notebook5.tableOfContentsPath)).toString()) as JupyterBookSection[];
+					toc = yaml.load((await fs.promises.readFile(notebook5.tableOfContentsPath)).toString()) as JupyterBookSection[];
 					notebookInToc = toc.some(section => {
 						if (section.title === 'Notebook 5' && section.file === path.posix.join(path.posix.sep, 'notebook5')) {
 							return true;
@@ -579,7 +579,7 @@ describe('BookTocManagerTests', function () {
 					const testFilePath = path.join(run.sectionA.contentFolder, 'sectionA', sectionTitle, fileBasename).concat(FileExtension.Markdown);
 					const pathDetails = new TocEntryPathHandler(testFilePath, run.sourceBook.root, sectionTitle);
 					await bookTocManager.addNewTocEntry(pathDetails, sectionA, true);
-					let toc: JupyterBookSection[] = yaml.safeLoad((await fs.promises.readFile(run.sourceBook.tocPath)).toString()) as JupyterBookSection[];
+					let toc: JupyterBookSection[] = yaml.load((await fs.promises.readFile(run.sourceBook.tocPath)).toString()) as JupyterBookSection[];
 					const sectionAIndex = toc.findIndex(entry => entry.title === sectionA.title);
 					let newSectionIndex = -1;
 					let newSection = undefined;

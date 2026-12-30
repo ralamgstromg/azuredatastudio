@@ -94,10 +94,10 @@ export class TestChildProcessPromise<T> implements cp.ChildProcessPromise {
 	getMaxListeners(): number {
 		throw new Error('Method not implemented.');
 	}
-	listeners(event: string | symbol): Function[] {
+	listeners(_event: string | symbol): any[] {
 		throw new Error('Method not implemented.');
 	}
-	rawListeners(event: string | symbol): Function[] {
+	rawListeners(_event: string | symbol): any[] {
 		throw new Error('Method not implemented.');
 	}
 	emit(event: string | symbol, ...args: any[]): boolean {

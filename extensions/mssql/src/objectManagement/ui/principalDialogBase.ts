@@ -175,8 +175,8 @@ export abstract class PrincipalDialogBase<ObjectInfoType extends SecurityPrincip
 						return {
 							permission: permission.name,
 							grantor: '',
-							grant: undefined,
-							withGrant: undefined
+							grant: undefined as boolean | undefined,
+							withGrant: undefined as boolean | undefined
 						};
 					}),
 					effectivePermissions: []

@@ -8,7 +8,8 @@ import * as azdata from 'azdata';
 import * as vscode from 'vscode';
 import * as fs from 'fs';
 import { TestServerProfile, TestConnectionInfo } from './testConfig';
-import { isNullOrUndefined, promisify } from 'util';
+import { promisify } from 'util';
+const isNullOrUndefined = (val: unknown): val is null | undefined => val === null || val === undefined;
 
 // default server connection timeout
 export const DefaultConnectTimeoutInMs: number = 10000;
@@ -102,7 +103,7 @@ export async function ensureConnectionViewOpened() {
 }
 
 export async function sleep(ms: number): Promise<{}> {
-	return new Promise(resolve => setTimeout(resolve, ms));
+	return new Promise(resolve => setTimeout(() => resolve({}), ms));
 }
 
 export async function createDB(dbName: string, ownerUri: string): Promise<void> {
