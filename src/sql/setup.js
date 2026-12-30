@@ -32,9 +32,7 @@ define(['require', 'exports'], function (require) {
 	require.__$__nodeRequire('slickgrid/slick.editors');
 	require.__$__nodeRequire('slickgrid/slick.dataview');
 	require.__$__nodeRequire('slickgrid/plugins/slick.cellrangedecorator');
-	require.__$__nodeRequire('html-to-image/dist/html-to-image.js');
 	require.__$__nodeRequire('reflect-metadata');
-	require.__$__nodeRequire('chart.js');
 	// VS Code uses an AMD loader for its own files (and ours) but Node.JS normally uses commonjs. For modules that
 	// support UMD this may cause some issues since it will appear to them that AMD exists and so depending on the order
 	// they check support for the two types they may end up using either commonjs or AMD. If commonjs is first this is
@@ -45,6 +43,8 @@ define(['require', 'exports'], function (require) {
 	// load using commonjs before continuing.
 	const amd = define.amd;
 	define.amd = false;
+	require.__$__nodeRequire('html-to-image/dist/html-to-image.js');
+	require.__$__nodeRequire('chart.js');
 	require.__$__nodeRequire('gridstack/dist/gridstack-all');
 	require.__$__nodeRequire('@angular/compiler');
 	require.__$__nodeRequire('zone.js');

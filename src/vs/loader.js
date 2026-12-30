@@ -1052,10 +1052,18 @@ var AMDLoader;
 		}
 		const nodeRequire = function nodeRequire(what) {
 			recorder.record(33 /* LoaderEventType.NodeBeginNativeRequire */, what);
+			const g = typeof globalThis !== 'undefined' ? globalThis : (typeof global !== 'undefined' ? global : {});
+			const hasAmd = typeof g.define === 'function' && g.define.amd;
+			if (hasAmd) {
+				g.define.amd = false;
+			}
 			try {
 				return _nodeRequire(what);
 			}
 			finally {
+				if (hasAmd) {
+					g.define.amd = hasAmd;
+				}
 				recorder.record(34 /* LoaderEventType.NodeEndNativeRequire */, what);
 			}
 		};
