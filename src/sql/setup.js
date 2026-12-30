@@ -32,7 +32,6 @@ define(['require', 'exports'], function (require) {
 	require.__$__nodeRequire('slickgrid/slick.editors');
 	require.__$__nodeRequire('slickgrid/slick.dataview');
 	require.__$__nodeRequire('slickgrid/plugins/slick.cellrangedecorator');
-	require.__$__nodeRequire('gridstack/dist/h5/gridstack-dd-native');
 	require.__$__nodeRequire('html-to-image/dist/html-to-image.js');
 	require.__$__nodeRequire('reflect-metadata');
 	require.__$__nodeRequire('chart.js');
@@ -46,6 +45,7 @@ define(['require', 'exports'], function (require) {
 	// load using commonjs before continuing.
 	const amd = define.amd;
 	define.amd = false;
+	require.__$__nodeRequire('gridstack/dist/gridstack-all');
 	require.__$__nodeRequire('@angular/compiler');
 	require.__$__nodeRequire('zone.js/bundles/zone.umd');
 	require.__$__nodeRequire('zone.js/bundles/zone-error.umd');

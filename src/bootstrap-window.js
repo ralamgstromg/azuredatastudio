@@ -129,6 +129,7 @@
 			'@vscode/vscode-languagedetection': `${baseNodeModulesPath}/@vscode/vscode-languagedetection/dist/lib/index.js`,
 			'vscode-regexp-languagedetection': `${baseNodeModulesPath}/vscode-regexp-languagedetection/dist/index.js`,
 			'tas-client-umd': `${baseNodeModulesPath}/tas-client-umd/lib/tas-client-umd.js`,
+			'gridstack': `${baseNodeModulesPath}/gridstack/dist/gridstack-all.js`,
 			'azdataGraph': `${baseNodeModulesPath}/azdataGraph/dist/build.js`
 		};
 		// Allow to load built-in and other node.js modules via AMD
@@ -141,7 +142,7 @@
 			// the expected method and so nothing needs to be done - but if it's AMD then the VS Code loader will throw an error
 			// (Can only have one anonymous define call per script file). In order to make packages that do this load correctly
 			// we need to add them to the list below to tell the loader that these should be loaded using AMD as well
-			loaderConfig.amdModulesPattern = /(vs|sql)\/|(^vscode-textmate$)|(^vscode-oniguruma$)|(^@xterm\/xterm$)|(^@xterm\/addon-image$)|(^@xterm\/addon-search$)|(^@xterm\/addon-serialize$)|(^@xterm\/addon-unicode11$)|(^@xterm\/addon-webgl$)|(^iconv-lite-umd$)|(^jschardet$)|(^@vscode\/vscode-languagedetection$)|(^tas-client-umd$)|(^azdataGraph$)/;  // {{SQL CARBON EDIT}} include sql and @xterm/* in regex
+			loaderConfig.amdModulesPattern = /(vs|sql)\/|(^vscode-textmate$)|(^vscode-oniguruma$)|(^@xterm\/xterm$)|(^@xterm\/addon-image$)|(^@xterm\/addon-search$)|(^@xterm\/addon-serialize$)|(^@xterm\/addon-unicode11$)|(^@xterm\/addon-webgl$)|(^iconv-lite-umd$)|(^jschardet$)|(^@vscode\/vscode-languagedetection$)|(^tas-client-umd$)|(^gridstack$)|(^azdataGraph$)/;  // {{SQL CARBON EDIT}} include sql, @xterm/* and gridstack in regex
 		}
 
 		// Signal before require.config()
