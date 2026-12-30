@@ -25,7 +25,7 @@ export = new class implements eslint.Rule.RuleModule {
 
 	create(context: eslint.Rule.RuleContext): eslint.Rule.RuleListener {
 
-		const fileDirname = dirname(context.getFilename());
+		const fileDirname = dirname(context.filename);
 		const parts = fileDirname.split(/\\|\//);
 		const ruleArgs = <Record<string, string[]>>context.options[0];
 
@@ -52,7 +52,7 @@ export = new class implements eslint.Rule.RuleModule {
 
 		return createImportRuleListener((node, path) => {
 			if (path[0] === '.') {
-				path = join(dirname(context.getFilename()), path);
+				path = join(dirname(context.filename), path);
 			}
 
 			const parts = dirname(path).split(/\\|\//);

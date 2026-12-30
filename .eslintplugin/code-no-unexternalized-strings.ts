@@ -80,7 +80,7 @@ export = new class NoUnexternalizedStrings implements eslint.Rule.RuleModule {
 				context.report({
 					loc: messageNode.loc,
 					messageId: 'badMessage',
-					data: { message: context.getSourceCode().getText(<any>node) }
+					data: { message: context.sourceCode.getText(<any>node) }
 				});
 			}
 		}
@@ -127,7 +127,7 @@ export = new class NoUnexternalizedStrings implements eslint.Rule.RuleModule {
 				// report all invalid duplicates (same key, different message)
 				if (values.length > 1) {
 					for (let i = 1; i < values.length; i++) {
-						if (context.getSourceCode().getText(<any>values[i - 1].message) !== context.getSourceCode().getText(<any>values[i].message)) {
+						if (context.sourceCode.getText(<any>values[i - 1].message) !== context.sourceCode.getText(<any>values[i].message)) {
 							context.report({ loc: values[i].call.loc, messageId: 'duplicateKey', data: { key } });
 						}
 					}

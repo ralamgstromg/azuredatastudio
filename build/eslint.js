@@ -3,33 +3,31 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-const es = require('event-stream');
-const vfs = require('vinyl-fs');
+const { ESLint } = require('eslint');
 const { eslintFilter } = require('./filters');
 
-function eslint() {
-	const gulpeslint = require('gulp-eslint');
-	return vfs
-		.src(eslintFilter, { base: '.', follow: true, allowEmpty: true })
-		.pipe(
-			gulpeslint({
-				configFile: '.eslintrc.json'
-			})
-		)
-		.pipe(gulpeslint.formatEach('compact'))
-		.pipe(
-			gulpeslint.results((results) => {
-				if (results.warningCount > 0 || results.errorCount > 0) {
-					throw new Error('eslint failed with warnings and/or errors');
-				}
-			})
-		).pipe(es.through(function () { /* noop, important for the stream to end */ }));
+async function eslint() {
+	const linter = new ESLint({
+		overrideConfigFile: 'eslint.config.mjs',
+	});
+	const results = await linter.lintFiles(eslintFilter);
+	const formatter = await linter.loadFormatter('compact');
+	const output = await formatter.format(results);
+	if (output) {
+		console.log(output);
+	}
+	const hasErrorsOrWarnings = results.some(r => r.errorCount > 0 || r.warningCount > 0);
+	if (hasErrorsOrWarnings) {
+		throw new Error('eslint failed with warnings and/or errors');
+	}
 }
 
 if (require.main === module) {
-	eslint().on('error', (err) => {
+	eslint().catch((err) => {
 		console.error();
 		console.error(err);
 		process.exit(1);
 	});
 }
+
+module.exports = eslint;

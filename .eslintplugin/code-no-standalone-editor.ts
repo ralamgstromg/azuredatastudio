@@ -20,7 +20,7 @@ export = new class NoNlsInStandaloneEditorRule implements eslint.Rule.RuleModule
 
 	create(context: eslint.Rule.RuleContext): eslint.Rule.RuleListener {
 
-		if (/vs(\/|\\)editor/.test(context.getFilename())) {
+		if (/vs(\/|\\)editor/.test(context.filename)) {
 			// the vs/editor folder is allowed to use the standalone editor
 			return {};
 		}
@@ -29,7 +29,7 @@ export = new class NoNlsInStandaloneEditorRule implements eslint.Rule.RuleModule
 
 			// resolve relative paths
 			if (path[0] === '.') {
-				path = join(context.getFilename(), path);
+				path = join(context.filename, path);
 			}
 
 			if (
