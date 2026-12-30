@@ -144,7 +144,11 @@ add_report ""
 add_report "## 3. Secretos y credenciales"
 
 if command -v gitleaks >/dev/null 2>&1; then
-	if gitleaks detect --no-git --source . >/dev/null 2>&1; then
+	GITLEAKS_ARGS=(detect --no-git --source .)
+	if [ -f ".gitleaks.toml" ]; then
+		GITLEAKS_ARGS+=(--config .gitleaks.toml)
+	fi
+	if gitleaks "${GITLEAKS_ARGS[@]}" >/dev/null 2>&1; then
 		ok "  gitleaks: sin secretos detectados"
 		add_report "- gitleaks: PASS"
 	else

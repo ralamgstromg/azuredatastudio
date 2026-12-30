@@ -1,0 +1,20 @@
+title = "Azure Data Studio gitleaks configuration"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Public Microsoft telemetry keys (aiKey/ariaKey), compiled outputs, sample/test fixtures, and downloaded built-in extensions"
+paths = [
+  '''^\.build/builtInExtensions/''',
+  '''^out(-build|-vscode.*)?/''',
+  '''^product\.json$''',
+  '''^extensions/[^/]+/package\.json$''',
+  '''^samples/[^/]+/package\.json$''',
+  '''^src/vs/base/test/common/uri\.test\.ts$''',
+  '''^src/vs/workbench/contrib/surveys/browser/ces\.contribution\.ts$''',
+  '''^extensions/notebook/src/jupyter/serverInstance\.ts$'''
+]
+regexes = [
+  '''"(aiKey|ariaKey)"\s*:\s*"[0-9a-fA-F-]{36}"'''
+]

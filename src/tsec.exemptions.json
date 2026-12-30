@@ -71,5 +71,13 @@
 	],
 	"ban-script-content-assignments": [
 		"sql/workbench/services/notebook/browser/outputs/renderers.ts"
+	],
+	"ban-base-href-assignments": [
+		"sql/workbench/contrib/welcome/browser/gettingStartedTour.ts",
+		"sql/workbench/contrib/welcome/browser/welcomePage.ts",
+		"sql/workbench/services/connection/browser/connectionWidget.ts",
+		"sql/workbench/services/notebook/browser/outputs/renderers.ts",
+		"vs/base/browser/dom.ts",
+		"vs/platform/opener/browser/link.ts"
 	]
 }

@@ -84,7 +84,7 @@ cat <<EOF
 
 Ejecutar en navegador (requiere ADS_ACCESS_KEY >= 12 caracteres):
   docker run -d -p 8080:8080 \\
-    -e ADS_ACCESS_KEY="CambiaEstaLlaveSegura123" \\
+    -e ADS_ACCESS_KEY="<tu-llave-segura-min-12-chars>" \\
     -v ads_data:/data \\
     -v "\$(pwd)":/workspace \\
     --name ads-web \\
