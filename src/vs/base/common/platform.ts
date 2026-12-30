@@ -81,7 +81,7 @@ interface INavigator {
 declare const navigator: INavigator;
 
 // Web environment
-if (typeof navigator === 'object' && !isElectronRenderer) {
+if (typeof navigator === 'object' && !isElectronRenderer && typeof nodeProcess !== 'object') {
 	_userAgent = navigator.userAgent;
 	_isWindows = _userAgent.indexOf('Windows') >= 0;
 	_isMacintosh = _userAgent.indexOf('Macintosh') >= 0;
