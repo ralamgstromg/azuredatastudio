@@ -3,42 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IStorageService, StorageScope, StorageTarget } from 'vs/platform/storage/common/storage';
-import { INotificationService, Severity } from 'vs/platform/notification/common/notification';
+import { IStorageService } from 'vs/platform/storage/common/storage';
+import { INotificationService } from 'vs/platform/notification/common/notification';
 import { IHostService } from 'vs/workbench/services/host/browser/host';
 import { IConfigurationService } from 'vs/platform/configuration/common/configuration';
-import { localize } from 'vs/nls';
 
 export class RetirementAnnouncement {
-	private static DO_NOT_SHOW_RETIREMENT_PROMPT = 'workbench.doNotShowRetirementPrompt';
 
 	constructor(
-		@IStorageService private storageService: IStorageService,
-		@INotificationService private notificationService: INotificationService,
-		@IHostService hostService: IHostService,
-		@IConfigurationService configurationService: IConfigurationService
+		@IStorageService _storageService: IStorageService,
+		@INotificationService _notificationService: INotificationService,
+		@IHostService _hostService: IHostService,
+		@IConfigurationService _configurationService: IConfigurationService
 	) {
-		if (this.storageService.get(RetirementAnnouncement.DO_NOT_SHOW_RETIREMENT_PROMPT, StorageScope.APPLICATION)) {
-			return;
-		}
-
-		const retirementNotice = localize('prompt.adsRetirementAnnouncement', "Azure Data Studio will be retired on February 28, 2026.  [Read more](https://aka.ms/ads-retirement)");
-		this.notificationService.prompt(
-			Severity.Info,
-			retirementNotice,
-			[
-				{
-					label: localize('okay', "OK"),
-					run: () => { /* no-op, just an ack */ }
-				},
-				{
-					label: localize('never', "Don't show again"),
-					run: () => {
-						this.storageService.store(RetirementAnnouncement.DO_NOT_SHOW_RETIREMENT_PROMPT, true, StorageScope.APPLICATION, StorageTarget.MACHINE);
-					}
-				}
-			]
-		);
+		// Disabled: do not show retirement announcement prompt at startup.
 	}
-
 }
