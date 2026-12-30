@@ -151,13 +151,15 @@ if [ "$MISSING" -gt 0 ]; then
 fi
 
 info "2/5 Instalando paquetes npm (root, build, extensions y motores BD)..."
-npm install
-npm --prefix build install
-npm --prefix extensions install
+# Skip legacy extension postinstall downloads (e.g. admin-tool-ext-win hits retired blob storage HTTP 403);
+# extensions/ and the 5 default DB engines are installed explicitly below.
+VSCODE_SKIP_EXTENSIONS_INSTALL=1 npm install --legacy-peer-deps
+npm --prefix build install --legacy-peer-deps
+npm --prefix extensions install --legacy-peer-deps
 for ext_dir in extensions/mysql extensions/duckdb extensions/sqlite; do
 	if [ -f "$ext_dir/package.json" ]; then
 		info "  -> $ext_dir"
-		npm --prefix "$ext_dir" install
+		npm --prefix "$ext_dir" install --legacy-peer-deps
 	fi
 done
 

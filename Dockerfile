@@ -25,12 +25,12 @@ COPY extensions/mysql/package.json extensions/mysql/package-lock.json ./extensio
 COPY extensions/duckdb/package.json extensions/duckdb/package-lock.json ./extensions/duckdb/
 COPY extensions/sqlite/package.json extensions/sqlite/package-lock.json ./extensions/sqlite/
 
-RUN npm install --ignore-scripts \
-	&& npm --prefix build install --ignore-scripts \
-	&& npm --prefix extensions install --ignore-scripts \
-	&& npm --prefix extensions/mysql install \
-	&& npm --prefix extensions/duckdb install \
-	&& npm --prefix extensions/sqlite install
+RUN npm install --legacy-peer-deps --ignore-scripts \
+	&& npm --prefix build install --legacy-peer-deps --ignore-scripts \
+	&& npm --prefix extensions install --legacy-peer-deps --ignore-scripts \
+	&& npm --prefix extensions/mysql install --legacy-peer-deps \
+	&& npm --prefix extensions/duckdb install --legacy-peer-deps \
+	&& npm --prefix extensions/sqlite install --legacy-peer-deps
 
 COPY . .
 
