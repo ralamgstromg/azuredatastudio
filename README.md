@@ -1,123 +1,239 @@
-# Azure Data Studio
+# Azure Data Studio (Edición Modernizada, Sin Telemetría)
 
-> [!IMPORTANT]
-> Azure Data Studio [is retired](https://learn.microsoft.com/en-us/lifecycle/definitions#retirement) as of **February 28, 2026**. You should migrate to [Visual Studio Code](https://code.visualstudio.com/) and the [MSSQL extension](https://learn.microsoft.com/en-us/sql/tools/visual-studio-code-extensions/mssql/mssql-extension-visual-studio-code). For more information, see [What's happening with Azure Data Studio](https://learn.microsoft.com/en-us/sql/tools/whats-happening-azure-data-studio).
+Fork modernizado de Azure Data Studio orientado a productividad multi-motor y privacidad:
 
-----
+- **Stack actualizado**: `Node.js >= 20`, `npm@12.2.3`, `TypeScript 6.0.3`, `Angular 22.3.4`, `RxJS 7.8.2`, `Electron 45.8.3`, `ESLint 10.17.0` (Flat Config).
+- **Cero telemetría**: telemetría, experimentación (TAS), claves `aiKey`/`ariaKey`, endpoints salientes y avisos de opt-out eliminados por completo a nivel de plataforma y manifiestos.
+- **5 motores de BD incluidos por defecto**: SQL Server, PostgreSQL, MySQL, DuckDB y SQLite.
+- **Integración nativa de Agentes de IA**: Claude (Anthropic), Antigravity/Gemini, Codex/OpenAI, Ollama (local) y endpoints OpenAI-compatible.
+- **Despliegue web en Docker** protegido por llave de acceso (`ADS_ACCESS_KEY`).
 
-[![Join the chat at https://gitter.im/Microsoft/sqlopsstudio](https://badges.gitter.im/Microsoft/sqlopsstudio.svg)](https://gitter.im/Microsoft/sqlopsstudio?utm_source=badge&utm_medium=badge&utm_campaign=pr-badge&utm_content=badge)
-[![Build Status](https://dev.azure.com/ms/azuredatastudio/_apis/build/status/AzureDataStudio-Localization-CI?branchName=main)](https://dev.azure.com/ms/azuredatastudio/_build/latest?definitionId=453&branchName=main)
-[![Twitter Follow](https://img.shields.io/twitter/follow/azuredatastudio?style=social)](https://twitter.com/azuredatastudio)
+---
 
-Azure Data Studio is a data management and development tool with connectivity to popular cloud and on-premises databases. Azure Data Studio supports Windows, macOS, and Linux, with immediate capability to connect to Azure SQL and SQL Server.  Browse the [extension library](https://github.com/microsoft/azuredatastudio/wiki/List-of-Extensions) for additional database support options including MySQL, PostgreSQL, and MongoDB.
+## Tabla de contenidos
 
-## **Download the latest Azure Data Studio release**
+1. [Motores de BD y Agentes de IA incluidos](#motores-de-bd-y-agentes-de-ia-incluidos)
+2. [Prerrequisitos del sistema](#prerrequisitos-del-sistema)
+3. [Instalación y preparación del entorno (`start-env.sh`)](#instalación-y-preparación-del-entorno-start-envsh)
+4. [Compilación y ejecución en desarrollo](#compilación-y-ejecución-en-desarrollo)
+5. [Generación de binarios de producción (`build.sh`)](#generación-de-binarios-de-producción-buildsh)
+6. [Despliegue en Docker vía navegador (`docker-build.sh`)](#despliegue-en-docker-vía-navegador-docker-buildsh)
+7. [Auditoría y remediación de seguridad (`security-check-fix.sh`)](#auditoría-y-remediación-de-seguridad-security-check-fixsh)
+8. [Privacidad y telemetría](#privacidad-y-telemetría)
 
-Please visit our [download page](https://aka.ms/getazuredatastudio) for more specific installation instructions.
-Check out the [change log](https://github.com/Microsoft/azuredatastudio/blob/main/CHANGELOG.md) or [release notes](https://learn.microsoft.com/sql/azure-data-studio/release-notes-azure-data-studio) for additional details of what's in the each release.
-The [Azure Data Studio documentation](https://learn.microsoft.com/sql/azure-data-studio) includes complete details on getting started, connection quickstarts, and feature tutorials.
+---
 
-You can also find the latest release [here](https://github.com/microsoft/azuredatastudio/releases/latest).
+## Motores de BD y Agentes de IA incluidos
 
-## **Feature Highlights**
+### Motores de bases de datos (precargados en el build)
+| Motor | Proveedor / Ubicación | Notas |
+| :--- | :--- | :--- |
+| **SQL Server** | `extensions/mssql` | Incluye por defecto `query-history`, `import`, `schema-compare`, `sql-database-projects` y `dacpac`. |
+| **PostgreSQL** | `Microsoft.azuredatastudio-postgresql@0.6.0` | Descargada desde GitHub Releases con verificación SHA-256 (`product.json` → `builtInExtensions`). |
+| **MySQL** | `extensions/mysql` | Proveedor nativo `azdata` basado en `mysql2` + `sql-formatter`. |
+| **DuckDB** | `extensions/duckdb` | Proveedor nativo `azdata` basado en `@duckdb/node-api` + `sql-formatter` (`.duckdb`, `:memory:`, Parquet/CSV/JSON). |
+| **SQLite** | `extensions/sqlite` | Proveedor nativo `azdata` basado en `better-sqlite3` + `sql-formatter` (`.sqlite`, `.sqlite3`, `.db`, `:memory:`). |
 
-- Cross-Platform DB management for Windows, macOS and Linux with simple XCopy deployment
-- SQL Server Connection Management with Connection Dialog, Server Groups, Azure Integration and Registered Servers
-- Object Explorer supporting schema browsing and contextual command execution
-- T-SQL Query Editor with advanced coding features such as autosuggestions, error diagnostics, tooltips, formatting and peek definition
-- Query Results Viewer with advanced data grid supporting large result sets, export to JSON\CSV\Excel, query plan and charting
-- Management Dashboard supporting customizable widgets with drill-through actionable insights
-- Visual Data Editor that enables direct row insertion, update and deletion into tables
-- Backup and Restore dialogs that enables advanced customization and remote filesystem browsing, configured tasks can be executed or scripted
-- Task History window to view current task execution status, completion results with error messages and task T-SQL scripting
-- Scripting support to generate CREATE, SELECT, ALTER and DROP statements for database objects
-- Workspaces with full Git integration and Find In Files support to managing T-SQL script libraries
-- Modern light-weight shell with theming, user settings, full-screen support, integrated terminal and numerous other features
+### Agentes de IA (`extensions/ai-agents`)
+Extensión integrada sin dependencias externas y con cero telemetría:
+- **Chat lateral (`AI Agents`)**: selector de proveedor, adjunto de SQL/código seleccionado e inserción directa en el editor.
+- **Proveedores soportados**: **Claude** (Anthropic Messages API), **Antigravity / Gemini**, **Codex / OpenAI**, **Ollama (local)** y **Custom OpenAI-compatible**.
+- **Almacenamiento seguro**: las API keys se guardan únicamente en `vscode.SecretStorage` local (`AI Agents: Configure Provider API Key`).
+- **Lanzadores CLI en terminal integrada**: `claude`, `agy`, `codex` y comando personalizado (`aiAgents.cli.customCommand`).
+- **Acciones SQL en menú contextual**: `AI: Explain SQL`, `AI: Optimize SQL`, `AI: Fix SQL` y `AI: Generate SQL`.
 
-Here are some of these features in action.
+---
 
-<img src='https://github.com/Microsoft/azuredatastudio/blob/main/docs/overview_screen.jpg' width='800px'>
+## Prerrequisitos del sistema
 
-## Contributing
-If you are interested in fixing issues and contributing directly to the code base,
-please see the document [How to Contribute](https://github.com/Microsoft/azuredatastudio/wiki/How-to-Contribute), which covers the following:
+- **Comunes**: `git`, `node >= 20`, `npm >= 12`, `python3`, `make`, compilador C++ (`g++` o `clang++`), `pkg-config`.
+- **Linux**:
+  - **Arch / CachyOS**:
+    ```bash
+    sudo pacman -S --needed libx11 libxkbfile libsecret krb5 gtk3 nss mesa alsa-lib
+    ```
+  - **Debian / Ubuntu**:
+    ```bash
+    sudo apt-get install -y libx11-dev libxkbfile-dev libsecret-1-dev libkrb5-dev libgtk-3-dev libnss3 libgbm1 libasound2
+    ```
+  - **Fedora / RHEL**:
+    ```bash
+    sudo dnf install -y libX11-devel libxkbfile-devel libsecret-devel krb5-devel gtk3-devel nss mesa-libgbm alsa-lib
+    ```
+- **macOS**: Xcode Command Line Tools (`xcode-select --install`).
+- **Windows**: Visual Studio Build Tools (C++ workload) y Python 3.
 
-* [How to build and run from source](https://github.com/Microsoft/azuredatastudio/wiki/How-to-Contribute#Build-and-Run-From-Source)
-* [The development workflow, including debugging and running tests](https://github.com/Microsoft/azuredatastudio/wiki/How-to-Contribute#development-workflow)
-* [Submitting pull requests](https://github.com/Microsoft/azuredatastudio/wiki/How-to-Contribute#pull-requests)
+> Los clientes CLI (`sqlcmd`, `psql`, `mysql`, `duckdb`, `sqlite3`, `claude`, `agy`, `codex`, `ollama`) son opcionales.
 
-This project has adopted the [Microsoft Open Source Code of Conduct](https://opensource.microsoft.com/codeofconduct/). For more information see the [Code of Conduct FAQ](https://opensource.microsoft.com/codeofconduct/faq/) or contact [opencode@microsoft.com](mailto:opencode@microsoft.com) with any additional questions or comments.
+---
 
-## Localization
-Azure Data Studio is localized into 10 languages: French, Italian, German, Spanish, Simplified Chinese, Traditional Chinese, Japanese, Korean, Russian, and Portuguese (Brazil). The language packs are available in the Extension Manager marketplace. Simply, search for the specific language using the extension marketplace and install. Once you install the selected language, Azure Data Studio will prompt you to restart with the new language.
+## Instalación y preparación del entorno (`start-env.sh`)
 
-## Telemetry
+El script unificado `./start-env.sh` valida prerrequisitos, instala dependencias npm (con `--legacy-peer-deps` y `VSCODE_SKIP_EXTENSIONS_INSTALL=1` para evitar descargas heredadas bloqueadas con `HTTP 403`), aprueba scripts nativos en npm 12+, descarga Electron, sincroniza extensiones built-in y compila el proyecto completo:
 
-Azure Data Studio collects telemetry data, which is used to help understand how to improve the product. For example, this usage data helps to debug issues, such as slow start-up times, and to prioritize new features. While we appreciate the insights this data provides, we also know that not everyone wants to send usage data and you can disable telemetry as described in the [disable telemetry reporting](https://aka.ms/ads-disable-telemetry) documentation.
+```bash
+# Bootstrap completo + verificación de CLIs de BD y de IA
+./start-env.sh --with-all-clis
+```
 
-## Privacy Statement
-The [Microsoft Privacy Statement](https://go.microsoft.com/fwlink/?LinkID=824704) describes the privacy statement of this software.
+### Opciones disponibles
+| Bandera | Descripción |
+| :--- | :--- |
+| `--check-only` | Solo valida prerrequisitos sin instalar ni compilar. |
+| `--with-db-clis` | Verifica clientes CLI de BD (`sqlcmd`, `psql`, `mysql`, `duckdb`, `sqlite3`). |
+| `--with-ai-clis` | Verifica clientes CLI de IA (`claude`, `agy`, `codex`, `ollama`). |
+| `--with-all-clis` | Equivale a `--with-db-clis --with-ai-clis`. |
+| `--skip-electron` | Omite la descarga de Electron en `.build/electron/`. |
+| `--skip-builtin-ext` | Omite la descarga de extensiones built-in (PostgreSQL). |
+| `--skip-compile` | Omite la compilación inicial (`build/`, extensiones y `out/`). |
+| `-h`, `--help` | Muestra la ayuda. |
 
-## Contributions and "Thank You"
-We would like to thank all our users who raised issues, and in particular the following users who helped contribute fixes:
+> Si solo quieres comprobar tu máquina antes de instalar:
+> ```bash
+> ./start-env.sh --check-only --with-all-clis
+> ```
 
-* eulercamposbarros for `Prevent connections from moving on click (#7528)`
-* AlexFsmn for `Fixed issue where task icons got hidden if text was too long`
-* jamesrod817 for `Tempdb (#7022)`
-* dzsquared for `fix(snippets): ads parenthesis to sqlcreateindex snippet #7020`
-* devmattrick for `Update row count as updates are received #6642`
-* mottykohn for `In Message panel onclick scroll to line #6417`
-* Stevoni for `Corrected Keyboard Shortcut Execution Issue #5480`
-* yamatoya for `fix the format #4899`
-* GeoffYoung for `Fix sqlDropColumn description #4422`
-* AlexFsmn for `Added context menu for DBs in explorer view to backup & restore db. #2277`
-* sadedil for `Missing feature request: Save as XML #3729`
-* gbritton1 for `Removed reference to object explorer #3463`
-* Tarig0  for `Add Routine_Type to CreateStoredProc fixes #3257 (#3286)`
-* oltruong  for `typo fix #3025'`
-* Thomas-S-B for `Removed unnecessary IErrorDetectionStrategy #749`
-* Thomas-S-B for `Simplified code #750`
-* rdaniels6813  for `Add query plan theme support #3031`
-* Ruturaj123 for `Fixed some typos and grammatical errors #3027`
-* PromoFaux for `Use emoji shortcodes in CONTRIBUTING.md instead of � #3009`
-* ckaczor for `Fix: DATETIMEOFFSET data types should be ISO formatted #714`
-* hi-im-T0dd for `Fixed sync issue with my forked master so this commit is correct #2948`
-* hi-im-T0dd for `Fixed when right clicking and selecting Manage-correct name displays #2794`
-* philoushka  for `center the icon #2760`
-* anthonypants for `Typo #2775`
-* kstolte for `Fix Invalid Configuration in Launch.json #2789`
-* kstolte for `Fixing a reference to SQL Ops Studio #2788`
-* AlexFsmn `Feature: Ability to add connection name #2332`
-* AlexFsmn `Disabled connection name input when connecting to a server. #2566`
-* SebastianPfliegel `Added more saveAsCsv options #2099`
-* ianychoi `Fixes a typo: Mimunum -> Minimum #1994`
-* AlexFsmn `Fixed bug where proper file extension wasn't appended to the filename. #2151`
-* AlexFsmn `Added functionality for adding any file to import wizard #2329`
-* AlexFsmn `Fixed background issue when copying a chart to clipboard #2215`
-* AlexFsmn `Fixed problem where vertical charts didn't display labels correctly. #2263`
-* AlexFsmn `Fixed Initial values for charts to match visuals #2266`
-* AlexFsmn `Renamed chart option labels #2264`
-* AlexFsmn `Added feature for the opening file after exporting to CSV/XLS/JSON & query files #2216`
-* AlexFsmm `Get Connection String should copy to clipboard #2175`
-* lanceklinger `Fix for double-clicking column handle in results table #1504`
-* westerncj for `Removed duplicate contribution from README.md (#753)`
-* ntovas for `Fix for duplicate extensions shown in "Save File" dialog. (#779)`
-* SebastianPfliegel for `Add cursor snippet (#475)`
-* mikaoelitiana for the fix: `revert README and CONTRIBUTING after last VSCode merge (#574)`
-* alextercete for `Reinstate menu item to install from VSIX (#682)`
-* alextercete for `Fix "No extension gallery service configured" error (#427)`
-* mwiedemeyer for `Fix #58: Default sort order for DB size widget (#111)`
-* AlexTroshkin for `Show disconnect in context menu only when connectionProfile connected (#150)`
-* AlexTroshkin for `Fix #138: Invalid syntax color highlighting (identity not highlighting) (#140))`
-* stebet for `Fix #153: Fixing sql snippets that failed on a DB with a case-sensitive collation. (#152)`
-* SebastianPfliegel `Remove sqlExtensionHelp (#312)`
-* olljanat for `Implemented npm version check (#314)`
-* Adam Machanic for helping with the `whoisactive` extension
+---
 
-And of course, we'd like to thank the authors of all upstream dependencies.  Please see a full list in the [ThirdPartyNotices.txt](https://raw.githubusercontent.com/Microsoft/azuredatastudio/main/ThirdPartyNotices.txt)
+## Compilación y ejecución en desarrollo
 
-## License
+### Iniciar la aplicación de escritorio
+```bash
+./scripts/sql.sh
+```
+> Todos los scripts principales en `scripts/` ya están migrados de `yarn` a `npm`.
 
-Copyright (c) Microsoft Corporation. All rights reserved.
+### Comandos útiles de desarrollo y verificación
+```bash
+# Compilar build/
+npm --prefix build run compile
 
-Licensed under the [MIT License](LICENSE.txt).
+# Compilar extensiones integradas
+npm --prefix extensions/mysql run compile
+npm --prefix extensions/duckdb run compile
+npm --prefix extensions/sqlite run compile
+npm --prefix extensions/ai-agents run compile
+
+# Compilación completa (cliente + extensiones + media)
+npm run compile
+
+# Compilación rápida de build (src/ -> out-build/)
+npm run compile-build
+
+# Modo watch en desarrollo
+npm run watch
+
+# Verificaciones de tipos y seguridad estática
+npm run monaco-compile-check
+npm run vscode-dts-compile-check
+npm run tsec-compile-check
+
+# Descargar/verificar Electron y extensiones built-in manualmente
+npm run electron
+npm run download-builtin-extensions
+```
+
+---
+
+## Generación de binarios de producción (`build.sh`)
+
+Genera artefactos listos para producción verificando la inclusión de los 5 motores de BD y `ai-agents`, consolidando la salida en `dist/<version>/<os>-<arch>/` junto con `SHA256SUMS.txt`.
+
+```bash
+# Linux x64 (binario + .tar.gz + .deb/.rpm si dpkg-deb/rpmbuild están disponibles)
+./build.sh --os linux --arch x64
+
+# macOS arm64 (bundle .app + .zip; .dmg en host macOS)
+./build.sh --os macos --arch arm64
+
+# Windows x64 (bundle + .zip; instalador .exe en Windows o con wine/Inno Setup)
+./build.sh --os windows --arch x64
+
+# Todos los SOs y arquitecturas
+./build.sh --os all --arch all --clean
+```
+
+### Opciones de `build.sh`
+| Bandera | Valores | Descripción |
+| :--- | :--- | :--- |
+| `--os` | `linux`, `macos`, `windows`, `all` | Sistema operativo destino (por defecto: host actual). |
+| `--arch` | `x64`, `arm64`, `all` | Arquitectura destino (por defecto: `x64`). |
+| `--format` | `all`, `archive`, `installer` | Tipo de artefactos a generar (por defecto: `all`). |
+| `--skip-compile` | — | Omite la compilación y minificación previa. |
+| `--clean` | — | Limpia `dist/` antes de empaquetar. |
+
+> **Nota sobre compilación cruzada**: los módulos nativos C++ (`.node` como `node-pty`, `kerberos`, `keytar`, `better-sqlite3`, `@duckdb/node-api`) requieren compilarse en el SO/arquitectura destino (o en una matriz de CI) para compatibilidad binaria completa.
+
+---
+
+## Despliegue en Docker vía navegador (`docker-build.sh`)
+
+El contenedor multi-stage (`Dockerfile`) ejecuta el servidor web de Azure Data Studio en `127.0.0.1:9888` detrás de un **Auth Gateway Node.js** (`docker/web-server/server.js`) expuesto en el puerto `8080`, con usuario no-root (`adsuser`).
+
+### 1. Construir la imagen
+```bash
+./docker-build.sh
+```
+Opciones opcionales:
+```bash
+./docker-build.sh --tag mi-registro/azuredatastudio-web:1.53.0 --platform linux/amd64 --no-cache --push
+```
+
+### 2. Ejecutar el contenedor
+La variable de entorno **`ADS_ACCESS_KEY`** es obligatoria y debe tener al menos **12 caracteres** (el contenedor falla al arrancar si no se define).
+
+```bash
+docker run -d \
+  -p 8080:8080 \
+  -e ADS_ACCESS_KEY="<tu-llave-segura-min-12-chars>" \
+  -v ads_data:/data \
+  -v "$(pwd)":/workspace \
+  --name ads-web \
+  azuredatastudio-web:latest
+```
+
+Abre `http://localhost:8080`, ingresa la llave de acceso configurada y accederás al entorno web.
+
+### Variables de entorno del Auth Gateway
+| Variable | Requerida | Default | Descripción |
+| :--- | :---: | :--- | :--- |
+| `ADS_ACCESS_KEY` | Sí | — | Llave de acceso para iniciar sesión (mínimo 12 caracteres). |
+| `ADS_COOKIE_SECURE` | No | `false` | Pon `true` cuando el contenedor corra detrás de HTTPS / reverse proxy TLS. |
+| `ADS_LISTEN_PORT` | No | `8080` | Puerto HTTP expuesto por el Auth Gateway. |
+
+### Seguridad del gateway
+- Comparación en tiempo constante (`crypto.timingSafeEqual` sobre digest SHA-256).
+- Rate limiting por IP (10 intentos fallidos / 15 min → `HTTP 429`).
+- Cookie de sesión firmada HMAC-SHA256 (`HttpOnly; SameSite=Strict; Path=/`).
+- Endpoints: `GET /login`, `POST /login`, `POST /logout`, `GET /healthz`.
+- Proxy HTTP y WebSocket (`Upgrade`) autenticados hacia `127.0.0.1:9888`.
+
+---
+
+## Auditoría y remediación de seguridad (`security-check-fix.sh`)
+
+Valida dependencias npm (`root`, `build`, `extensions`, `extensions/{mysql,duckdb,sqlite}`, `test/{automation,smoke}`), SAST frontend/backend (`tsec`, `rejectUnauthorized: false`, `eval`/`new Function`), secretos (`gitleaks` con `.gitleaks.toml`), `Dockerfile`/Auth Gateway (`hadolint`, `trivy`) y scripts shell (`bash -n`, `shellcheck`).
+
+```bash
+# Solo auditoría + reporte en Markdown
+./security-check-fix.sh --check --report security-report/report.md
+
+# Aplicar fixes seguros (npm audit fix) y re-verificar compilación
+./security-check-fix.sh --fix
+
+# Verificación rápida omitiendo tsec/eslint
+./security-check-fix.sh --check --skip-lint
+```
+
+> El modo `--fix-force` permite `npm audit fix --force` únicamente bajo confirmación interactiva explícita.
+
+---
+
+## Privacidad y telemetría
+
+Toda la telemetría del proyecto ha sido deshabilitada y eliminada:
+- `supportsTelemetry()` siempre retorna `false` y `getTelemetryLevel()` siempre retorna `TelemetryLevel.NONE`.
+- `TelemetryService` y `AbstractOneDataSystemAppender` operan como no-op (sin tráfico hacia `mobile.events.data.microsoft.com`).
+- Experimentación remota (`BaseAssignmentService` / `tas-client-umd`) deshabilitada.
+- Eliminadas las claves `aiKey` y `ariaKey` de `product.json` y de todos los manifiestos `extensions/*/package.json` y `samples/*/package.json`.
+- Eliminados los avisos de opt-out y encuestas (`npsSurveyUrl`, `sendASmile`, `telemetryOptOutUrl`).
