@@ -9,7 +9,10 @@ import * as fs from 'fs';
 import * as path from 'path';
 import * as debug from 'debug';
 import * as extract from 'extract-zip';
-import { downloadArtifact } from '@electron/get';
+async function loadDownloadArtifact(): Promise<(opts: Record<string, unknown>) => Promise<string>> {
+	const mod = await (Function('return import("@electron/get")')() as Promise<{ downloadArtifact: (opts: Record<string, unknown>) => Promise<string> }>);
+	return mod.downloadArtifact;
+}
 
 const root = path.dirname(path.dirname(__dirname));
 
@@ -24,6 +27,7 @@ export async function downloadLibcxxHeaders(outDir: string, electronVersion: str
 	}
 
 	d(`downloading ${lib_name}_headers`);
+	const downloadArtifact = await loadDownloadArtifact();
 	const headers = await downloadArtifact({
 		version: electronVersion,
 		isGeneric: true,
@@ -43,6 +47,7 @@ export async function downloadLibcxxObjects(outDir: string, electronVersion: str
 	}
 
 	d(`downloading libcxx-objects-linux-${targetArch}`);
+	const downloadArtifact = await loadDownloadArtifact();
 	const objects = await downloadArtifact({
 		version: electronVersion,
 		platform: 'linux',

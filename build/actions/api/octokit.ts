@@ -58,7 +58,7 @@ export class OctoKit implements GitHub {
 			await logRateLimit(this.token)
 			const page = pageResponse.data;
 			yield page.map(
-				(issue) => new OctoKitIssue(this.token, this.params, this.octokitIssueToIssue(issue)),
+				(issue: any) => new OctoKitIssue(this.token, this.params, this.octokitIssueToIssue(issue)),
 			)
 		}
 	}
@@ -255,7 +255,7 @@ export class OctoKitIssue extends OctoKit implements GitHubIssue {
 		});
 
 		for await (const page of response) {
-			yield page.data.map((comment) => ({
+			yield page.data.map((comment: any) => ({
 				author: { name: comment.user?.login ?? '', isGitHubApp: comment.user?.type === 'Bot' },
 				body: comment.body ?? '',
 				id: comment.id,

@@ -188,7 +188,7 @@ async function main(): Promise<void> {
 
 	const blobOptions: BlockBlobParallelUploadOptions = {
 		blobHTTPHeaders: {
-			blobContentType: mime.lookup(filePath),
+			blobContentType: (mime as unknown as { lookup(p: string): string }).lookup(filePath),
 			blobContentDisposition: `attachment; filename="${fileName}"`,
 			blobCacheControl: 'max-age=31536000, public'
 		}

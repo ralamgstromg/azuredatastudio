@@ -26,8 +26,6 @@ async function main(buildDir?: string) {
 	const appName = product.nameLong + '.app';
 	const x64AppPath = path.join(buildDir, x64AppNameBase, appName); // {{SQL CARBON EDIT}} - CHANGE VSCode to azuredatastudio
 	const arm64AppPath = path.join(buildDir, arm64AppNameBase, appName); // {{SQL CARBON EDIT}} - CHANGE VSCode to azuredatastudio
-	const x64AsarPath = path.join(x64AppPath, 'Contents', 'Resources', 'app', 'node_modules.asar');
-	const arm64AsarPath = path.join(arm64AppPath, 'Contents', 'Resources', 'app', 'node_modules.asar');
 	const outAppPath = path.join(buildDir, `azuredatastudio-darwin-${arch}`, appName); // {{SQL CARBON EDIT}} - CHANGE VSCode to azuredatastudio
 	const productJsonPath = path.resolve(outAppPath, 'Contents', 'Resources', 'app', 'product.json');
 
@@ -60,20 +58,22 @@ async function main(buildDir?: string) {
 	});
 	// {{SQL CARBON EDIT}} - END
 
+	const filesToSkip = [
+		'product.json',
+		'Credits.rtf',
+		'CodeResources',
+		'fsevents.node',
+		'Info.plist', // TODO@deepak1556: regressed with 11.4.2 internal builds
+		'MainMenu.nib', // Generated sequence is not deterministic with Xcode 13
+		'.npmrc'
+	];
+
 	await makeUniversalApp({
 		x64AppPath,
 		arm64AppPath,
-		x64AsarPath,
-		arm64AsarPath,
-		filesToSkip: [
-			'product.json',
-			'Credits.rtf',
-			'CodeResources',
-			'fsevents.node',
-			'Info.plist', // TODO@deepak1556: regressed with 11.4.2 internal builds
-			'MainMenu.nib', // Generated sequence is not deterministic with Xcode 13
-			'.npmrc'
-		],
+		asarPath: 'Contents/Resources/app/node_modules.asar',
+		mergeASARs: true,
+		filesToSkipComparison: file => filesToSkip.some(f => file.endsWith(f)),
 		outAppPath,
 		force: true
 	});

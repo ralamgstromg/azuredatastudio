@@ -32,7 +32,7 @@ export function packageLangpacksStream(): NodeJS.ReadWriteStream {
 
 	const builtLangpacks = langpackDescriptions.map(langpack => {
 		return ext.fromLocalNormal(langpack.path)
-			.pipe(rename(p => p.dirname = `langpacks/${langpack.name}/${p.dirname}`));
+			.pipe(rename(p => { p.dirname = `langpacks/${langpack.name}/${p.dirname}`; }));
 	});
 
 	return es.merge(builtLangpacks);
@@ -49,7 +49,7 @@ export function packageSingleExtensionStream(name: string): NodeJS.ReadWriteStre
 
 	const builtExtension = extenalExtensionDescriptions.map(extension => {
 		return ext.fromLocal(extension.path, false, true)
-			.pipe(rename(p => p.dirname = `extensions/${extension.name}/${p.dirname}`));
+			.pipe(rename(p => { p.dirname = `extensions/${extension.name}/${p.dirname}`; }));
 	});
 
 	return es.merge(builtExtension);

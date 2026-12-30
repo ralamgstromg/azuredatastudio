@@ -135,7 +135,7 @@ async function assertContainer(containerClient: ContainerClient): Promise<boolea
 async function uploadBlob(blobClient: BlockBlobClient, file: string): Promise<void> {
 	const result = await blobClient.uploadFile(file, {
 		blobHTTPHeaders: {
-			blobContentType: mime.lookup(file),
+			blobContentType: (mime as unknown as { lookup(p: string): string }).lookup(file),
 			blobCacheControl: 'max-age=31536000, public'
 		}
 	});

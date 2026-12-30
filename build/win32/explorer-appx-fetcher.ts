@@ -9,7 +9,10 @@ import * as fs from 'fs';
 import * as debug from 'debug';
 import * as extract from 'extract-zip';
 import * as path from 'path';
-import { downloadArtifact } from '@electron/get';
+async function loadDownloadArtifact(): Promise<(opts: Record<string, unknown>) => Promise<string>> {
+	const mod = await (Function('return import("@electron/get")')() as Promise<{ downloadArtifact: (opts: Record<string, unknown>) => Promise<string> }>);
+	return mod.downloadArtifact;
+}
 
 const root = path.dirname(path.dirname(__dirname));
 
@@ -28,6 +31,7 @@ export async function downloadExplorerAppx(outDir: string, quality: string = 'st
 	}
 
 	d(`downloading ${fileName}`);
+	const downloadArtifact = await loadDownloadArtifact();
 	const artifact = await downloadArtifact({
 		isGeneric: true,
 		version: '3.0.4',

@@ -91,12 +91,12 @@ async function main(): Promise<void> {
 		.pipe(filter(f => !f.isDirectory()));
 
 	const compressed = all
-		.pipe(filter(f => MimeTypesToCompress.has(mime.lookup(f.path))))
+		.pipe(filter(f => MimeTypesToCompress.has((mime as unknown as { lookup(p: string): string }).lookup(f.path))))
 		.pipe(gzip({ append: false }))
 		.pipe(azure.upload(options(true)));
 
 	const uncompressed = all
-		.pipe(filter(f => !MimeTypesToCompress.has(mime.lookup(f.path))))
+		.pipe(filter(f => !MimeTypesToCompress.has((mime as unknown as { lookup(p: string): string }).lookup(f.path))))
 		.pipe(azure.upload(options(false)));
 
 	const out = es.merge(compressed, uncompressed)
