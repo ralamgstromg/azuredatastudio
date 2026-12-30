@@ -3,7 +3,7 @@
 | Distributed under the terms of the Modified BSD License.
 |----------------------------------------------------------------------------*/
 
-import { default as AnsiUp } from 'ansi_up';
+import { AnsiUp } from 'ansi_up';
 import { IRenderMime } from 'sql/workbench/services/notebook/browser/outputs/renderMimeInterfaces';
 import { URI } from 'vs/base/common/uri';
 

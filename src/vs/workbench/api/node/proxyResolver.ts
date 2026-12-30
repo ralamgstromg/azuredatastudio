@@ -16,7 +16,7 @@ import { ExtHostExtensionService } from 'vs/workbench/api/node/extHostExtensionS
 import { URI } from 'vs/base/common/uri';
 import { ILogService } from 'vs/platform/log/common/log';
 import { IExtensionDescription } from 'vs/platform/extensions/common/extensions';
-import { LogLevel, createHttpPatch, createProxyResolver, createTlsPatch, ProxySupportSetting, ProxyAgentParams, createNetPatch } from '@vscode/proxy-agent';
+import { createHttpPatch, createProxyResolver, createTlsPatch, ProxySupportSetting, ProxyAgentParams, createNetPatch } from '@vscode/proxy-agent';
 
 const systemCertificatesV2Default = false;
 
@@ -35,29 +35,16 @@ export function connectProxyResolver(
 		lookupProxyAuthorization: lookupProxyAuthorization.bind(undefined, extHostLogService, mainThreadTelemetry, configProvider, {}, initData.remote.isRemote),
 		getProxyURL: () => configProvider.getConfiguration('http').get('proxy'),
 		getProxySupport: () => configProvider.getConfiguration('http').get<ProxySupportSetting>('proxySupport') || 'off',
-		getSystemCertificatesV1: () => certSettingV1(configProvider),
-		getSystemCertificatesV2: () => certSettingV2(configProvider),
-		log: (level, message, ...args) => {
-			switch (level) {
-				case LogLevel.Trace: extHostLogService.trace(message, ...args); break;
-				case LogLevel.Debug: extHostLogService.debug(message, ...args); break;
-				case LogLevel.Info: extHostLogService.info(message, ...args); break;
-				case LogLevel.Warning: extHostLogService.warn(message, ...args); break;
-				case LogLevel.Error: extHostLogService.error(message, ...args); break;
-				case LogLevel.Critical: extHostLogService.error(message, ...args); break;
-				case LogLevel.Off: break;
-				default: never(level, message, args); break;
-			}
-			function never(level: never, message: string, ...args: any[]) {
-				extHostLogService.error('Unknown log level', level);
-				extHostLogService.error(message, ...args);
-			}
-		},
+		addCertificatesV1: () => certSettingV1(configProvider),
+		addCertificatesV2: () => certSettingV2(configProvider),
+		loadSystemCertificatesFromNode: () => undefined,
+		loadAdditionalCertificates: async () => [],
+		isAdditionalFetchSupportEnabled: () => false,
+		isWebSocketPatchEnabled: () => false,
+		log: extHostLogService,
 		getLogLevel: () => extHostLogService.getLevel() as any,
-		// TODO @chrmarti Remove this from proxy agent
 		proxyResolveTelemetry: () => { },
-		useHostProxy: doUseHostProxy,
-		addCertificates: [],
+		isUseHostProxyEnabled: () => doUseHostProxy,
 		env: process.env,
 	};
 	const resolveProxy = createProxyResolver(params);
@@ -67,8 +54,8 @@ export function connectProxyResolver(
 
 function createPatchedModules(params: ProxyAgentParams, resolveProxy: ReturnType<typeof createProxyResolver>) {
 	return {
-		http: Object.assign(http, createHttpPatch(params, http, resolveProxy)),
-		https: Object.assign(https, createHttpPatch(params, https, resolveProxy)),
+		http: Object.assign(http, createHttpPatch(params, http, resolveProxy.resolveProxyWithRequest)),
+		https: Object.assign(https, createHttpPatch(params, https, resolveProxy.resolveProxyWithRequest)),
 		net: Object.assign(net, createNetPatch(params, net)),
 		tls: Object.assign(tls, createTlsPatch(params, tls))
 	};
