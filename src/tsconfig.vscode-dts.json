@@ -2,6 +2,7 @@
 	"compilerOptions": {
 		"noEmit": true,
 		"module": "None",
+		"ignoreDeprecations": "6.0",
 		"experimentalDecorators": false,
 		"noImplicitReturns": true,
 		"noImplicitOverride": true,

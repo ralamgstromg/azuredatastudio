@@ -20,10 +20,10 @@ flakySuite('Native Modules (all platforms)', () => {
 	});
 
 	test('native-is-elevated', async () => {
-		const isElevated = await import('native-is-elevated');
+		const isElevated = (await import('native-is-elevated')).default ?? await import('native-is-elevated');
 		assert.ok(typeof isElevated === 'function', testErrorMessage('native-is-elevated '));
 
-		const result = isElevated();
+		const result = (isElevated as () => boolean)();
 		assert.ok(typeof result === 'boolean', testErrorMessage('native-is-elevated'));
 	});
 

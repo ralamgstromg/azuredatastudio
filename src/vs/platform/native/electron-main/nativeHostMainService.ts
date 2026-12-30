@@ -447,7 +447,8 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
 	async isAdmin(): Promise<boolean> {
 		let isAdmin: boolean;
 		if (isWindows) {
-			isAdmin = (await import('native-is-elevated'))();
+			const mod = await import('native-is-elevated');
+			isAdmin = (typeof mod === 'function' ? mod : mod.default)();
 		} else {
 			isAdmin = process.getuid?.() === 0;
 		}

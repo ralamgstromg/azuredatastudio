@@ -8,6 +8,7 @@
   "license": "MIT",
   "main": "./out/main",
   "private": true,
+  "packageManager": "npm@12.2.3",
   "scripts": {
     "node-max": "node --max_old_space_size=8192",
     "test": "mocha",
@@ -249,7 +250,7 @@
     "ts-node": "^10.9.2",
     "tsec": "^0.2.10",
     "typemoq": "^2.1.0",
-    "typescript": "^5.9.3",
+    "typescript": "^6.0.3",
     "typescript-formatter": "7.2.2",
     "underscore": "^1.13.9",
     "util": "^0.12.4",

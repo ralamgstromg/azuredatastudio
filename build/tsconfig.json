@@ -5,6 +5,13 @@
 			"ES2022"
 		],
 		"module": "commonjs",
+		"esModuleInterop": false,
+		"noUncheckedSideEffectImports": false,
+		"ignoreDeprecations": "6.0",
+		"types": [
+			"node",
+			"mocha"
+		],
 		"alwaysStrict": true,
 		"removeComments": false,
 		"preserveConstEnums": true,

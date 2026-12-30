@@ -23,8 +23,8 @@ const npmVersion = cp.execSync('npm -v', { encoding: 'utf8' }).trim();
 const parsedNpmVersion = /^(\d+)\.(\d+)\.(\d+)/.exec(npmVersion);
 const majorNpmVersion = parseInt(parsedNpmVersion[1]);
 
-if (majorNpmVersion < 10) {
-	console.error('\033[1;31m*** Please use npm >=10.\033[0;0m');
+if (majorNpmVersion < 12) {
+	console.error('\033[1;31m*** Please use npm >=12 (latest: 12.2.3).\033[0;0m');
 	err = true;
 }
 

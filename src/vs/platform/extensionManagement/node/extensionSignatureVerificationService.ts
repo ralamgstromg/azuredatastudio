@@ -26,7 +26,7 @@ export interface IExtensionSignatureVerificationService {
 	verify(vsixFilePath: string, signatureArchiveFilePath: string, verbose: boolean): Promise<boolean>;
 }
 
-declare module vsceSign {
+declare namespace vsceSign {
 	export function verify(vsixFilePath: string, signatureArchiveFilePath: string, verbose: boolean): Promise<boolean>;
 }
 

@@ -76,7 +76,7 @@ interface LocalizeInfo {
 	comment: string[];
 }
 
-module LocalizeInfo {
+namespace LocalizeInfo {
 	export function is(value: any): value is LocalizeInfo {
 		const candidate = value as LocalizeInfo;
 		return Is.defined(candidate) && Is.string(candidate.key) && (Is.undef(candidate.comment) || (Is.array(candidate.comment) && candidate.comment.every(element => Is.string(element))));
@@ -89,7 +89,7 @@ interface BundledFormat {
 	bundles: Record<string, string[]>;
 }
 
-module BundledFormat {
+namespace BundledFormat {
 	export function is(value: any): value is BundledFormat {
 		if (Is.undef(value)) {
 			return false;
