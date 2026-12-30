@@ -40,6 +40,10 @@ function toCellValue(value: unknown): azdata.DbCellValue {
 	return { displayValue: str, isNull: false, invariantCultureDisplayValue: str };
 }
 
+function quoteLiteral(value: string): string {
+	return `'${value.replace(/'/g, "''")}'`;
+}
+
 function quoteIdent(ident: string): string {
 	return `"${ident.replace(/"/g, '""')}"`;
 }
@@ -78,7 +82,7 @@ export class DuckDBDataProvider implements
 	azdata.ConnectionProvider,
 	azdata.QueryProvider,
 	azdata.ObjectExplorerProvider,
-	azdata.MetadataProvider {
+	azdata.MetadataProvider, azdata.ScriptingProvider {
 
 	public readonly providerId = PROVIDER_ID;
 
@@ -134,7 +138,8 @@ export class DuckDBDataProvider implements
 
 	// --- ConnectionProvider ---
 
-	public async connect(connectionUri: string, connectionInfo: azdata.ConnectionInfo): Promise<boolean> {
+	/** `notify` is false for connections ADS does not know about, such as object explorer sessions. */
+	public async connect(connectionUri: string, connectionInfo: azdata.ConnectionInfo, notify = true): Promise<boolean> {
 		const dbPath = String(connectionInfo.options['server'] || ':memory:');
 		const database = String(connectionInfo.options['database'] || 'main');
 		const readOnly = String(connectionInfo.options['readOnly'] || 'false') === 'true';
@@ -156,36 +161,42 @@ export class DuckDBDataProvider implements
 			}
 
 			this.connections.set(connectionUri, { connectionId, instance, conn, info: connectionInfo, dbPath, database });
-			this.onConnectionCompleteEmitter.fire({
-				ownerUri: connectionUri,
-				connectionId,
-				connectionSummary: {
-					serverName: dbPath,
-					databaseName: database,
-					userName: ''
-				},
-				serverInfo: {
-					serverVersion,
-					serverMajorVersion: 1,
-					serverMinorVersion: 0,
-					serverReleaseVersion: 0,
-					engineEditionId: 0,
-					serverLevel: '',
-					serverEdition: 'DuckDB',
-					isCloud: false,
-					azureVersion: 0,
-					osVersion: process.platform,
-					options: {}
-				}
-			});
-			this.onIntelliSenseCacheCompleteEmitter.fire(connectionUri);
+			if (notify) {
+				this.onConnectionCompleteEmitter.fire({
+					ownerUri: connectionUri,
+					connectionId,
+					connectionSummary: {
+						serverName: dbPath,
+						databaseName: database,
+						userName: ''
+					},
+					serverInfo: {
+						serverVersion,
+						serverMajorVersion: 1,
+						serverMinorVersion: 0,
+						serverReleaseVersion: 0,
+						engineEditionId: 0,
+						serverLevel: '',
+						serverEdition: 'DuckDB',
+						isCloud: false,
+						azureVersion: 0,
+						osVersion: process.platform,
+						options: {}
+					}
+				});
+			}
+			if (notify) {
+				this.onIntelliSenseCacheCompleteEmitter.fire(connectionUri);
+			}
 			return true;
 		} catch (err) {
-			this.onConnectionCompleteEmitter.fire({
-				ownerUri: connectionUri,
-				errorMessage: err instanceof Error ? err.message : String(err),
-				connectionSummary: { serverName: dbPath, databaseName: database, userName: '' }
-			});
+			if (notify) {
+				this.onConnectionCompleteEmitter.fire({
+					ownerUri: connectionUri,
+					errorMessage: err instanceof Error ? err.message : String(err),
+					connectionSummary: { serverName: dbPath, databaseName: database, userName: '' }
+				});
+			}
 			return false;
 		}
 	}
@@ -397,7 +408,7 @@ export class DuckDBDataProvider implements
 	public async createNewSession(connInfo: azdata.ConnectionInfo): Promise<azdata.ObjectExplorerSessionResponse> {
 		const sessionId = `duckdb-oe-${crypto.randomUUID()}`;
 		const uri = `duckdb-oe://${sessionId}`;
-		const ok = await this.connect(uri, connInfo);
+		const ok = await this.connect(uri, connInfo, false);
 		if (!ok) {
 			this.onSessionCreatedEmitter.fire({
 				success: false,
@@ -570,5 +581,38 @@ export class DuckDBDataProvider implements
 
 	public async getViewInfo(connectionUri: string, metadata: azdata.ObjectMetadata): Promise<azdata.ColumnMetadata[]> {
 		return this.getTableInfo(connectionUri, metadata);
+	}
+
+	// --- ScriptingProvider ---
+
+	public registerOnScriptingComplete(_handler: (result: azdata.ScriptingCompleteResult) => any): vscode.Disposable {
+		// scripts are returned directly by scriptAsOperation
+		return { dispose: () => { } } as vscode.Disposable;
+	}
+
+	public async scriptAsOperation(connectionUri: string, operation: azdata.ScriptOperation, metadata: azdata.ObjectMetadata, _paramDetails: azdata.ScriptingParamDetails): Promise<azdata.ScriptingResult> {
+		const kind = metadata.metadataType === azdata.MetadataType.View ? 'VIEW' : 'TABLE';
+		const name = metadata.schema ? `${quoteIdent(metadata.schema)}.${quoteIdent(metadata.name)}` : quoteIdent(metadata.name);
+		let script: string;
+		switch (operation) {
+			case azdata.ScriptOperation.Select:
+				script = `SELECT *\nFROM ${name}\nLIMIT 1000;`;
+				break;
+			case azdata.ScriptOperation.Delete:
+				script = `DROP ${kind} ${name};`;
+				break;
+			case azdata.ScriptOperation.Create:
+				script = await this.scriptCreate(connectionUri, metadata, kind, name);
+				break;
+			default:
+				throw new Error('This script type is not supported for this connection.');
+		}
+		return { operationId: crypto.randomUUID(), script };
+	}
+
+	private async scriptCreate(connectionUri: string, metadata: azdata.ObjectMetadata, kind: string, _name: string): Promise<string> {
+		const source = kind === 'VIEW' ? 'duckdb_views() WHERE view_name' : 'duckdb_tables() WHERE table_name';
+		const result = await this.runQueryAndReturn(connectionUri, `SELECT sql FROM ${source} = ${quoteLiteral(metadata.name)} AND schema_name = ${quoteLiteral(metadata.schema || 'main')}`);
+		return result.rows[0][0].displayValue;
 	}
 }

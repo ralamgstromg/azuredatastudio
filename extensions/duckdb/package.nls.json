@@ -12,5 +12,6 @@
   "duckdb.connectionOptions.database.displayName": "Catalog",
   "duckdb.connectionOptions.database.description": "Default catalog/schema name (default 'main').",
   "duckdb.connectionOptions.readOnly.displayName": "Read-only",
-  "duckdb.connectionOptions.readOnly.description": "Open the DuckDB database file in read-only mode."
+  "duckdb.connectionOptions.readOnly.description": "Open the DuckDB database file in read-only mode.",
+  "dashboard.properties.version": "Version"
 }

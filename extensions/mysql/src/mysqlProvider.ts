@@ -76,7 +76,7 @@ export class MysqlDataProvider implements
 	azdata.ConnectionProvider,
 	azdata.QueryProvider,
 	azdata.ObjectExplorerProvider,
-	azdata.MetadataProvider {
+	azdata.MetadataProvider, azdata.ScriptingProvider {
 
 	public readonly providerId = PROVIDER_ID;
 
@@ -128,7 +128,8 @@ export class MysqlDataProvider implements
 
 	// --- ConnectionProvider ---
 
-	public async connect(connectionUri: string, connectionInfo: azdata.ConnectionInfo): Promise<boolean> {
+	/** `notify` is false for connections ADS does not know about, such as object explorer sessions. */
+	public async connect(connectionUri: string, connectionInfo: azdata.ConnectionInfo, notify = true): Promise<boolean> {
 		try {
 			const { conn, database } = await this.openMysqlConnection(connectionInfo);
 			const connectionId = crypto.randomUUID();
@@ -138,40 +139,46 @@ export class MysqlDataProvider implements
 				: '';
 
 			this.connections.set(connectionUri, { connectionId, conn, info: connectionInfo, database });
-			this.onConnectionCompleteEmitter.fire({
-				ownerUri: connectionUri,
-				connectionId,
-				connectionSummary: {
-					serverName: String(connectionInfo.options['server'] || 'localhost'),
-					databaseName: database,
-					userName: String(connectionInfo.options['user'] || 'root')
-				},
-				serverInfo: {
-					serverVersion,
-					serverMajorVersion: Number(serverVersion.split('.')[0]) || 8,
-					serverMinorVersion: Number(serverVersion.split('.')[1]) || 0,
-					serverReleaseVersion: 0,
-					engineEditionId: 0,
-					serverLevel: '',
-					serverEdition: 'MySQL',
-					isCloud: false,
-					azureVersion: 0,
-					osVersion: process.platform,
-					options: {}
-				}
-			});
-			this.onIntelliSenseCacheCompleteEmitter.fire(connectionUri);
+			if (notify) {
+				this.onConnectionCompleteEmitter.fire({
+					ownerUri: connectionUri,
+					connectionId,
+					connectionSummary: {
+						serverName: String(connectionInfo.options['server'] || 'localhost'),
+						databaseName: database,
+						userName: String(connectionInfo.options['user'] || 'root')
+					},
+					serverInfo: {
+						serverVersion,
+						serverMajorVersion: Number(serverVersion.split('.')[0]) || 8,
+						serverMinorVersion: Number(serverVersion.split('.')[1]) || 0,
+						serverReleaseVersion: 0,
+						engineEditionId: 0,
+						serverLevel: '',
+						serverEdition: 'MySQL',
+						isCloud: false,
+						azureVersion: 0,
+						osVersion: process.platform,
+						options: {}
+					}
+				});
+			}
+			if (notify) {
+				this.onIntelliSenseCacheCompleteEmitter.fire(connectionUri);
+			}
 			return true;
 		} catch (err) {
-			this.onConnectionCompleteEmitter.fire({
-				ownerUri: connectionUri,
-				errorMessage: err instanceof Error ? err.message : String(err),
-				connectionSummary: {
-					serverName: String(connectionInfo.options['server'] || 'localhost'),
-					databaseName: String(connectionInfo.options['database'] || ''),
-					userName: String(connectionInfo.options['user'] || 'root')
-				}
-			});
+			if (notify) {
+				this.onConnectionCompleteEmitter.fire({
+					ownerUri: connectionUri,
+					errorMessage: err instanceof Error ? err.message : String(err),
+					connectionSummary: {
+						serverName: String(connectionInfo.options['server'] || 'localhost'),
+						databaseName: String(connectionInfo.options['database'] || ''),
+						userName: String(connectionInfo.options['user'] || 'root')
+					}
+				});
+			}
 			return false;
 		}
 	}
@@ -444,7 +451,7 @@ export class MysqlDataProvider implements
 	public async createNewSession(connInfo: azdata.ConnectionInfo): Promise<azdata.ObjectExplorerSessionResponse> {
 		const sessionId = `mysql-oe-${crypto.randomUUID()}`;
 		const uri = `mysql-oe://${sessionId}`;
-		const ok = await this.connect(uri, connInfo);
+		const ok = await this.connect(uri, connInfo, false);
 		if (!ok) {
 			const session: azdata.ObjectExplorerSession = {
 				success: false,
@@ -619,5 +626,37 @@ export class MysqlDataProvider implements
 
 	public async getViewInfo(connectionUri: string, metadata: azdata.ObjectMetadata): Promise<azdata.ColumnMetadata[]> {
 		return this.getTableInfo(connectionUri, metadata);
+	}
+
+	// --- ScriptingProvider ---
+
+	public registerOnScriptingComplete(_handler: (result: azdata.ScriptingCompleteResult) => any): vscode.Disposable {
+		// scripts are returned directly by scriptAsOperation
+		return { dispose: () => { } } as vscode.Disposable;
+	}
+
+	public async scriptAsOperation(connectionUri: string, operation: azdata.ScriptOperation, metadata: azdata.ObjectMetadata, _paramDetails: azdata.ScriptingParamDetails): Promise<azdata.ScriptingResult> {
+		const kind = metadata.metadataType === azdata.MetadataType.View ? 'VIEW' : 'TABLE';
+		const name = metadata.schema ? `${quoteIdent(metadata.schema)}.${quoteIdent(metadata.name)}` : quoteIdent(metadata.name);
+		let script: string;
+		switch (operation) {
+			case azdata.ScriptOperation.Select:
+				script = `SELECT *\nFROM ${name}\nLIMIT 1000;`;
+				break;
+			case azdata.ScriptOperation.Delete:
+				script = `DROP ${kind} ${name};`;
+				break;
+			case azdata.ScriptOperation.Create:
+				script = await this.scriptCreate(connectionUri, metadata, kind, name);
+				break;
+			default:
+				throw new Error('This script type is not supported for this connection.');
+		}
+		return { operationId: crypto.randomUUID(), script };
+	}
+
+	private async scriptCreate(connectionUri: string, _metadata: azdata.ObjectMetadata, kind: string, name: string): Promise<string> {
+		const result = await this.executeInternal(connectionUri, `SHOW CREATE ${kind} ${name}`);
+		return `${result.rows[0][1].displayValue};`;
 	}
 }

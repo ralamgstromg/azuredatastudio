@@ -81,7 +81,7 @@ export class AsyncServerTree extends WorkbenchAsyncDataTree<ConnectionProfileGro
 	 * Gets the element by id in the tree
 	 */
 	public getElementById(id: string): ServerTreeElement | undefined {
-		if (this.getInput().id === id) {
+		if (this.getInput()?.id === id) { // the tree has no input until the view is first shown
 			return this.getInput();
 		}
 		return this.getDataNodeById(id)?.element;

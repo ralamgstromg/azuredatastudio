@@ -27,5 +27,6 @@
   "postgresql.connectionOptions.sslmode.displayName": "SSL mode",
   "postgresql.connectionOptions.sslmode.description": "SSL negotiation mode.",
   "postgresql.connectionOptions.sslrootcert.displayName": "SSL root certificate",
-  "postgresql.connectionOptions.sslrootcert.description": "Path to the CA certificate used to verify the server."
+  "postgresql.connectionOptions.sslrootcert.description": "Path to the CA certificate used to verify the server.",
+  "dashboard.properties.version": "Version"
 }

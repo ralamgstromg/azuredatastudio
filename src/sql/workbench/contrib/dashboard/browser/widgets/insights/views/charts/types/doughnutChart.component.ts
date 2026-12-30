@@ -13,6 +13,7 @@ import { IAdsTelemetryService } from 'sql/platform/telemetry/common/telemetry';
 @Component({
 	standalone: false,
 	changeDetection: ChangeDetectionStrategy.Eager,
+	host: { class: 'doughnut-chart' }, // also keeps the generated component id unique
 	templateUrl: decodeURI(require.toUrl('../chartInsight.component.html'))
 })
 export default class DoughnutChart extends PieChart {

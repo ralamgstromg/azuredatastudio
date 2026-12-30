@@ -155,7 +155,7 @@ export class PostgresDataProvider implements
 	azdata.ConnectionProvider,
 	azdata.QueryProvider,
 	azdata.ObjectExplorerProvider,
-	azdata.MetadataProvider {
+	azdata.MetadataProvider, azdata.ScriptingProvider {
 
 	public readonly providerId = PROVIDER_ID;
 
@@ -587,5 +587,57 @@ export class PostgresDataProvider implements
 
 	public async getViewInfo(connectionUri: string, metadata: azdata.ObjectMetadata): Promise<azdata.ColumnMetadata[]> {
 		return this.getTableInfo(connectionUri, metadata);
+	}
+
+	// --- ScriptingProvider ---
+
+	public registerOnScriptingComplete(_handler: (result: azdata.ScriptingCompleteResult) => any): vscode.Disposable {
+		// scripts are returned directly by scriptAsOperation
+		return { dispose: () => { } } as vscode.Disposable;
+	}
+
+	public async scriptAsOperation(connectionUri: string, operation: azdata.ScriptOperation, metadata: azdata.ObjectMetadata, _paramDetails: azdata.ScriptingParamDetails): Promise<azdata.ScriptingResult> {
+		const kind = metadata.metadataType === azdata.MetadataType.View ? 'VIEW' : 'TABLE';
+		const name = metadata.schema ? `${quoteIdent(metadata.schema)}.${quoteIdent(metadata.name)}` : quoteIdent(metadata.name);
+		let script: string;
+		switch (operation) {
+			case azdata.ScriptOperation.Select:
+				script = `SELECT *\nFROM ${name}\nLIMIT 1000;`;
+				break;
+			case azdata.ScriptOperation.Delete:
+				script = `DROP ${kind} ${name};`;
+				break;
+			case azdata.ScriptOperation.Create:
+				script = await this.scriptCreate(connectionUri, metadata, kind, name);
+				break;
+			default:
+				throw new Error('This script type is not supported for this connection.');
+		}
+		return { operationId: crypto.randomUUID(), script };
+	}
+
+	private async scriptCreate(connectionUri: string, _metadata: azdata.ObjectMetadata, kind: string, name: string): Promise<string> {
+		const active = this.connections.get(connectionUri);
+		if (!active) {
+			throw new Error('No active PostgreSQL connection for this URI.');
+		}
+		if (kind === 'VIEW') {
+			const [view] = await active.sql<{ definition: string }[]>`SELECT pg_get_viewdef(${name}::regclass, true) AS definition`;
+			return `CREATE VIEW ${name} AS\n${view.definition}`;
+		}
+		// PostgreSQL has no SHOW CREATE TABLE: columns and constraints are read from the catalog.
+		const columns = await active.sql<{ name: string; type: string; required: boolean; def: string | null }[]>`
+			SELECT a.attname AS name, format_type(a.atttypid, a.atttypmod) AS type, a.attnotnull AS required, pg_get_expr(d.adbin, d.adrelid) AS def
+			FROM pg_attribute a LEFT JOIN pg_attrdef d ON d.adrelid = a.attrelid AND d.adnum = a.attnum
+			WHERE a.attrelid = ${name}::regclass AND a.attnum > 0 AND NOT a.attisdropped
+			ORDER BY a.attnum`;
+		const constraints = await active.sql<{ name: string; definition: string }[]>`
+			SELECT conname AS name, pg_get_constraintdef(oid) AS definition
+			FROM pg_constraint WHERE conrelid = ${name}::regclass AND contype IN ('p', 'u', 'f', 'c') ORDER BY contype DESC, conname`;
+		const lines = [
+			...columns.map(c => `${quoteIdent(c.name)} ${c.type}${c.def === null ? '' : ` DEFAULT ${c.def}`}${c.required ? ' NOT NULL' : ''}`),
+			...constraints.map(c => `CONSTRAINT ${quoteIdent(c.name)} ${c.definition}`)
+		];
+		return `CREATE TABLE ${name} (\n\t${lines.join(',\n\t')}\n);`;
 	}
 }

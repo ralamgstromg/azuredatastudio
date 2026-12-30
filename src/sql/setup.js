@@ -47,6 +47,9 @@ define(['require', 'exports'], function (require) {
 	require.__$__nodeRequire('chart.js');
 	require.__$__nodeRequire('gridstack/dist/gridstack-all');
 	require.__$__nodeRequire('@angular/compiler');
+	// zone.js 0.16 rethrows unhandled rejections unwrapped by default, then fails to report them
+	// ("Failed to construct 'PromiseRejectionEvent'"), hiding the original error.
+	window['__zone_symbol__DISABLE_WRAPPING_UNCAUGHT_PROMISE_REJECTION'] = false;
 	require.__$__nodeRequire('zone.js');
 	require.__$__nodeRequire('zone.js/plugins/zone-error');
 	define.amd = amd;

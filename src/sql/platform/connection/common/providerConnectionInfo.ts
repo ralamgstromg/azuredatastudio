@@ -203,6 +203,12 @@ export class ProviderConnectionInfo implements azdata.ConnectionInfo {
 		return isPasswordRequired;
 	}
 
+	/** Whether the provider has a password that may be left empty, so one can be saved without being required. */
+	public isPasswordOptional(): boolean {
+		const option = this.serverCapabilities?.connectionOptions.find(o => o.specialValueType === ConnectionOptionSpecialType.password);
+		return option?.isRequired === false;
+	}
+
 	private getSpecialTypeOptionValue(type: string): string | undefined {
 		let name = this.getSpecialTypeOptionName(type);
 		if (name) {

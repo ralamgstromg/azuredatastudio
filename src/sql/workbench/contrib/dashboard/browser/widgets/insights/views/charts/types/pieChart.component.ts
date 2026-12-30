@@ -13,6 +13,7 @@ import { ChartType } from 'sql/workbench/contrib/charts/browser/interfaces';
 @Component({
 	standalone: false,
 	changeDetection: ChangeDetectionStrategy.Eager,
+	host: { class: 'pie-chart' }, // also keeps the generated component id unique
 	templateUrl: decodeURI(require.toUrl('../chartInsight.component.html'))
 })
 export default class PieChart extends ChartInsight {

@@ -218,7 +218,12 @@ export class CodeApplication extends Disposable {
 
 		const isAllowedVsCodeFileRequest = (details: Electron.OnBeforeRequestListenerDetails) => {
 			const frame = details.frame;
-			if (!frame || !this.windowsMainService) {
+			if (!frame) {
+				// Requests made by dedicated workers carry no frame. The initiator origin is set by
+				// Chromium, and webviews have an origin of their own.
+				return (details as { initiatorOrigin?: string }).initiatorOrigin === `${Schemas.vscodeFileResource}://vscode-app`;
+			}
+			if (!this.windowsMainService) {
 				return false;
 			}
 

@@ -16,6 +16,7 @@ import { customMixin } from 'sql/workbench/contrib/charts/browser/interfaces';
 @Component({
 	standalone: false,
 	changeDetection: ChangeDetectionStrategy.Eager,
+	host: { class: 'horizontalbar-chart' }, // also keeps the generated component id unique
 	templateUrl: decodeURI(require.toUrl('../chartInsight.component.html'))
 })
 export default class HorizontalBarChart extends BarChart {

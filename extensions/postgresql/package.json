@@ -186,6 +186,33 @@
           "isRequired": false
         }
       ]
+    },
+    "dashboard": {
+      "provider": "PGSQL",
+      "flavors": [
+        {
+          "flavor": "default",
+          "conditions": [
+            {
+              "field": "isCloud",
+              "operator": "!=",
+              "value": true
+            }
+          ],
+          "databaseProperties": [
+            {
+              "displayName": "%dashboard.properties.version%",
+              "value": "serverVersion"
+            }
+          ],
+          "serverProperties": [
+            {
+              "displayName": "%dashboard.properties.version%",
+              "value": "serverVersion"
+            }
+          ]
+        }
+      ]
     }
   },
   "dependencies": {

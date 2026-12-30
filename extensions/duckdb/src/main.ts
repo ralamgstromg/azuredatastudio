@@ -16,6 +16,15 @@ export function activate(context: vscode.ExtensionContext): void {
 		azdata.dataprotocol.registerQueryProvider(provider),
 		azdata.dataprotocol.registerObjectExplorerProvider(provider),
 		azdata.dataprotocol.registerMetadataProvider(provider),
+		azdata.dataprotocol.registerScriptingProvider(provider),
+		// The dashboard properties panel needs this; the values it shows come from the server info.
+		azdata.dataprotocol.registerAdminServicesProvider({
+			providerId: provider.providerId,
+			getDatabaseInfo: async () => ({ options: {} }),
+			getDefaultDatabaseInfo: async () => ({ options: {} }),
+			createDatabase: async () => { throw new Error('Creating databases is not supported for this connection.'); },
+			createLogin: async () => { throw new Error('Creating logins is not supported for this connection.'); }
+		}),
 		vscode.commands.registerCommand('duckdb.formatSql', async () => {
 			const editor = vscode.window.activeTextEditor;
 			if (!editor) {

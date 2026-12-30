@@ -30,6 +30,7 @@ import { IExtensionService } from 'vs/workbench/services/extensions/common/exten
 @Component({
 	standalone: false,
 	changeDetection: ChangeDetectionStrategy.Eager,
+	host: { class: 'server-dashboard-page' }, // also keeps the generated component id unique
 	selector: 'dashboard-page',
 	templateUrl: decodeURI(require.toUrl('../core/dashboardPage.component.html'))
 })

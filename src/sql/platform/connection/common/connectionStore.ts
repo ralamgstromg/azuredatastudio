@@ -82,7 +82,8 @@ export class ConnectionStore {
 	}
 
 	public addSavedPassword(credentialsItem: IConnectionProfile): Promise<{ profile: IConnectionProfile, savedCred: boolean }> {
-		if (credentialsItem.savePassword && this.isPasswordRequired(credentialsItem) && !credentialsItem.password) {
+		const usesPassword = this.isPasswordRequired(credentialsItem) || ConnectionProfile.fromIConnectionProfile(this.capabilitiesService, credentialsItem).isPasswordOptional();
+		if (credentialsItem.savePassword && usesPassword && !credentialsItem.password) {
 			const credentialId = this.formatCredentialId(credentialsItem, CRED_PROFILE_USER);
 			return this.credentialService.readCredential(credentialId)
 				.then(async savedCred => {

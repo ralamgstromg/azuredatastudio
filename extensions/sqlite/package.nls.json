@@ -10,5 +10,6 @@
   "sqlite.connectionOptions.server.displayName": "Database file path",
   "sqlite.connectionOptions.server.description": "Path to a .sqlite, .sqlite3, or .db file, or ':memory:' for an in-memory database.",
   "sqlite.connectionOptions.readOnly.displayName": "Read-only",
-  "sqlite.connectionOptions.readOnly.description": "Open the SQLite database file in read-only mode."
+  "sqlite.connectionOptions.readOnly.description": "Open the SQLite database file in read-only mode.",
+  "dashboard.properties.version": "Version"
 }

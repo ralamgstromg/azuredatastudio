@@ -24,6 +24,7 @@ const defaultLineConfig = mixin(deepClone(defaultChartConfig), { dataType: 'numb
 @Component({
 	standalone: false,
 	changeDetection: ChangeDetectionStrategy.Eager,
+	host: { class: 'line-chart' }, // also keeps the generated component id unique
 	templateUrl: decodeURI(require.toUrl('../chartInsight.component.html'))
 })
 export default class LineChart extends BarChart {

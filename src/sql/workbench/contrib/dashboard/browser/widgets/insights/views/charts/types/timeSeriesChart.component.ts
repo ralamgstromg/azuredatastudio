@@ -21,6 +21,7 @@ const defaultTimeSeriesConfig = mixin(deepClone(defaultChartConfig), { dataType:
 @Component({
 	standalone: false,
 	changeDetection: ChangeDetectionStrategy.Eager,
+	host: { class: 'timeseries-chart' }, // also keeps the generated component id unique
 	templateUrl: decodeURI(require.toUrl('../chartInsight.component.html'))
 })
 export default class TimeSeriesChart extends LineChart {

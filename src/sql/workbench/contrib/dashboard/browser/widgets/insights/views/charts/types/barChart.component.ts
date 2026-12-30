@@ -29,6 +29,7 @@ export interface IBarChartConfig extends IChartConfig {
 @Component({
 	standalone: false,
 	changeDetection: ChangeDetectionStrategy.Eager,
+	host: { class: 'bar-chart' }, // also keeps the generated component id unique
 	templateUrl: decodeURI(require.toUrl('../chartInsight.component.html'))
 })
 export default class BarChart extends ChartInsight {
