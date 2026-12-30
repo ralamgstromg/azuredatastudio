@@ -45,7 +45,6 @@
     "@types/workerpool": "^6.4.7",
     "@vscode/iconv-lite-umd": "0.7.1",
     "@vscode/vsce": "^4.1.1",
-    "applicationinsights": "^3.17.1",
     "axios": "^1.23.0",
     "byline": "^5.0.0",
     "colors": "^1.4.0",

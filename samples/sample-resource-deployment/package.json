@@ -7,17 +7,16 @@
   "preview": true,
   "license": "https://raw.githubusercontent.com/Microsoft/azuredatastudio/main/LICENSE.txt",
   "icon": "images/sqlserver.png",
-  "aiKey": "29a207bb14f84905966a8f22524cb730-25407f35-11b6-4d4e-8114-ab9e843cb52f-7380",
   "engines": {
     "vscode": "*",
     "azdata": ">=1.19.0"
   },
-	"categories": [
-		"Other"
-	],
-	"activationEvents": [
-		"onCommand:azdata.resource.deploy"
-	],
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onCommand:azdata.resource.deploy"
+  ],
   "repository": {
     "type": "git",
     "url": "https://github.com/Microsoft/azuredatastudio.git"
@@ -529,7 +528,7 @@
                 }
               ]
             },
-            "requiredTools": [ ],
+            "requiredTools": [],
             "when": "sample-type=value-provider"
           },
           {
@@ -597,7 +596,7 @@
                 }
               ]
             },
-            "requiredTools": [ ],
+            "requiredTools": [],
             "when": "sample-type=options"
           }
         ],
@@ -778,8 +777,7 @@
       }
     ]
   },
-  "dependencies": {
-  },
+  "dependencies": {},
   "devDependencies": {
     "@types/azdata": "^1.33.0",
     "@types/vscode": "^1.61.0",

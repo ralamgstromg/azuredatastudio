@@ -1,0 +1,207 @@
+{
+  "name": "ai-agents",
+  "displayName": "%aiAgents.displayName%",
+  "description": "%aiAgents.description%",
+  "version": "1.0.0",
+  "publisher": "Microsoft",
+  "license": "MIT",
+  "engines": {
+    "vscode": "*",
+    "azdata": ">=1.40.0"
+  },
+  "categories": [
+    "Machine Learning",
+    "Other"
+  ],
+  "activationEvents": [
+    "*",
+    "onView:aiAgents.chatView"
+  ],
+  "main": "./out/main",
+  "scripts": {
+    "compile": "tsc -p ./tsconfig.json"
+  },
+  "capabilities": {
+    "virtualWorkspaces": false,
+    "untrustedWorkspaces": {
+      "supported": true
+    }
+  },
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "aiAgents",
+          "title": "%aiAgents.viewContainer.title%",
+          "icon": "resources/ai-agents.svg"
+        }
+      ]
+    },
+    "views": {
+      "aiAgents": [
+        {
+          "type": "webview",
+          "id": "aiAgents.chatView",
+          "name": "%aiAgents.chatView.name%"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "aiAgents.openChat",
+        "title": "%aiAgents.commands.openChat%",
+        "category": "AI Agents"
+      },
+      {
+        "command": "aiAgents.configureApiKey",
+        "title": "%aiAgents.commands.configureApiKey%",
+        "category": "AI Agents"
+      },
+      {
+        "command": "aiAgents.clearApiKey",
+        "title": "%aiAgents.commands.clearApiKey%",
+        "category": "AI Agents"
+      },
+      {
+        "command": "aiAgents.launchClaude",
+        "title": "%aiAgents.commands.launchClaude%",
+        "category": "AI Agents"
+      },
+      {
+        "command": "aiAgents.launchAntigravity",
+        "title": "%aiAgents.commands.launchAntigravity%",
+        "category": "AI Agents"
+      },
+      {
+        "command": "aiAgents.launchCodex",
+        "title": "%aiAgents.commands.launchCodex%",
+        "category": "AI Agents"
+      },
+      {
+        "command": "aiAgents.launchCustomCli",
+        "title": "%aiAgents.commands.launchCustomCli%",
+        "category": "AI Agents"
+      },
+      {
+        "command": "aiAgents.explainSql",
+        "title": "%aiAgents.commands.explainSql%",
+        "category": "AI Agents"
+      },
+      {
+        "command": "aiAgents.optimizeSql",
+        "title": "%aiAgents.commands.optimizeSql%",
+        "category": "AI Agents"
+      },
+      {
+        "command": "aiAgents.fixSql",
+        "title": "%aiAgents.commands.fixSql%",
+        "category": "AI Agents"
+      },
+      {
+        "command": "aiAgents.generateSql",
+        "title": "%aiAgents.commands.generateSql%",
+        "category": "AI Agents"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "aiAgents.explainSql",
+          "when": "editorLangId == sql",
+          "group": "aiAgents@1"
+        },
+        {
+          "command": "aiAgents.optimizeSql",
+          "when": "editorLangId == sql",
+          "group": "aiAgents@2"
+        },
+        {
+          "command": "aiAgents.fixSql",
+          "when": "editorLangId == sql",
+          "group": "aiAgents@3"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "AI Agents",
+      "properties": {
+        "aiAgents.defaultProvider": {
+          "type": "string",
+          "enum": ["claude", "antigravity", "codex", "ollama", "custom"],
+          "default": "claude",
+          "description": "%aiAgents.config.defaultProvider%"
+        },
+        "aiAgents.claude.model": {
+          "type": "string",
+          "default": "claude-sonnet-4-20250514",
+          "description": "%aiAgents.config.claude.model%"
+        },
+        "aiAgents.claude.endpoint": {
+          "type": "string",
+          "default": "https://api.anthropic.com/v1/messages",
+          "description": "%aiAgents.config.claude.endpoint%"
+        },
+        "aiAgents.antigravity.model": {
+          "type": "string",
+          "default": "gemini-2.5-pro",
+          "description": "%aiAgents.config.antigravity.model%"
+        },
+        "aiAgents.antigravity.endpoint": {
+          "type": "string",
+          "default": "https://generativelanguage.googleapis.com/v1beta",
+          "description": "%aiAgents.config.antigravity.endpoint%"
+        },
+        "aiAgents.codex.model": {
+          "type": "string",
+          "default": "codex-mini-latest",
+          "description": "%aiAgents.config.codex.model%"
+        },
+        "aiAgents.codex.endpoint": {
+          "type": "string",
+          "default": "https://api.openai.com/v1/chat/completions",
+          "description": "%aiAgents.config.codex.endpoint%"
+        },
+        "aiAgents.ollama.model": {
+          "type": "string",
+          "default": "qwen2.5-coder:latest",
+          "description": "%aiAgents.config.ollama.model%"
+        },
+        "aiAgents.ollama.endpoint": {
+          "type": "string",
+          "default": "http://localhost:11434/v1/chat/completions",
+          "description": "%aiAgents.config.ollama.endpoint%"
+        },
+        "aiAgents.custom.model": {
+          "type": "string",
+          "default": "",
+          "description": "%aiAgents.config.custom.model%"
+        },
+        "aiAgents.custom.endpoint": {
+          "type": "string",
+          "default": "",
+          "description": "%aiAgents.config.custom.endpoint%"
+        },
+        "aiAgents.cli.claudeCommand": {
+          "type": "string",
+          "default": "claude",
+          "description": "%aiAgents.config.cli.claudeCommand%"
+        },
+        "aiAgents.cli.antigravityCommand": {
+          "type": "string",
+          "default": "agy",
+          "description": "%aiAgents.config.cli.antigravityCommand%"
+        },
+        "aiAgents.cli.codexCommand": {
+          "type": "string",
+          "default": "codex",
+          "description": "%aiAgents.config.cli.codexCommand%"
+        },
+        "aiAgents.cli.customCommand": {
+          "type": "string",
+          "default": "",
+          "description": "%aiAgents.config.cli.customCommand%"
+        }
+      }
+    }
+  }
+}
