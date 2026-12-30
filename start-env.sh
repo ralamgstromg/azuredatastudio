@@ -188,6 +188,7 @@ if [ "$SKIP_COMPILE" = false ]; then
 	npm --prefix extensions/mysql run compile
 	npm --prefix extensions/duckdb run compile
 	npm --prefix extensions/sqlite run compile
+	npm --prefix extensions/ai-agents run compile
 	npm run compile-build
 	ok "Compilacion completada con exito."
 else

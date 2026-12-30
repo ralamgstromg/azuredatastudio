@@ -38,6 +38,7 @@ RUN npm --prefix build run compile \
 	&& npm --prefix extensions/mysql run compile \
 	&& npm --prefix extensions/duckdb run compile \
 	&& npm --prefix extensions/sqlite run compile \
+	&& npm --prefix extensions/ai-agents run compile \
 	&& npm run download-builtin-extensions \
 	&& npm run compile-build \
 	&& npm run compile-extensions-build

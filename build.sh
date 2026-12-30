@@ -106,7 +106,7 @@ fi
 verify_db_engines() {
 	info "Verificando soporte de los 5 motores de BD..."
 	local missing=0
-	for ext in mssql mysql duckdb sqlite; do
+	for ext in mssql mysql duckdb sqlite ai-agents; do
 		if [ -f "$ROOT_DIR/extensions/$ext/package.json" ]; then
 			ok "Extension integrada: $ext"
 		else
@@ -134,6 +134,7 @@ if [ "$SKIP_COMPILE" = false ]; then
 	npm --prefix extensions/mysql run compile
 	npm --prefix extensions/duckdb run compile
 	npm --prefix extensions/sqlite run compile
+	npm --prefix extensions/ai-agents run compile
 	npm run compile-build
 	npm run compile-extensions-build
 	npm run minify-vscode
