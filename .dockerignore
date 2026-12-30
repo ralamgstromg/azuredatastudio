@@ -1,0 +1,15 @@
+.git
+node_modules
+build/node_modules
+extensions/*/node_modules
+test/*/node_modules
+dist
+.build
+out
+out-build
+out-vscode*
+*.vsix
+.env
+.env.*
+security-report
+*.log
