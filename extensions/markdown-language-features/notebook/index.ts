@@ -5,7 +5,7 @@
 
 import * as DOMPurify from 'dompurify';
 import MarkdownIt from 'markdown-it';
-import type * as MarkdownItToken from 'markdown-it/lib/token';
+type MarkdownItToken = MarkdownIt.Token;
 import type { ActivationFunction } from 'vscode-notebook-renderer';
 
 const allowedHtmlTags = Object.freeze(['a',
@@ -130,7 +130,7 @@ const sanitizerOptions: DOMPurify.Config = {
 };
 
 export const activate: ActivationFunction<void> = (ctx) => {
-	const markdownIt: MarkdownIt = new MarkdownIt({
+	const markdownIt: MarkdownIt.MarkdownIt = new MarkdownIt({
 		html: true,
 		linkify: true,
 		highlight: (str: string, lang?: string) => {
@@ -342,8 +342,8 @@ function addNamedHeaderRendering(md: InstanceType<typeof MarkdownIt>): void {
 	const slugCounter = new Map<string, number>();
 
 	const originalHeaderOpen = md.renderer.rules.heading_open;
-	md.renderer.rules.heading_open = (tokens: MarkdownItToken[], idx: number, options, env, self) => {
-		const title = tokens[idx + 1].children!.reduce<string>((acc, t) => acc + t.content, '');
+	md.renderer.rules.heading_open = (tokens: MarkdownItToken[], idx: number, options: Required<MarkdownIt.MarkdownItOptions>, env: any, self: MarkdownIt.Renderer) => {
+		const title = tokens[idx + 1].children!.reduce<string>((acc: string, t: MarkdownItToken) => acc + t.content, '');
 		let slug = slugify(title);
 
 		if (slugCounter.has(slug)) {
@@ -370,10 +370,10 @@ function addNamedHeaderRendering(md: InstanceType<typeof MarkdownIt>): void {
 	};
 }
 
-function addLinkRenderer(md: MarkdownIt): void {
+function addLinkRenderer(md: MarkdownIt.MarkdownIt): void {
 	const original = md.renderer.rules.link_open;
 
-	md.renderer.rules.link_open = (tokens: MarkdownItToken[], idx: number, options, env, self) => {
+	md.renderer.rules.link_open = (tokens: MarkdownItToken[], idx: number, options: Required<MarkdownIt.MarkdownItOptions>, env: any, self: MarkdownIt.Renderer) => {
 		const token = tokens[idx];
 		const href = token.attrGet('href');
 		if (typeof href === 'string' && href.startsWith('#')) {

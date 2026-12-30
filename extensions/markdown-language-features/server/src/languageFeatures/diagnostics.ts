@@ -92,7 +92,7 @@ export function registerValidateSupport(
 		const diagnostics = await manager.computeDiagnostics(document, diagnosticOptions, token);
 		return {
 			kind: 'full',
-			items: diagnostics,
+			items: diagnostics as any,
 		};
 	});
 

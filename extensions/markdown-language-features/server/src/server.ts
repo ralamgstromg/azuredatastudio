@@ -201,7 +201,7 @@ export async function startServer(connection: Connection, serverConfig: {
 		if (!document) {
 			return undefined;
 		}
-		return mdLs!.getRenameEdit(document, params.position, params.newName, token);
+		return mdLs!.getRenameEdit(document, params.position, params.newName, token) as any;
 	});
 
 	interface OrganizeLinkActionData {
@@ -223,7 +223,7 @@ export async function startServer(connection: Connection, serverConfig: {
 			return [action];
 		}
 
-		return mdLs!.getCodeActions(document, params.range, params.context, token);
+		return mdLs!.getCodeActions(document, params.range, params.context as any, token) as any;
 	});
 
 	connection.onCodeActionResolve(async (codeAction, token) => {

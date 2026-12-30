@@ -359,7 +359,7 @@ export function startServer(connection: Connection, runtime: RuntimeEnvironment)
 		}
 		const jsonDocument = getJSONDocument(textDocument);
 		const documentSettings: DocumentLanguageSettings = textDocument.languageId === 'jsonc' ? { comments: 'ignore', trailingCommas: 'warning' } : { comments: 'error', trailingCommas: 'error' };
-		return await languageService.doValidation(textDocument, jsonDocument, documentSettings);
+		return (await languageService.doValidation(textDocument, jsonDocument, documentSettings)) as Diagnostic[];
 	}
 
 	connection.onDidChangeWatchedFiles((change) => {
@@ -375,7 +375,7 @@ export function startServer(connection: Connection, runtime: RuntimeEnvironment)
 		}
 	});
 
-	const jsonDocuments = getLanguageModelCache<JSONDocument>(10, 60, document => languageService.parseJSONDocument(document));
+	const jsonDocuments = getLanguageModelCache<JSONDocument>(10, 60, document => languageService.parseJSONDocument(document as any));
 	documents.onDidClose(e => {
 		jsonDocuments.onDocumentRemoved(e.document);
 	});

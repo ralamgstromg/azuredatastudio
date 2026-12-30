@@ -3,7 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type Token = require('markdown-it/lib/token');
+import type MarkdownIt = require('markdown-it');
+type Token = MarkdownIt.Token;
 import * as vscode from 'vscode';
 import { FileRename, RequestType } from 'vscode-languageclient';
 import type * as lsp from 'vscode-languageserver-types';

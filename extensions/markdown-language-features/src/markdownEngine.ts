@@ -3,8 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type MarkdownIt = require('markdown-it');
-import type Token = require('markdown-it/lib/token');
+import type MarkdownItNs = require('markdown-it');
+type MarkdownIt = MarkdownItNs.MarkdownIt;
+type Token = MarkdownItNs.Token;
+type MarkdownItOptions = MarkdownItNs.MarkdownItOptions;
 import * as vscode from 'vscode';
 import { ILogger } from './logging';
 import { MarkdownContributionProvider } from './markdownExtensions';
@@ -16,9 +18,9 @@ import { isOfScheme, Schemes } from './util/schemes';
 /**
  * Adds begin line index to the output via the 'data-line' data attribute.
  */
-const pluginSourceMap: MarkdownIt.PluginSimple = (md): void => {
+const pluginSourceMap = (md: MarkdownIt): void => {
 	// Set the attribute on every possible token.
-	md.core.ruler.push('source_map_data_attribute', (state): void => {
+	md.core.ruler.push('source_map_data_attribute', (state: MarkdownItNs.StateCore): void => {
 		for (const token of state.tokens) {
 			if (token.map && token.type !== 'inline') {
 				token.attrSet('data-line', String(token.map[0]));
@@ -31,7 +33,7 @@ const pluginSourceMap: MarkdownIt.PluginSimple = (md): void => {
 	// The 'html_block' renderer doesn't respect `attrs`. We need to insert a marker.
 	const originalHtmlBlockRenderer = md.renderer.rules['html_block'];
 	if (originalHtmlBlockRenderer) {
-		md.renderer.rules['html_block'] = (tokens, idx, options, env, self) => (
+		md.renderer.rules['html_block'] = (tokens: Token[], idx: number, options: Required<MarkdownItOptions>, env: any, self: MarkdownItNs.Renderer) => (
 			`<div ${self.renderAttrs(tokens[idx])} ></div>\n` +
 			originalHtmlBlockRenderer(tokens, idx, options, env, self)
 		);
@@ -41,7 +43,7 @@ const pluginSourceMap: MarkdownIt.PluginSimple = (md): void => {
 /**
  * The markdown-it options that we expose in the settings.
  */
-type MarkdownItConfig = Readonly<Required<Pick<MarkdownIt.Options, 'breaks' | 'linkify' | 'typographer'>>>;
+type MarkdownItConfig = Readonly<Required<Pick<MarkdownItOptions, 'breaks' | 'linkify' | 'typographer'>>>;
 
 class TokenCache {
 	private _cachedDocument?: {
@@ -84,6 +86,7 @@ export interface RenderOutput {
 }
 
 interface RenderEnv {
+	[key: string]: unknown;
 	containingImages: Set<string>;
 	currentDocument: vscode.Uri | undefined;
 	resourceProvider: WebviewResourceProvider | undefined;
@@ -122,7 +125,7 @@ export class MarkdownItEngine implements IMdParser {
 		if (!this._md) {
 			this._md = (async () => {
 				const markdownIt = await import('markdown-it');
-				let md: MarkdownIt = markdownIt(await getMarkdownOptions(() => md));
+				let md: MarkdownIt = (markdownIt as any)(await getMarkdownOptions(() => md));
 				md.linkify.set({ fuzzyLink: false });
 
 				for (const plugin of this._contributionProvider.contributions.markdownItPlugins.values()) {
@@ -212,7 +215,7 @@ export class MarkdownItEngine implements IMdParser {
 		const html = engine.renderer.render(tokens, {
 			...engine.options,
 			...config
-		}, env);
+		}, env as any);
 
 		return {
 			html,
@@ -241,14 +244,14 @@ export class MarkdownItEngine implements IMdParser {
 
 	private _addImageRenderer(md: MarkdownIt): void {
 		const original = md.renderer.rules.image;
-		md.renderer.rules.image = (tokens: Token[], idx: number, options, env: RenderEnv, self) => {
+		md.renderer.rules.image = (tokens: Token[], idx: number, options: Required<MarkdownItOptions>, env: any, self: MarkdownItNs.Renderer) => {
 			const token = tokens[idx];
 			const src = token.attrGet('src');
-			if (src) {
-				env.containingImages?.add(src);
+			if (typeof src === 'string') {
+				(env as RenderEnv).containingImages?.add(src);
 
 				if (!token.attrGet('data-src')) {
-					token.attrSet('src', this._toResourceUri(src, env.currentDocument, env.resourceProvider));
+					token.attrSet('src', this._toResourceUri(src, (env as RenderEnv).currentDocument, (env as RenderEnv).resourceProvider));
 					token.attrSet('data-src', src);
 				}
 			}
@@ -263,7 +266,7 @@ export class MarkdownItEngine implements IMdParser {
 
 	private _addFencedRenderer(md: MarkdownIt): void {
 		const original = md.renderer.rules['fenced'];
-		md.renderer.rules['fenced'] = (tokens: Token[], idx: number, options, env, self) => {
+		md.renderer.rules['fenced'] = (tokens: Token[], idx: number, options: Required<MarkdownItOptions>, env: any, self: MarkdownItNs.Renderer) => {
 			const token = tokens[idx];
 			if (token.map?.length) {
 				token.attrJoin('class', 'hljs');
@@ -305,8 +308,8 @@ export class MarkdownItEngine implements IMdParser {
 
 	private _addNamedHeaders(md: MarkdownIt): void {
 		const original = md.renderer.rules.heading_open;
-		md.renderer.rules.heading_open = (tokens: Token[], idx: number, options, env, self) => {
-			const title = tokens[idx + 1].children!.reduce<string>((acc, t) => acc + t.content, '');
+		md.renderer.rules.heading_open = (tokens: Token[], idx: number, options: Required<MarkdownItOptions>, env: any, self: MarkdownItNs.Renderer) => {
+			const title = tokens[idx + 1].children!.reduce<string>((acc: string, t: Token) => acc + t.content, '');
 			let slug = this.slugifier.fromHeading(title);
 
 			if (this._slugCount.has(slug.value)) {
@@ -330,7 +333,7 @@ export class MarkdownItEngine implements IMdParser {
 	private _addLinkRenderer(md: MarkdownIt): void {
 		const original = md.renderer.rules.link_open;
 
-		md.renderer.rules.link_open = (tokens: Token[], idx: number, options, env, self) => {
+		md.renderer.rules.link_open = (tokens: Token[], idx: number, options: Required<MarkdownItOptions>, env: any, self: MarkdownItNs.Renderer) => {
 			const token = tokens[idx];
 			const href = token.attrGet('href');
 			// A string, including empty string, may be `href`.
@@ -390,7 +393,7 @@ export class MarkdownItEngine implements IMdParser {
 	}
 }
 
-async function getMarkdownOptions(md: () => MarkdownIt): Promise<MarkdownIt.Options> {
+async function getMarkdownOptions(md: () => MarkdownIt): Promise<MarkdownItOptions> {
 	const hljs = (await import('highlight.js')).default;
 	return {
 		html: true,
