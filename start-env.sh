@@ -182,9 +182,9 @@ for ext_dir in extensions/mysql extensions/duckdb extensions/sqlite; do
 	fi
 done
 
-info "3/6 Configurando scripts nativos requeridos (npm 12+)..."
+info "3/6 Configurando scripts nativos y recompilando addons para Electron..."
 if npm install-scripts --help >/dev/null 2>&1; then
-	NATIVE_PKGS=(electron node-pty @parcel/watcher @vscode/sqlite3 kerberos keytar @swc/core esbuild better-sqlite3 @duckdb/node-api)
+	NATIVE_PKGS=(electron node-pty @parcel/watcher @vscode/policy-watcher @vscode/spdlog @vscode/sqlite3 kerberos keytar native-keymap native-watchdog @swc/core esbuild better-sqlite3 @duckdb/node-api)
 	for pkg in "${NATIVE_PKGS[@]}"; do
 		npm install-scripts approve "$pkg" >/dev/null 2>&1 || true
 	done
@@ -192,6 +192,15 @@ if npm install-scripts --help >/dev/null 2>&1; then
 else
 	warn "Este npm no soporta 'install-scripts approve'; omitiendo."
 fi
+ELECTRON_VER="$(node -p "require('./package.json').devDependencies.electron")"
+for pkg in @vscode/policy-watcher @vscode/spdlog @vscode/sqlite3 node-pty @parcel/watcher keytar kerberos native-keymap native-watchdog; do
+	info "  -> Recompilando $pkg para Electron $ELECTRON_VER..."
+	npm_config_runtime=electron \
+	npm_config_target="$ELECTRON_VER" \
+	npm_config_disturl="https://electronjs.org/headers" \
+	npm_config_build_from_source=true \
+	npm rebuild "$pkg" >/dev/null 2>&1 || warn "  No se pudo recompilar $pkg (verifica headers/compilador C++)."
+done
 
 if [ "$SKIP_ELECTRON" = false ]; then
 	info "4/6 Descargando/verificando binario de Electron..."

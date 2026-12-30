@@ -43,7 +43,11 @@ function code() {
 	export ELECTRON_ENABLE_STACK_DUMPING=1
 
 	# Launch Code
-	exec "$CODE" . "$@" --remote-debugging-port=9222
+	EXTRA_ARGS=()
+	if [[ -n "${WAYLAND_DISPLAY:-}" ]]; then
+		EXTRA_ARGS+=(--disable-features=Vulkan)
+	fi
+	exec "$CODE" . "${EXTRA_ARGS[@]}" "$@" --remote-debugging-port=9222
 }
 
 code "$@"
