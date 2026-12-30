@@ -710,8 +710,9 @@ async function esbuildExtensions(taskName: string, isWatch: boolean, scripts: { 
 					return reject(error);
 				}
 				reporter(stderr, script);
-				if (stderr) {
-					return reject();
+				const errorMatches = (stderr || '').match(/\> (.+): error: (.+)?/g);
+				if (errorMatches && errorMatches.length > 0) {
+					return reject(new Error(stderr));
 				}
 				return resolve();
 			});
