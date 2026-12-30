@@ -21,7 +21,7 @@ const copyrightHeaderLines = [
 ];
 
 function hygiene(some, linting = true) {
-	const gulpeslint = require('gulp-eslint');
+	const { ESLint } = require('eslint');
 	const gulpstylelint = require('./stylelint');
 	const tsfmt = require('typescript-formatter');
 	let errorCount = 0;
@@ -171,19 +171,23 @@ function hygiene(some, linting = true) {
 	];
 
 	if (linting) {
+		const eslintInstance = new ESLint();
 		streams.push(
 			result
 				.pipe(filter(eslintFilter))
 				.pipe(
-					gulpeslint({
-						configFile: '.eslintrc.json'
-					})
-				)
-				.pipe(gulpeslint.formatEach('compact'))
-				.pipe(
-					gulpeslint.results((results) => {
-						errorCount += results.warningCount;
-						errorCount += results.errorCount;
+					es.map(function (file, cb) {
+						eslintInstance.lintText(file.contents.toString('utf8'), { filePath: file.path })
+							.then(results => {
+								for (const r of results) {
+									errorCount += r.errorCount + r.warningCount;
+									for (const msg of r.messages) {
+										console.log(`${file.relative}: line ${msg.line}, col ${msg.column}, ${msg.severity === 2 ? 'Error' : 'Warning'} - ${msg.message} (${msg.ruleId || ''})`);
+									}
+								}
+								cb(null, file);
+							})
+							.catch(err => cb(err));
 					})
 				)
 		);

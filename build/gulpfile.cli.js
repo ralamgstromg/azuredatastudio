@@ -115,10 +115,10 @@ const compileFromSources = (callback) => {
 };
 
 const acquireBuiltOpenSSL = (callback) => {
-	const untar = require('gulp-untar');
-	const gunzip = require('gulp-gunzip');
 	const dir = path.join(tmpdir(), 'vscode-openssl-download');
+	const outDir = `${root}/openssl`;
 	mkdirSync(dir, { recursive: true });
+	mkdirSync(outDir, { recursive: true });
 
 	cp.spawnSync(
 		process.platform === 'win32' ? 'npm.cmd' : 'npm',
@@ -126,15 +126,24 @@ const acquireBuiltOpenSSL = (callback) => {
 		{ stdio: ['ignore', 'ignore', 'inherit'], cwd: dir }
 	);
 
-	gulp.src('*.tgz', { cwd: dir })
-		.pipe(gunzip())
-		.pipe(untar())
-		.pipe(gulp.dest(`${root}/openssl`))
-		.on('error', callback)
-		.on('end', () => {
-			rmSync(dir, { recursive: true, force: true });
-			callback();
-		});
+	try {
+		const { readdirSync } = require('fs');
+		const tgz = readdirSync(dir).find(f => f.endsWith('.tgz'));
+		if (!tgz) {
+			return callback(new Error('Failed to locate packed @vscode/openssl-prebuilt archive'));
+		}
+		const res = cp.spawnSync('tar', ['-xzf', path.join(dir, tgz), '-C', outDir], { stdio: 'inherit' });
+		if (res.error) {
+			return callback(res.error);
+		}
+		if (res.status !== 0) {
+			return callback(new Error(`tar exited with code ${res.status}`));
+		}
+		rmSync(dir, { recursive: true, force: true });
+		callback();
+	} catch (err) {
+		callback(err);
+	}
 };
 
 const compileWithOpenSSLCheck = (/** @type import('./lib/reporter').IReporter */ reporter) => es.map((_, callback) => {
