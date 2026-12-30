@@ -5,26 +5,25 @@
 //@ts-check
 
 const path = require('path');
-const fse = require('fs-extra');
-
-const args = process.argv.slice(2);
+const fs = require('fs');
 
 const srcDir = path.join(__dirname, 'notebook');
 const outDir = path.join(__dirname, 'notebook-out');
 
 function postBuild(outDir) {
-	fse.copySync(
+	fs.mkdirSync(outDir, { recursive: true });
+	fs.copyFileSync(
 		path.join(__dirname, 'node_modules', 'katex', 'dist', 'katex.min.css'),
 		path.join(outDir, 'katex.min.css'));
 
 	const fontsDir = path.join(__dirname, 'node_modules', 'katex', 'dist', 'fonts');
-	const fontsOutDir = path.join(outDir, 'fonts/');
+	const fontsOutDir = path.join(outDir, 'fonts');
 
-	fse.mkdirSync(fontsOutDir, { recursive: true });
+	fs.mkdirSync(fontsOutDir, { recursive: true });
 
-	for (const file of fse.readdirSync(fontsDir)) {
+	for (const file of fs.readdirSync(fontsDir)) {
 		if (file.endsWith('.woff2')) {
-			fse.copyFileSync(path.join(fontsDir, file), path.join(fontsOutDir, file));
+			fs.copyFileSync(path.join(fontsDir, file), path.join(fontsOutDir, file));
 		}
 	}
 }

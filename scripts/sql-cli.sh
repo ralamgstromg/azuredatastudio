@@ -19,7 +19,7 @@ function code() {
 	fi
 
 	# Node modules
-	test -d node_modules || yarn
+	test -d node_modules || npm install --legacy-peer-deps
 
 	# Get electron
 	node build/lib/electron.js || ./node_modules/.bin/gulp electron

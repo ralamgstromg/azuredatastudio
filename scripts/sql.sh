@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 
+set -e
+
 if [[ "$OSTYPE" == "darwin"* ]]; then
 	realpath() { [[ $1 = /* ]] && echo "$1" || echo "$PWD/${1#./}"; }
 	ROOT=$(dirname $(dirname $(realpath "$0")))
@@ -25,13 +27,13 @@ function code() {
 	test -d node_modules || ./scripts/npm.sh install
 
 	# Get electron
-	yarn electron
+	npm run electron
 
 	# Sync built-in extensions
 	node build/lib/builtInExtensions.js
 
 	# Build
-	test -d out || ./node_modules/.bin/gulp compile --max_old_space_size=4095
+	test -d out || ./node_modules/.bin/gulp compile --max_old_space_size=8192
 
 	# Configuration
 	export NODE_ENV=development
