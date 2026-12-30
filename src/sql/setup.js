@@ -47,8 +47,8 @@ define(['require', 'exports'], function (require) {
 	define.amd = false;
 	require.__$__nodeRequire('gridstack/dist/gridstack-all');
 	require.__$__nodeRequire('@angular/compiler');
-	require.__$__nodeRequire('zone.js/bundles/zone.umd');
-	require.__$__nodeRequire('zone.js/bundles/zone-error.umd');
+	require.__$__nodeRequire('zone.js');
+	require.__$__nodeRequire('zone.js/plugins/zone-error');
 	define.amd = amd;
 
 	window['Zone']['__zone_symbol__ignoreConsoleErrorUncaughtError'] = true;
