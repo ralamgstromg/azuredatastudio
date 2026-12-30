@@ -198,7 +198,7 @@ export class ChatWidget extends Disposable implements IChatWidget {
 			return;
 		}
 		const responseItems = items.filter(i => isResponseVM(i));
-		const targetIndex = responseItems.indexOf(item);
+		const targetIndex = responseItems.indexOf(item as IChatResponseViewModel);
 		if (targetIndex === undefined) {
 			return;
 		}

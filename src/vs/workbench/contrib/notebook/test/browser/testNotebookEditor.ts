@@ -141,6 +141,10 @@ export class NotebookEditorTestModel extends EditorModel implements INotebookEdi
 		return false;
 	}
 
+	override isResolved(): this is IResolvedNotebookEditorModel {
+		return !!this._notebook;
+	}
+
 	isModified(): boolean {
 		return this._dirty;
 	}

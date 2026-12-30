@@ -78,7 +78,7 @@ export class ElectronExtensionHostDebugBroadcastChannel<TContext> extends Extens
 
 			let buf = Buffer.alloc(0);
 			listener.on('data', data => {
-				buf = Buffer.concat([buf, data]);
+				buf = Buffer.concat([buf, data as Uint8Array]);
 				for (let delimiter = buf.indexOf(0); delimiter !== -1; delimiter = buf.indexOf(0)) {
 					let data: { id: number; sessionId: string; params: {} };
 					try {

@@ -96,9 +96,9 @@ class ServerKeyedAESCrypto implements ISecretStorageCrypto {
 		// Do the decryption and parse the result as JSON
 		const key = await this.getKey(clientKey.buffer);
 		const decrypted = await window.crypto.subtle.decrypt(
-			{ name: AESConstants.ALGORITHM as const, iv: iv.buffer },
+			{ name: AESConstants.ALGORITHM as const, iv: iv.buffer as BufferSource },
 			key,
-			cipherText.buffer
+			cipherText.buffer as BufferSource
 		);
 
 		return new TextDecoder().decode(new Uint8Array(decrypted));

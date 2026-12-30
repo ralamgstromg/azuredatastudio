@@ -53,7 +53,7 @@ export class MainThreadInlineChat implements MainThreadInlineChatShape {
 				try {
 					const result = await this._proxy.$provideResponse(handle, item, request, token);
 					if (result?.type === 'bulkEdit') {
-						(<IInlineChatBulkEditResponse>result).edits = reviveWorkspaceEditDto(result.edits, this._uriIdentService);
+						(<IInlineChatBulkEditResponse>result).edits = reviveWorkspaceEditDto(result.edits as any, this._uriIdentService);
 					}
 					return <IInlineChatResponse | undefined>result;
 				} finally {

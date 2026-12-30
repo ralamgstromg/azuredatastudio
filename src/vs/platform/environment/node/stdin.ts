@@ -62,7 +62,7 @@ export async function readFromStdin(targetPath: string, verbose: boolean): Promi
 	const decoder = iconv.getDecoder(encoding);
 
 	process.stdin.on('data', chunk => {
-		const chunkStr = decoder.write(chunk);
+		const chunkStr = decoder.write(chunk as Uint8Array);
 		appendFileQueue.queue(() => Promises.appendFile(targetPath, chunkStr));
 	});
 

@@ -203,7 +203,7 @@ export class ExtHostInteractiveEditor implements ExtHostInlineChatShape {
 					...stub,
 					id,
 					type: InlineChatResponseType.BulkEdit,
-					edits: typeConvert.WorkspaceEdit.from(edits),
+					edits: typeConvert.WorkspaceEdit.from(edits) as any,
 				};
 
 			} else if (Array.isArray(edits)) {

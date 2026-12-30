@@ -166,7 +166,7 @@ export class UntitledFileWorkingCopy<M extends IUntitledFileWorkingCopyModel> ex
 	async resolve(): Promise<void> {
 		this.trace('resolve()');
 
-		if (this.isResolved()) {
+		if (Boolean(this.isResolved())) {
 			this.trace('resolve() - exit (already resolved)');
 
 			// return early if the untitled file working copy is already
@@ -243,7 +243,7 @@ export class UntitledFileWorkingCopy<M extends IUntitledFileWorkingCopyModel> ex
 		this._onDidChangeContent.fire();
 	}
 
-	isResolved() { // {{SQL CARBON EDIT}} - this type constraint is causing compiler errors
+	isResolved(): this is IResolvedUntitledFileWorkingCopy<M> {
 		return !!this.model;
 	}
 
@@ -265,8 +265,8 @@ export class UntitledFileWorkingCopy<M extends IUntitledFileWorkingCopyModel> ex
 		// copy and loosing the initial value.
 		if (this.isResolved()) {
 			content = await raceCancellation(this.model.snapshot(token), token);
-		} else if (this.initialContents) {
-			content = this.initialContents.value;
+		} else if ((this as UntitledFileWorkingCopy<M>).initialContents) {
+			content = (this as UntitledFileWorkingCopy<M>).initialContents!.value;
 		}
 
 		return { content };

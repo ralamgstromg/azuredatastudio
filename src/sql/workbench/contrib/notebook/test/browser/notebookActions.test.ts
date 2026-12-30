@@ -314,7 +314,7 @@ suite('Notebook Actions', function (): void {
 			initialContent: JSON.stringify(mockNotebookModel.toJSON()),
 			preserveFocus: true
 		};
-		assert.call(mockNotebookService.object.openNotebook(testUri, testShowOptions), 'Should Open Parameterized Notebook');
+		(assert.call as any)(mockNotebookService.object.openNotebook(testUri, testShowOptions), 'Should Open Parameterized Notebook');
 	});
 
 	test('Should inform user to add a parameter cell if Run with Parameters Action has no parameter cell', async function (): Promise<void> {

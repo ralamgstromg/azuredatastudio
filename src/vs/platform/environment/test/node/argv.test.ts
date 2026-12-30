@@ -116,7 +116,7 @@ suite('parseArgs', () => {
 			'testcmd': c('A test command', {
 				testArg: o('A test command option'),
 				_: { type: 'string[]' }
-			}),
+			}) as any,
 			_: { type: 'string[]' }
 		};
 		assertParse(
@@ -145,7 +145,7 @@ suite('parseArgs', () => {
 		const options2: OptionDescriptions<TestArgs2> = {
 			'testcmd': c('A test command', {
 				testArg: o('A test command option')
-			}),
+			}) as any,
 			testX: { type: 'boolean', global: true, description: '' },
 			_: { type: 'string[]' }
 		};

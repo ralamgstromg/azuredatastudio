@@ -416,7 +416,7 @@ export class StoredFileWorkingCopy<M extends IStoredFileWorkingCopyModel> extend
 
 	private lastResolvedFileStat: IFileStatWithMetadata | undefined;
 
-	isResolved(): any { // {{SQL CARBON EDIT}} - remove "this is IResolvedStoredFileWorkingCopy<M>" due to build error
+	isResolved(): this is IResolvedStoredFileWorkingCopy<M> {
 		return !!this.model;
 	}
 
@@ -450,7 +450,7 @@ export class StoredFileWorkingCopy<M extends IStoredFileWorkingCopyModel> extend
 		}
 
 		// Second, check if we have a backup to resolve from (only for new working copies)
-		const isNew = !this.isResolved();
+		const isNew = !Boolean(this.isResolved());
 		if (isNew) {
 			const resolvedFromBackup = await this.resolveFromBackup();
 			if (resolvedFromBackup) {
@@ -511,7 +511,7 @@ export class StoredFileWorkingCopy<M extends IStoredFileWorkingCopyModel> extend
 		const backup = await this.workingCopyBackupService.resolve<IStoredFileWorkingCopyBackupMetaData>(this);
 
 		// Abort if someone else managed to resolve the working copy by now
-		const isNew = !this.isResolved();
+		const isNew = !Boolean(this.isResolved());
 		if (!isNew) {
 			this.trace('resolveFromBackup() - exit - withoutresolving because previously new file working copy got created meanwhile');
 
@@ -648,7 +648,7 @@ export class StoredFileWorkingCopy<M extends IStoredFileWorkingCopyModel> extend
 
 		// Create new model otherwise
 		else {
-			await this.doCreateModel(content.value);
+			await (this as StoredFileWorkingCopy<M>).doCreateModel(content.value);
 		}
 
 		// Update working copy dirty flag. This is very important to call
