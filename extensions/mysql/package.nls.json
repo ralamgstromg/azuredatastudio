@@ -1,0 +1,22 @@
+{
+  "mysql.displayName": "MySQL",
+  "mysql.description": "Built-in MySQL database provider for Azure Data Studio.",
+  "mysql.provider.displayName": "MySQL",
+  "mysql.commands.formatSql": "Format SQL (MySQL)",
+  "mysql.connectionOptions.groupName.source": "Source",
+  "mysql.connectionOptions.groupName.security": "Security",
+  "mysql.connectionOptions.connectionName.displayName": "Name (optional)",
+  "mysql.connectionOptions.connectionName.description": "Custom name for the connection.",
+  "mysql.connectionOptions.server.displayName": "Server name",
+  "mysql.connectionOptions.server.description": "MySQL server hostname or IP address.",
+  "mysql.connectionOptions.port.displayName": "Port",
+  "mysql.connectionOptions.port.description": "MySQL server port (default 3306).",
+  "mysql.connectionOptions.user.displayName": "User name",
+          "mysql.connectionOptions.user.description": "MySQL login user name.",
+  "mysql.connectionOptions.password.displayName": "Password",
+  "mysql.connectionOptions.password.description": "MySQL login password.",
+  "mysql.connectionOptions.database.displayName": "Database name",
+  "mysql.connectionOptions.database.description": "Initial database/schema to connect to.",
+  "mysql.connectionOptions.sslMode.displayName": "SSL mode",
+  "mysql.connectionOptions.sslMode.description": "SSL connection mode (preferred, required, disabled)."
+}

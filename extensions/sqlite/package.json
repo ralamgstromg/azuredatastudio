@@ -1,0 +1,91 @@
+{
+  "name": "sqlite",
+  "displayName": "%sqlite.displayName%",
+  "description": "%sqlite.description%",
+  "version": "1.0.0",
+  "publisher": "Microsoft",
+  "license": "MIT",
+  "engines": {
+    "vscode": "*",
+    "azdata": ">=1.40.0"
+  },
+  "categories": [
+    "Data Science",
+    "Other"
+  ],
+  "activationEvents": [
+    "*",
+    "onLanguage:sql"
+  ],
+  "main": "./out/main",
+  "extensionDependencies": [
+    "vscode.sql"
+  ],
+  "scripts": {
+    "compile": "tsc -p ./tsconfig.json"
+  },
+  "capabilities": {
+    "virtualWorkspaces": false,
+    "untrustedWorkspaces": {
+      "supported": true
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "sqlite.formatSql",
+        "title": "%sqlite.commands.formatSql%",
+        "category": "SQLite"
+      },
+      {
+        "command": "sqlite.openInMemory",
+        "title": "%sqlite.commands.openInMemory%",
+        "category": "SQLite"
+      }
+    ],
+    "connectionProvider": {
+      "providerId": "SQLITE",
+      "languageMode": "sql",
+      "displayName": "%sqlite.provider.displayName%",
+      "connectionOptions": [
+        {
+          "specialValueType": "connectionName",
+          "isIdentity": true,
+          "name": "connectionName",
+          "displayName": "%sqlite.connectionOptions.connectionName.displayName%",
+          "description": "%sqlite.connectionOptions.connectionName.description%",
+          "groupName": "%sqlite.connectionOptions.groupName.source%",
+          "valueType": "string",
+          "isRequired": false
+        },
+        {
+          "specialValueType": "serverName",
+          "isIdentity": true,
+          "name": "server",
+          "displayName": "%sqlite.connectionOptions.server.displayName%",
+          "description": "%sqlite.connectionOptions.server.description%",
+          "groupName": "%sqlite.connectionOptions.groupName.source%",
+          "valueType": "string",
+          "defaultValue": ":memory:",
+          "isRequired": true
+        },
+        {
+          "name": "readOnly",
+          "displayName": "%sqlite.connectionOptions.readOnly.displayName%",
+          "description": "%sqlite.connectionOptions.readOnly.description%",
+          "groupName": "%sqlite.connectionOptions.groupName.source%",
+          "valueType": "boolean",
+          "defaultValue": "false",
+          "isRequired": false
+        }
+      ]
+    }
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.10.0",
+    "sql-formatter": "^15.6.0"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.13"
+  }
+}

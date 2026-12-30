@@ -24,7 +24,7 @@ import webpack = require('webpack');
 import { getProductionDependencies } from './dependencies';
 import { IExtensionDefinition, getExtensionStream } from './builtInExtensions';
 import { getVersion } from './getVersion';
-import { fetchUrls, fetchGithub } from './fetch';
+import { fetchUrls } from './fetch';
 
 const root = path.dirname(path.dirname(__dirname));
 const commit = getVersion(root);
@@ -101,7 +101,7 @@ function fromLocalWebpack(extensionPath: string, webpackConfigFileName: string, 
 		}
 	}
 
-	vsce.listFiles({ cwd: extensionPath, packageManager: vsce.PackageManager.Yarn, packagedDependencies }).then(fileNames => {
+	vsce.listFiles({ cwd: extensionPath, packageManager: vsce.PackageManager.Npm, packagedDependencies }).then(fileNames => {
 		const files = fileNames
 			.map(fileName => path.join(extensionPath, fileName))
 			.map(filePath => new File({
@@ -196,7 +196,7 @@ export function fromLocalNormal(extensionPath: string): Stream { // {{SQL CARBON
 	const vsce = require('@vscode/vsce') as typeof import('@vscode/vsce');
 	const result = es.through();
 
-	vsce.listFiles({ cwd: extensionPath, packageManager: vsce.PackageManager.Yarn })
+	vsce.listFiles({ cwd: extensionPath, packageManager: vsce.PackageManager.Npm })
 		.then(fileNames => {
 			const files = fileNames
 				.map(fileName => path.join(extensionPath, fileName))
@@ -249,25 +249,91 @@ export function fromMarketplace(_serviceUrl: string, { name: extensionName, vers
 
 
 export function fromGithub({ name, version, repo, sha256, metadata }: IExtensionDefinition): Stream {
-	const json = require('gulp-json-editor') as typeof import('gulp-json-editor');
-
 	fancyLog('Downloading extension from GH:', ansiColors.yellow(`${name}@${version}`), '...');
 
-	const packageJsonFilter = filter('package.json', { restore: true });
+	const shortName = name.includes('.') ? name.split('.')[1] : name;
+	const exactAssetName = `${shortName}-${version}.vsix`;
+	const yauzl = require('yauzl');
+	const { Readable } = require('stream');
+	const out = new Readable({ objectMode: true, read() { } });
 
-	return fetchGithub(new URL(repo).pathname, {
-		version,
-		name: name => name.endsWith('.vsix'),
-		checksumSha256: sha256
-	})
-		.pipe(buffer())
-		.pipe(vzip.src())
-		.pipe(filter('extension/**'))
-		.pipe(rename(p => { p.dirname = p.dirname!.replace(/^extension\/?/, ''); }))
-		.pipe(packageJsonFilter)
-		.pipe(buffer())
-		.pipe(json({ __metadata: metadata }))
-		.pipe(packageJsonFilter.restore);
+	(async () => {
+		const releaseUrl = `https://api.github.com/repos/${new URL(repo).pathname.replace(/^\/|\/$/g, '')}/releases/tags/v${version}`;
+		const headers: Record<string, string> = {
+			Accept: 'application/vnd.github.v3+json',
+			'User-Agent': 'VSCode Build',
+		};
+		if (process.env.GITHUB_TOKEN) {
+			headers.Authorization = 'Basic ' + Buffer.from(process.env.GITHUB_TOKEN).toString('base64');
+		}
+		const relRes = await fetch(releaseUrl, { headers });
+		if (!relRes.ok) {
+			throw new Error(`GitHub release request failed: ${relRes.status} ${releaseUrl}`);
+		}
+		const relJson = await relRes.json() as { assets?: Array<{ name: string; url: string }> };
+		const asset = (relJson.assets || []).find(a => a.name === exactAssetName);
+		if (!asset) {
+			throw new Error(`Could not find asset ${exactAssetName} in release ${repo}@v${version}`);
+		}
+		const dlRes = await fetch(asset.url, { headers: { ...headers, Accept: 'application/octet-stream' }, redirect: 'follow' });
+		if (!dlRes.ok) {
+			throw new Error(`GitHub asset download failed: ${dlRes.status} ${asset.url}`);
+		}
+		const zipBuffer = Buffer.from(await dlRes.arrayBuffer());
+		if (sha256) {
+			const crypto = require('crypto');
+			const actual = crypto.createHash('sha256').update(zipBuffer).digest('hex');
+			if (actual !== sha256) {
+				throw new Error(`Checksum mismatch for ${exactAssetName} (expected ${sha256}, actual ${actual})`);
+			}
+		}
+
+		await new Promise<void>((resolve, reject) => {
+			yauzl.fromBuffer(zipBuffer, { lazyEntries: true }, (err: any, zipfile: any) => {
+				if (err) {
+					return reject(err);
+				}
+				zipfile.readEntry();
+				zipfile.on('entry', (entry: any) => {
+					const fileName: string = entry.fileName;
+					if (/\/$/.test(fileName) || !fileName.startsWith('extension/')) {
+						zipfile.readEntry();
+						return;
+					}
+					const relPath = fileName.slice('extension/'.length);
+					zipfile.openReadStream(entry, (streamErr: any, readStream: any) => {
+						if (streamErr) {
+							return reject(streamErr);
+						}
+						const chunks: Buffer[] = [];
+						readStream.on('data', (c: Buffer) => chunks.push(c));
+						readStream.on('end', () => {
+							let contents = Buffer.concat(chunks);
+							if (relPath === 'package.json') {
+								const pkg = JSON.parse(contents.toString('utf8'));
+								pkg.__metadata = metadata;
+								contents = Buffer.from(JSON.stringify(pkg, null, 2));
+							}
+							out.push(new File({
+								cwd: '/',
+								base: '/',
+								path: path.posix.join('/', relPath),
+								contents
+							}));
+							zipfile.readEntry();
+						});
+						readStream.on('error', reject);
+					});
+				});
+				zipfile.on('end', resolve);
+				zipfile.on('error', reject);
+			});
+		});
+
+		out.push(null);
+	})().catch(err => out.destroy(err));
+
+	return out;
 }
 
 const excludedExtensions = [
@@ -294,18 +360,13 @@ const externalExtensions = [
 	'azcli',
 	'azuremonitor',
 	'cms',
-	'dacpac',
 	'datavirtualization',
-	'import',
 	'kusto',
 	'machine-learning',
 	'profiler',
-	'query-history',
-	'schema-compare',
 	'server-report',
 	'sql-assessment',
 	'sql-bindings',
-	'sql-database-projects',
 	'sql-migration'
 ];
 

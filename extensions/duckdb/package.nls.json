@@ -1,0 +1,16 @@
+{
+  "duckdb.displayName": "DuckDB",
+  "duckdb.description": "Built-in DuckDB analytical database provider for Azure Data Studio (supports .duckdb, :memory:, Parquet, CSV, JSON).",
+  "duckdb.provider.displayName": "DuckDB",
+  "duckdb.commands.formatSql": "Format SQL (DuckDB)",
+  "duckdb.commands.openInMemory": "Open In-Memory DuckDB Session",
+  "duckdb.connectionOptions.groupName.source": "Source",
+  "duckdb.connectionOptions.connectionName.displayName": "Name (optional)",
+  "duckdb.connectionOptions.connectionName.description": "Custom name for the connection.",
+  "duckdb.connectionOptions.server.displayName": "Database file path",
+  "duckdb.connectionOptions.server.description": "Path to a .duckdb file or ':memory:' for an in-memory database.",
+  "duckdb.connectionOptions.database.displayName": "Catalog",
+  "duckdb.connectionOptions.database.description": "Default catalog/schema name (default 'main').",
+  "duckdb.connectionOptions.readOnly.displayName": "Read-only",
+  "duckdb.connectionOptions.readOnly.description": "Open the DuckDB database file in read-only mode."
+}

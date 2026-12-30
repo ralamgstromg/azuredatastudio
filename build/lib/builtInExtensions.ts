@@ -70,6 +70,10 @@ function isUpToDate(extension: IExtensionDefinition): boolean {
 }
 
 function getExtensionDownloadStream(extension: IExtensionDefinition) {
+	if (extension.repo && extension.repo.startsWith('https://github.com/')) {
+		return ext.fromGithub(extension)
+			.pipe(rename(p => { p.dirname = `${extension.name}/${p.dirname}`; }));
+	}
 	const galleryServiceUrl = productjson.extensionsGallery?.serviceUrl;
 	return (galleryServiceUrl ? ext.fromMarketplace(galleryServiceUrl, extension) : ext.fromGithub(extension))
 		.pipe(rename(p => { p.dirname = `${extension.name}/${p.dirname}`; }));
@@ -168,15 +172,28 @@ export function getBuiltInExtensions(): Promise<void> {
 	writeControlFile(control);
 
 	return new Promise((resolve, reject) => {
-		es.merge(streams)
-			.on('error', reject)
-			.on('end', resolve);
+		const merged = es.merge(streams);
+		let settled = false;
+		const done = () => {
+			if (!settled) {
+				settled = true;
+				resolve();
+			}
+		};
+		merged.on('error', err => {
+			if (!settled) {
+				settled = true;
+				reject(err);
+			}
+		});
+		merged.on('end', done);
+		merged.on('finish', done);
 	});
 }
 
 if (require.main === module) {
-	getBuiltInExtensions().then(() => process.exit(0)).catch(err => {
+	getBuiltInExtensions().catch(err => {
 		console.error(err);
-		process.exit(1);
+		process.exitCode = 1;
 	});
 }

@@ -1,0 +1,127 @@
+{
+  "name": "mysql",
+  "displayName": "%mysql.displayName%",
+  "description": "%mysql.description%",
+  "version": "1.0.0",
+  "publisher": "Microsoft",
+  "license": "MIT",
+  "engines": {
+    "vscode": "*",
+    "azdata": ">=1.40.0"
+  },
+  "categories": [
+    "Data Science",
+    "Other"
+  ],
+  "activationEvents": [
+    "*",
+    "onLanguage:sql"
+  ],
+  "main": "./out/main",
+  "extensionDependencies": [
+    "vscode.sql"
+  ],
+  "scripts": {
+    "compile": "tsc -p ./tsconfig.json"
+  },
+  "capabilities": {
+    "virtualWorkspaces": false,
+    "untrustedWorkspaces": {
+      "supported": true
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "mysql.formatSql",
+        "title": "%mysql.commands.formatSql%",
+        "category": "MySQL"
+      }
+    ],
+    "connectionProvider": {
+      "providerId": "MYSQL",
+      "languageMode": "sql",
+      "displayName": "%mysql.provider.displayName%",
+      "connectionOptions": [
+        {
+          "specialValueType": "connectionName",
+          "isIdentity": true,
+          "name": "connectionName",
+          "displayName": "%mysql.connectionOptions.connectionName.displayName%",
+          "description": "%mysql.connectionOptions.connectionName.description%",
+          "groupName": "%mysql.connectionOptions.groupName.source%",
+          "valueType": "string",
+          "isRequired": false
+        },
+        {
+          "specialValueType": "serverName",
+          "isIdentity": true,
+          "name": "server",
+          "displayName": "%mysql.connectionOptions.server.displayName%",
+          "description": "%mysql.connectionOptions.server.description%",
+          "groupName": "%mysql.connectionOptions.groupName.source%",
+          "valueType": "string",
+          "defaultValue": "localhost",
+          "isRequired": true
+        },
+        {
+          "name": "port",
+          "displayName": "%mysql.connectionOptions.port.displayName%",
+          "description": "%mysql.connectionOptions.port.description%",
+          "groupName": "%mysql.connectionOptions.groupName.source%",
+          "valueType": "string",
+          "defaultValue": "3306",
+          "isRequired": false
+        },
+        {
+          "specialValueType": "userName",
+          "isIdentity": true,
+          "name": "user",
+          "displayName": "%mysql.connectionOptions.user.displayName%",
+          "description": "%mysql.connectionOptions.user.description%",
+          "groupName": "%mysql.connectionOptions.groupName.security%",
+          "valueType": "string",
+          "defaultValue": "root",
+          "isRequired": true
+        },
+        {
+          "specialValueType": "password",
+          "name": "password",
+          "displayName": "%mysql.connectionOptions.password.displayName%",
+          "description": "%mysql.connectionOptions.password.description%",
+          "groupName": "%mysql.connectionOptions.groupName.security%",
+          "valueType": "password",
+          "isRequired": false
+        },
+        {
+          "specialValueType": "databaseName",
+          "isIdentity": true,
+          "name": "database",
+          "displayName": "%mysql.connectionOptions.database.displayName%",
+          "description": "%mysql.connectionOptions.database.description%",
+          "groupName": "%mysql.connectionOptions.groupName.source%",
+          "valueType": "string",
+          "isRequired": false
+        },
+        {
+          "name": "sslMode",
+          "displayName": "%mysql.connectionOptions.sslMode.displayName%",
+          "description": "%mysql.connectionOptions.sslMode.description%",
+          "groupName": "%mysql.connectionOptions.groupName.security%",
+          "valueType": "category",
+          "defaultValue": "preferred",
+          "categoryValues": [
+            { "displayName": "Preferred", "name": "preferred" },
+            { "displayName": "Required", "name": "required" },
+            { "displayName": "Disabled", "name": "disabled" }
+          ],
+          "isRequired": false
+        }
+      ]
+    }
+  },
+  "dependencies": {
+    "mysql2": "^3.14.0",
+    "sql-formatter": "^15.6.0"
+  }
+}

@@ -55,6 +55,12 @@
 	"commit": "9ca6200018fc206d67a47229f991901a8a453781",
 	"date": "2017-12-15T12:00:00.000Z",
 	"recommendedExtensions": [
+		"Microsoft.mssql",
+		"Microsoft.azuredatastudio-postgresql",
+		"Microsoft.mysql",
+		"Microsoft.azuredatastudio-mysql",
+		"Microsoft.duckdb",
+		"Microsoft.sqlite",
 		"Microsoft.admin-pack",
 		"Microsoft.admin-tool-ext-win",
 		"Microsoft.agent",
@@ -81,6 +87,42 @@
 	],
 	"recommendedExtensionsByScenario": {
 		"visualizerExtensions": [
+			"msrvida.azdata-sanddance"
+		],
+		"sqlServer": [
+			"Microsoft.mssql",
+			"Microsoft.query-history",
+			"Microsoft.import",
+			"Microsoft.schema-compare",
+			"Microsoft.sql-database-projects",
+			"Microsoft.dacpac",
+			"Microsoft.profiler",
+			"Microsoft.sql-assessment",
+			"Microsoft.admin-pack"
+		],
+		"postgresql": [
+			"Microsoft.azuredatastudio-postgresql",
+			"Microsoft.query-history",
+			"Microsoft.import",
+			"msrvida.azdata-sanddance"
+		],
+		"mysql": [
+			"Microsoft.mysql",
+			"Microsoft.azuredatastudio-mysql",
+			"Microsoft.query-history",
+			"Microsoft.import",
+			"msrvida.azdata-sanddance"
+		],
+		"duckdb": [
+			"Microsoft.duckdb",
+			"Microsoft.query-history",
+			"Microsoft.import",
+			"msrvida.azdata-sanddance"
+		],
+		"sqlite": [
+			"Microsoft.sqlite",
+			"Microsoft.query-history",
+			"Microsoft.import",
 			"msrvida.azdata-sanddance"
 		]
 	},
@@ -113,5 +155,22 @@
 		"version": "0.0.76",
 		"serviceUrl": "https://sqlopsextensions.blob.core.windows.net/marketplace/v1/extensionsGallery.json"
 	},
-	"builtInExtensions": [ ]
+	"builtInExtensions": [
+		{
+			"name": "Microsoft.azuredatastudio-postgresql",
+			"version": "0.6.0",
+			"sha256": "db39024d9466c20e8e655852e510368eee03b2db4f725b4d777e603ed7939301",
+			"repo": "https://github.com/microsoft/azuredatastudio-postgresql",
+			"metadata": {
+				"id": "Microsoft.azuredatastudio-postgresql",
+				"publisherId": {
+					"publisherId": "Microsoft",
+					"publisherName": "Microsoft",
+					"displayName": "Microsoft",
+					"flags": "verified"
+				},
+				"publisherDisplayName": "Microsoft"
+			}
+		}
+	]
 }
