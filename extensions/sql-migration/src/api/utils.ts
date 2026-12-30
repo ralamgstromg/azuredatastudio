@@ -1373,7 +1373,7 @@ export async function isAdmin(): Promise<boolean> {
 	let isAdmin: boolean = false;
 	try {
 		if (isWindows()) {
-			isAdmin = (await import('native-is-elevated'))();
+			isAdmin = (await import('native-is-elevated')).default();
 		} else {
 			isAdmin = process.getuid?.() === 0;
 		}

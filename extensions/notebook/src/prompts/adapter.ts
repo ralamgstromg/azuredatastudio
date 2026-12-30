@@ -49,12 +49,13 @@ export default class CodeAdapter implements IPrompter {
 			});
 		}, Promise.resolve());
 
-		return promptResult.catch((err: any): void => {
+		return promptResult.catch((err: any): { [key: string]: T } => {
 			if (err instanceof EscapeException || err instanceof TypeError) {
-				return undefined;
+				return answers;
 			}
 
 			void vscode.window.showErrorMessage(err.message);
+			return answers;
 		});
 	}
 }

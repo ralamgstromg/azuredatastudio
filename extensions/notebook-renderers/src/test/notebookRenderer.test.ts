@@ -442,9 +442,9 @@ suite('Notebook builtin output renderer', () => {
 		assert.ok(renderer, 'Renderer not created');
 
 		const outputElement = new OutputHtml().getFirstOuputElement();
-		await renderer!.renderOutputItem(createOutputItem('content', stdoutMimeType, new AbortController().signal), outputElement);
+		await renderer!.renderOutputItem(createOutputItem('content', stdoutMimeType), outputElement, new AbortController().signal);
 		const handlerCount = settingsChangedHandlers.length;
-		await renderer!.renderOutputItem(createOutputItem('content', stdoutMimeType, new AbortController().signal), outputElement);
+		await renderer!.renderOutputItem(createOutputItem('content', stdoutMimeType), outputElement, new AbortController().signal);
 
 		assert.equal(settingsChangedHandlers.length, handlerCount);
 	});

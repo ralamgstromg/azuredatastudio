@@ -2,7 +2,8 @@
 	"extends": "../tsconfig.base.json",
 	"compilerOptions": {
 		"outDir": "./out",
-		"lib": ["dom"]
+		"types": ["node", "mocha"],
+		"lib": ["ES2020", "dom"]
 	},
 	"include": [
 		"src/**/*",

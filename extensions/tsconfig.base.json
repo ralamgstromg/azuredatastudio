@@ -26,6 +26,8 @@
 			"ES2021.WeakRef"
 		],
 		"module": "commonjs",
+		"esModuleInterop": false,
+		"ignoreDeprecations": "6.0",
 		"strict": true,
 		"exactOptionalPropertyTypes": false,
 		"useUnknownInCatchVariables": false,
