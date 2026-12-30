@@ -19,25 +19,17 @@ if (!process.env['VSCODE_SKIP_NODE_VERSION_CHECK']) {
 const path = require('path');
 const fs = require('fs');
 const cp = require('child_process');
-const yarnVersion = cp.execSync('yarn -v', { encoding: 'utf8' }).trim();
-const parsedYarnVersion = /^(\d+)\.(\d+)\.(\d+)/.exec(yarnVersion);
-const majorYarnVersion = parseInt(parsedYarnVersion[1]);
-const minorYarnVersion = parseInt(parsedYarnVersion[2]);
-const patchYarnVersion = parseInt(parsedYarnVersion[3]);
+const npmVersion = cp.execSync('npm -v', { encoding: 'utf8' }).trim();
+const parsedNpmVersion = /^(\d+)\.(\d+)\.(\d+)/.exec(npmVersion);
+const majorNpmVersion = parseInt(parsedNpmVersion[1]);
 
-if (
-	majorYarnVersion < 1 ||
-	majorYarnVersion === 1 && (
-		minorYarnVersion < 10 || (minorYarnVersion === 10 && patchYarnVersion < 1)
-	) ||
-	majorYarnVersion >= 2
-) {
-	console.error('\033[1;31m*** Please use yarn >=1.10.1 and <2.\033[0;0m');
+if (majorNpmVersion < 10) {
+	console.error('\033[1;31m*** Please use npm >=10.\033[0;0m');
 	err = true;
 }
 
-if (!/yarn[\w-.]*\.c?js$|yarnpkg$/.test(process.env['npm_execpath'])) {
-	console.error('\033[1;31m*** Please use yarn to install dependencies.\033[0;0m');
+if (process.env['npm_execpath'] && !/npm-cli\.c?js$|npm$/.test(process.env['npm_execpath'])) {
+	console.error('\033[1;31m*** Please use npm to install dependencies.\033[0;0m');
 	err = true;
 }
 
@@ -95,27 +87,29 @@ function hasSupportedVisualStudioVersion() {
 }
 
 function installHeaders() {
-	const yarn = 'yarn.cmd';
-	const yarnResult = cp.spawnSync(yarn, ['install'], {
+	const npm = 'npm.cmd';
+	const npmResult = cp.spawnSync(npm, ['install'], {
 		env: process.env,
 		cwd: path.join(__dirname, 'gyp'),
 		stdio: 'inherit',
 		shell: true
 	});
-	if (yarnResult.error || yarnResult.status !== 0) {
-		console.error(`Installing node-gyp failed: ` + yarnResult.error + " --- " + yarnResult.status);
+	if (npmResult.error || npmResult.status !== 0) {
+		console.error(`Installing node-gyp failed: ` + npmResult.error + " --- " + npmResult.status);
 		err = true;
 		return;
 	}
 
-	// The node gyp package got installed using the above yarn command using the gyp/package.json
+	// The node gyp package got installed using the above npm command using the gyp/package.json
 	// file checked into our repository. So from that point it is save to construct the path
 	// to that executable
 	const node_gyp = path.join(__dirname, 'gyp', 'node_modules', '.bin', 'node-gyp.cmd');
 	const result = cp.execFileSync(node_gyp, ['list'], { encoding: 'utf8', shell: true });
 	const versions = new Set(result.split(/\n/g).filter(line => !line.startsWith('gyp info')).map(value => value));
 
-	const local = getHeaderInfo(path.join(__dirname, '..', '..', '.yarnrc'));
+	const npmrcPath = path.join(__dirname, '..', '..', '.npmrc');
+	const yarnrcPath = path.join(__dirname, '..', '..', '.yarnrc');
+	const local = getHeaderInfo(fs.existsSync(npmrcPath) ? npmrcPath : yarnrcPath);
 
 	if (local !== undefined && !versions.has(local.target)) {
 		// Both disturl and target come from a file checked into our repository
@@ -131,11 +125,11 @@ function getHeaderInfo(rcFile) {
 	const lines = fs.readFileSync(rcFile, 'utf8').split(/\r\n?/g);
 	let disturl, target;
 	for (const line of lines) {
-		let match = line.match(/\s*disturl\s*\"(.*)\"\s*$/);
+		let match = line.match(/^\s*disturl[ =]+"(.*)"\s*$/);
 		if (match !== null && match.length >= 1) {
 			disturl = match[1];
 		}
-		match = line.match(/\s*target\s*\"(.*)\"\s*$/);
+		match = line.match(/^\s*target[ =]+"(.*)"\s*$/);
 		if (match !== null && match.length >= 1) {
 			target = match[1];
 		}

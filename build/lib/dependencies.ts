@@ -56,26 +56,52 @@ function asYarnDependency(prefix: string, tree: Tree): Dependency | null {
 	return { name, version, path: dependencyPath, children };
 }
 
-function getYarnProductionDependencies(folderPath: string): Dependency[] {
-	const raw = cp.execSync('yarn list --json', { cwd: folderPath, encoding: 'utf8', env: { ...process.env, NODE_ENV: 'production' }, stdio: [null, null, 'inherit'] });
-	const match = /^{"type":"tree".*$/m.exec(raw);
+function getNpmProductionDependencies(folderPath: string): FlatDependency[] {
+	const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
+	const result = cp.spawnSync(npm, ['ls', '--all', '--omit=dev', '--parseable', '--long'], {
+		cwd: folderPath,
+		encoding: 'utf8',
+		shell: true,
+		maxBuffer: 50 * 1024 * 1024
+	});
 
-	if (!match || match.length !== 1) {
-		throw new Error('Could not parse result of `yarn list --json`');
+	if (result.error || !result.stdout) {
+		throw new Error(`Could not run \`npm ls --all --omit=dev --parseable --long\`: ${result.error ?? result.stderr ?? 'empty output'}`);
 	}
 
-	const trees = JSON.parse(match[0]).data.trees as Tree[];
+	const realFolderPath = fs.realpathSync(folderPath);
+	const byPath = new Map<string, FlatDependency>();
 
-	return trees
-		.map(tree => asYarnDependency(path.join(folderPath, 'node_modules'), tree))
-		.filter<Dependency>((dep): dep is Dependency => !!dep);
+	for (const line of result.stdout.split(/\r?\n/)) {
+		const trimmed = line.trim();
+		if (!trimmed) {
+			continue;
+		}
+		const match = /^(.*?):([^:]+?@[^:]+)(?::.*)?$/.exec(trimmed);
+		if (!match) {
+			continue;
+		}
+		const depPath = match[1];
+		if (depPath === realFolderPath || depPath === folderPath) {
+			continue;
+		}
+		const pkgSpec = match[2];
+		const atIdx = pkgSpec.lastIndexOf('@');
+		if (atIdx <= 0) {
+			continue;
+		}
+		const name = pkgSpec.slice(0, atIdx);
+		const version = pkgSpec.slice(atIdx + 1);
+		if (!byPath.has(depPath)) {
+			byPath.set(depPath, { name, version, path: depPath });
+		}
+	}
+
+	return [...byPath.values()];
 }
 
 export function getProductionDependencies(folderPath: string): FlatDependency[] {
-	const result: FlatDependency[] = [];
-	const deps = getYarnProductionDependencies(folderPath);
-	const flatten = (dep: Dependency) => { result.push({ name: dep.name, version: dep.version, path: dep.path }); dep.children.forEach(flatten); };
-	deps.forEach(flatten);
+	const result: FlatDependency[] = getNpmProductionDependencies(folderPath);
 
 	// Account for distro npm dependencies
 	const realFolderPath = fs.realpathSync(folderPath);

@@ -396,9 +396,10 @@ export function streamToPromise(stream: NodeJS.ReadWriteStream): Promise<void> {
 }
 
 export function getElectronVersion(): Record<string, string> {
-	const yarnrc = fs.readFileSync(path.join(root, '.yarnrc'), 'utf8');
-	const electronVersion = /^target "(.*)"$/m.exec(yarnrc)![1];
-	const msBuildId = /^ms_build_id "(.*)"$/m.exec(yarnrc)![1];
+	const npmrcPath = path.join(root, '.npmrc');
+	const rc = fs.readFileSync(fs.existsSync(npmrcPath) ? npmrcPath : path.join(root, '.yarnrc'), 'utf8');
+	const electronVersion = /^target[ =]+"(.*)"$/m.exec(rc)![1];
+	const msBuildId = /^ms_build_id[ =]+"(.*)"$/m.exec(rc)![1];
 	return { electronVersion, msBuildId };
 }
 
