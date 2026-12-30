@@ -10,7 +10,7 @@ import { Readable } from 'stream';
 import * as crypto from 'crypto';
 import * as mime from 'mime';
 import * as minimist from 'minimist';
-import { DocumentClient, NewDocument } from 'documentdb';
+import { CosmosClient } from '@azure/cosmos';
 import { BlobServiceClient, BlockBlobClient, ContainerClient, StorageRetryPolicyType } from '@azure/storage-blob';
 
 // {{SQL CARBON EDIT}}
@@ -42,10 +42,17 @@ function createDefaultConfig(quality: string): Config {
 	};
 }
 
+function getCosmosClient(): CosmosClient {
+	return new CosmosClient({
+		endpoint: process.env['AZURE_DOCUMENTDB_ENDPOINT']!,
+		key: process.env['AZURE_DOCUMENTDB_MASTERKEY']!
+	});
+}
+
 function getConfig(quality: string): Promise<Config> {
 	console.log(`Getting config for quality ${quality}`);
-	const client = new DocumentClient(process.env['AZURE_DOCUMENTDB_ENDPOINT']!, { masterKey: process.env['AZURE_DOCUMENTDB_MASTERKEY'] });
-	const collection = 'dbs/builds/colls/config';
+	const client = getCosmosClient();
+	const container = client.database('builds').container('config');
 	const query = {
 		query: `SELECT TOP 1 * FROM c WHERE c.id = @quality`,
 		parameters: [
@@ -53,13 +60,17 @@ function getConfig(quality: string): Promise<Config> {
 		]
 	};
 
-	return retry(() => new Promise<Config>((c, e) => {
-		client.queryDocuments(collection, query, { enableCrossPartitionQuery: true }).toArray((err, results) => {
-			if (err && err.code !== 409) { return e(err); }
-
-			c(!results || results.length === 0 ? createDefaultConfig(quality) : results[0] as any as Config);
-		});
-	}));
+	return retry(async () => {
+		try {
+			const { resources } = await container.items.query<Config>(query).fetchAll();
+			return !resources || resources.length === 0 ? createDefaultConfig(quality) : resources[0];
+		} catch (err: any) {
+			if (err && err.code === 409) {
+				return createDefaultConfig(quality);
+			}
+			throw err;
+		}
+	});
 }
 
 interface Asset {
@@ -73,9 +84,9 @@ interface Asset {
 	supportsFastUpdate?: boolean;
 }
 
-function createOrUpdate(commit: string, quality: string, platform: string, type: string, release: NewDocument, asset: Asset, isUpdate: boolean): Promise<void> {
-	const client = new DocumentClient(process.env['AZURE_DOCUMENTDB_ENDPOINT']!, { masterKey: process.env['AZURE_DOCUMENTDB_MASTERKEY'] });
-	const collection = 'dbs/builds/colls/' + quality;
+function createOrUpdate(commit: string, quality: string, platform: string, type: string, release: Record<string, any> & { id: string }, asset: Asset, isUpdate: boolean): Promise<void> {
+	const client = getCosmosClient();
+	const container = client.database('builds').container(quality);
 	const updateQuery = {
 		query: 'SELECT TOP 1 * FROM c WHERE c.id = @id',
 		parameters: [{ name: '@id', value: commit }]
@@ -83,48 +94,48 @@ function createOrUpdate(commit: string, quality: string, platform: string, type:
 
 	let updateTries = 0;
 
-	function update(): Promise<void> {
+	async function update(): Promise<void> {
 		updateTries++;
+		console.log(`Querying existing documents to update...`);
+		const { resources } = await container.items.query<any>(updateQuery).fetchAll();
+		if (resources.length !== 1) {
+			throw new Error('No documents');
+		}
 
-		return new Promise<void>((c, e) => {
-			console.log(`Querying existing documents to update...`);
-			client.queryDocuments(collection, updateQuery, { enableCrossPartitionQuery: true }).toArray((err, results) => {
-				if (err) { return e(err); }
-				if (results.length !== 1) { return e(new Error('No documents')); }
+		const existing = resources[0];
+		existing.assets = [
+			...existing.assets.filter((a: any) => !(a.platform === platform && a.type === type)),
+			asset
+		];
 
-				const release = results[0];
+		if (isUpdate) {
+			existing.updates[platform] = type;
+		}
 
-				release.assets = [
-					...release.assets.filter((a: any) => !(a.platform === platform && a.type === type)),
-					asset
-				];
-
-				if (isUpdate) {
-					release.updates[platform] = type;
-				}
-
-				console.log(`Replacing existing document with updated version`);
-				client.replaceDocument(release._self, release, err => {
-					if (err && err.code === 409 && updateTries < 5) { return c(update()); }
-					if (err) { return e(err); }
-
-					console.log('Build successfully updated.');
-					c();
-				});
-			});
-		});
+		console.log(`Replacing existing document with updated version`);
+		try {
+			await container.item(existing.id, existing.id).replace(existing);
+			console.log('Build successfully updated.');
+		} catch (err: any) {
+			if (err && err.code === 409 && updateTries < 5) {
+				return update();
+			}
+			throw err;
+		}
 	}
 
-	return retry(() => new Promise<void>((c, e) => {
+	return retry(async () => {
 		console.log(`Attempting to create document`);
-		client.createDocument(collection, release, err => {
-			if (err && err.code === 409) { return c(update()); }
-			if (err) { return e(err); }
-
+		try {
+			await container.items.create(release);
 			console.log('Build successfully published.');
-			c();
-		});
-	}));
+		} catch (err: any) {
+			if (err && err.code === 409) {
+				return update();
+			}
+			throw err;
+		}
+	});
 }
 
 async function assertContainer(containerClient: ContainerClient): Promise<boolean> {

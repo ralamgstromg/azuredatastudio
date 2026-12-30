@@ -8,7 +8,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import * as debug from 'debug';
-import * as extract from 'extract-zip';
+import { extractZip as extract } from '../lib/extractZip';
 async function loadDownloadArtifact(): Promise<(opts: Record<string, unknown>) => Promise<string>> {
 	const mod = await (Function('return import("@electron/get")')() as Promise<{ downloadArtifact: (opts: Record<string, unknown>) => Promise<string> }>);
 	return mod.downloadArtifact;
