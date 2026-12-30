@@ -95,7 +95,7 @@ suite('Advanced properties dialog tests', () => {
 		let isAdvancedDialogCalled = false;
 		let options: { [name: string]: any } = {};
 		let advanceDialog = TypeMoq.Mock.ofType(OptionsDialog, TypeMoq.MockBehavior.Strict,
-			'', // title
+			true, '', // title
 			'', // name
 			{}, // options
 			undefined, // partsService

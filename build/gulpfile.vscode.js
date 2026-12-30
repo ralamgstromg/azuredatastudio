@@ -35,7 +35,8 @@ const { compileBuildTask } = require('./gulpfile.compile');
 const { compileExtensionsBuildTask, compileLocalizationExtensionsBuildTask } = require('./gulpfile.extensions');  // {{SQL CARBON EDIT}} Must handle localization code.
 const { promisify } = require('util');
 const glob = promisify(require('glob'));
-const rcedit = promisify(require('rcedit'));
+const rceditModule = require('rcedit');
+const rcedit = typeof rceditModule === 'function' ? promisify(rceditModule) : (rceditModule.rcedit || rceditModule.default);
 
 // Build
 const vscodeEntryPoints = [

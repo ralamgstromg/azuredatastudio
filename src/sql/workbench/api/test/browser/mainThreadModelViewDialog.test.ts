@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as assert from 'assert';
-import { Mock, It, Times } from 'typemoq';
+import { Mock, IMock, It, Times } from 'typemoq';
 import { MainThreadModelViewDialog } from 'sql/workbench/api/browser/mainThreadModelViewDialog';
 import { IModelViewButtonDetails, IModelViewTabDetails, IModelViewDialogDetails, IModelViewWizardPageDetails, IModelViewWizardDetails, DialogMessage, MessageLevel } from 'sql/workbench/api/common/sqlExtHostTypes';
 import { CustomDialogService } from 'sql/workbench/services/dialog/browser/customDialogService';
@@ -19,8 +19,8 @@ import { IExtHostContext } from 'vs/workbench/services/extensions/common/extHost
 
 suite('MainThreadModelViewDialog Tests', () => {
 	let mainThreadModelViewDialog: MainThreadModelViewDialog;
-	let mockExtHostModelViewDialog: Mock<ExtHostModelViewDialogShape>;
-	let mockDialogService: Mock<CustomDialogService>;
+	let mockExtHostModelViewDialog: IMock<ExtHostModelViewDialogShape>;
+	let mockDialogService: IMock<CustomDialogService>;
 	let openedDialog: Dialog;
 	let openedWizard: Wizard;
 

@@ -84,7 +84,7 @@ suite('SQL Drag And Drop Controller tests', () => {
 		let instantiationService = new TestInstantiationService();
 		instantiationService.stub(IStorageService, new TestStorageService());
 		let mockConnectionManagementService = TypeMoq.Mock.ofType(ConnectionManagementService, TypeMoq.MockBehavior.Strict,
-			undefined, // connectiondialog service
+			true, undefined, // connectiondialog service
 			instantiationService, // instantiation service
 			undefined, // editor service
 			undefined, // telemetryservice

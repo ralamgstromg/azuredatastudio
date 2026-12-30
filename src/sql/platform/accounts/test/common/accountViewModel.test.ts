@@ -177,7 +177,7 @@ suite('Account Management Dialog ViewModel Tests', () => {
 	});
 });
 
-function getMockAccountManagementService(resolveProviders: boolean, resolveAccounts: boolean): TypeMoq.Mock<TestAccountManagementService> {
+function getMockAccountManagementService(resolveProviders: boolean, resolveAccounts: boolean): TypeMoq.IMock<TestAccountManagementService> {
 	let mockAccountManagementService = TypeMoq.Mock.ofType(TestAccountManagementService);
 
 	mockAccountManagementService.setup(x => x.getAccountProviderMetadata())
@@ -195,7 +195,7 @@ function getMockAccountManagementService(resolveProviders: boolean, resolveAccou
 	return mockAccountManagementService;
 }
 
-function getMockAuthenticationService(): TypeMoq.Mock<TestAuthenticationService> {
+function getMockAuthenticationService(): TypeMoq.IMock<TestAuthenticationService> {
 	let mockAuthenticationService = TypeMoq.Mock.ofType(TestAuthenticationService);
 
 	mockAuthenticationService.setup(x => x.getProviderIds())

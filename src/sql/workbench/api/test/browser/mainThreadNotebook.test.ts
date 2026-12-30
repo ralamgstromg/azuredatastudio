@@ -26,9 +26,9 @@ import { IExtHostContext } from 'vs/workbench/services/extensions/common/extHost
 suite('MainThreadNotebook Tests', () => {
 
 	let mainThreadNotebook: MainThreadNotebook;
-	let mockProxy: TypeMoq.Mock<ExtHostNotebookShape>;
+	let mockProxy: TypeMoq.IMock<ExtHostNotebookShape>;
 	let notebookUri: URI;
-	let mockNotebookService: TypeMoq.Mock<NotebookService>;
+	let mockNotebookService: TypeMoq.IMock<NotebookService>;
 	let providerId = 'TestProvider';
 
 	setup(() => {

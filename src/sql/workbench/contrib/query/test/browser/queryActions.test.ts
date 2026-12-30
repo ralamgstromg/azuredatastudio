@@ -40,13 +40,13 @@ import { mssqlProviderName } from 'sql/platform/connection/common/constants';
 suite('SQL QueryAction Tests', () => {
 
 	let testUri: string = 'testURI';
-	let editor: TypeMoq.Mock<QueryEditor>;
+	let editor: TypeMoq.IMock<QueryEditor>;
 	let calledRunQueryOnInput: boolean = undefined;
-	let testQueryInput: TypeMoq.Mock<UntitledQueryEditorInput>;
-	let testQueryInputState: TypeMoq.Mock<QueryEditorState>;
-	let configurationService: TypeMoq.Mock<TestConfigurationService>;
-	let queryModelService: TypeMoq.Mock<TestQueryModelService>;
-	let connectionManagementService: TypeMoq.Mock<TestConnectionManagementService>;
+	let testQueryInput: TypeMoq.IMock<UntitledQueryEditorInput>;
+	let testQueryInputState: TypeMoq.IMock<QueryEditorState>;
+	let configurationService: TypeMoq.IMock<TestConfigurationService>;
+	let queryModelService: TypeMoq.IMock<TestQueryModelService>;
+	let connectionManagementService: TypeMoq.IMock<TestConnectionManagementService>;
 	let capabilitiesService: TestCapabilitiesService;
 
 	setup(() => {
@@ -54,7 +54,7 @@ suite('SQL QueryAction Tests', () => {
 		const contextkeyservice = new MockContextKeyService();
 
 		// Setup a reusable mock QueryEditor
-		editor = TypeMoq.Mock.ofType(QueryEditor, TypeMoq.MockBehavior.Strict, undefined, new TestThemeService(),
+		editor = TypeMoq.Mock.ofType(QueryEditor, TypeMoq.MockBehavior.Strict, true, undefined, new TestThemeService(),
 			new TestStorageService(), contextkeyservice, undefined, new TestFileService(), undefined, undefined, undefined, undefined, undefined, new TestTextResourceConfigurationService());
 		editor.setup(x => x.input).returns(() => testQueryInput.object);
 
@@ -84,7 +84,7 @@ suite('SQL QueryAction Tests', () => {
 		testQueryInputState = TypeMoq.Mock.ofType(QueryEditorState, TypeMoq.MockBehavior.Strict);
 		testQueryInputState.setup(x => x.isActualExecutionPlanMode).returns(() => false);
 
-		testQueryInput = TypeMoq.Mock.ofType(UntitledQueryEditorInput, TypeMoq.MockBehavior.Strict, undefined, fileInput, undefined, connectionManagementService.object, queryModelService.object, configurationService.object);
+		testQueryInput = TypeMoq.Mock.ofType(UntitledQueryEditorInput, TypeMoq.MockBehavior.Strict, true, undefined, fileInput, undefined, connectionManagementService.object, queryModelService.object, configurationService.object);
 		testQueryInput.setup(x => x.uri).returns(() => testUri);
 		testQueryInput.setup(x => x.runQuery(undefined)).callback(() => { calledRunQueryOnInput = true; });
 		testQueryInput.setup(x => x.state).returns(() => testQueryInputState.object);
@@ -110,7 +110,7 @@ suite('SQL QueryAction Tests', () => {
 		const contextkeyservice = new MockContextKeyService();
 
 		// Setup a reusable mock QueryEditor
-		editor = TypeMoq.Mock.ofType(QueryEditor, TypeMoq.MockBehavior.Strict, undefined, new TestThemeService(),
+		editor = TypeMoq.Mock.ofType(QueryEditor, TypeMoq.MockBehavior.Strict, true, undefined, new TestThemeService(),
 			new TestStorageService(), contextkeyservice, undefined, new TestFileService(), undefined, undefined, undefined, undefined, undefined, new TestTextResourceConfigurationService());
 		editor.setup(x => x.input).returns(() => testQueryInput.object);
 
@@ -150,7 +150,7 @@ suite('SQL QueryAction Tests', () => {
 		let queryInputState = TypeMoq.Mock.ofType(QueryEditorState, TypeMoq.MockBehavior.Loose);
 		queryInputState.setup(x => x.isActualExecutionPlanMode).returns(() => false);
 
-		let queryInput = TypeMoq.Mock.ofType(UntitledQueryEditorInput, TypeMoq.MockBehavior.Strict, undefined, fileInput, undefined, connectionManagementService.object, queryModelService.object, configurationService.object);
+		let queryInput = TypeMoq.Mock.ofType(UntitledQueryEditorInput, TypeMoq.MockBehavior.Strict, true, undefined, fileInput, undefined, connectionManagementService.object, queryModelService.object, configurationService.object);
 		queryInput.setup(x => x.uri).returns(() => testUri);
 		queryInput.setup(x => x.runQuery(undefined)).callback(() => {
 			countCalledRunQuery++;
@@ -159,7 +159,7 @@ suite('SQL QueryAction Tests', () => {
 		const contextkeyservice = new MockContextKeyService();
 
 		// Setup a reusable mock QueryEditor
-		let queryEditor = TypeMoq.Mock.ofType(QueryEditor, TypeMoq.MockBehavior.Strict, undefined, new TestThemeService(),
+		let queryEditor = TypeMoq.Mock.ofType(QueryEditor, TypeMoq.MockBehavior.Strict, true, undefined, new TestThemeService(),
 			new TestStorageService(), contextkeyservice, undefined, new TestFileService(), undefined, undefined, undefined, undefined, undefined, new TestTextResourceConfigurationService());
 		queryEditor.setup(x => x.input).returns(() => queryInput.object);
 		queryEditor.setup(x => x.getSelection()).returns(() => undefined);
@@ -205,7 +205,7 @@ suite('SQL QueryAction Tests', () => {
 		let queryInputState = TypeMoq.Mock.ofType(QueryEditorState, TypeMoq.MockBehavior.Loose);
 		queryInputState.setup(x => x.isActualExecutionPlanMode).returns(() => false);
 
-		let queryInput = TypeMoq.Mock.ofType(UntitledQueryEditorInput, TypeMoq.MockBehavior.Loose, undefined, fileInput, undefined, connectionManagementService.object, queryModelService.object, configurationService.object);
+		let queryInput = TypeMoq.Mock.ofType(UntitledQueryEditorInput, TypeMoq.MockBehavior.Loose, true, undefined, fileInput, undefined, connectionManagementService.object, queryModelService.object, configurationService.object);
 		queryInput.setup(x => x.uri).returns(() => testUri);
 		queryInput.setup(x => x.runQuery(TypeMoq.It.isAny())).callback((selection: IRange) => {
 			runQuerySelection = selection;
@@ -219,7 +219,7 @@ suite('SQL QueryAction Tests', () => {
 		const contextkeyservice = new MockContextKeyService();
 
 		// Setup a reusable mock QueryEditor
-		let queryEditor = TypeMoq.Mock.ofType(QueryEditor, TypeMoq.MockBehavior.Strict, undefined, new TestThemeService(),
+		let queryEditor = TypeMoq.Mock.ofType(QueryEditor, TypeMoq.MockBehavior.Strict, true, undefined, new TestThemeService(),
 			new TestStorageService(), contextkeyservice, undefined, new TestFileService(), undefined, undefined, undefined, undefined, undefined, new TestTextResourceConfigurationService());
 		queryEditor.setup(x => x.input).returns(() => queryInput.object);
 		queryEditor.setup(x => x.isEditorEmpty()).returns(() => false);
@@ -556,7 +556,7 @@ suite('SQL QueryAction Tests', () => {
 
 		// mocking query editor
 		const contextkeyservice = new MockContextKeyService();
-		let queryEditor = TypeMoq.Mock.ofType(QueryEditor, TypeMoq.MockBehavior.Loose, undefined, new TestThemeService(),
+		let queryEditor = TypeMoq.Mock.ofType(QueryEditor, TypeMoq.MockBehavior.Loose, true, undefined, new TestThemeService(),
 			new TestStorageService(), contextkeyservice, undefined, new TestFileService(), undefined, undefined, undefined, undefined, undefined, new TestTextResourceConfigurationService());
 		queryEditor.setup(x => x.input).returns(() => testQueryInput.object);
 		queryEditor.setup(x => x.getSelection(false)).returns(() => { return predefinedSelection; });
@@ -613,7 +613,7 @@ suite('SQL QueryAction Tests', () => {
 
 		// mocking query editor
 		const contextkeyservice = new MockContextKeyService();
-		let queryEditor = TypeMoq.Mock.ofType(QueryEditor, TypeMoq.MockBehavior.Loose, undefined, new TestThemeService(),
+		let queryEditor = TypeMoq.Mock.ofType(QueryEditor, TypeMoq.MockBehavior.Loose, true, undefined, new TestThemeService(),
 			new TestStorageService(), contextkeyservice, undefined, new TestFileService(), undefined, undefined, undefined, undefined, undefined, new TestTextResourceConfigurationService());
 		queryEditor.setup(x => x.input).returns(() => testQueryInput.object);
 

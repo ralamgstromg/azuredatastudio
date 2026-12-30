@@ -24,10 +24,10 @@ import { TestConfigurationService } from 'sql/platform/connection/test/common/te
 import { TestNotificationService } from 'vs/platform/notification/test/common/testNotificationService';
 
 suite('SQL Object Explorer Service tests', () => {
-	let sqlOEProvider: TypeMoq.Mock<TestObjectExplorerProvider>;
-	let connectionManagementService: TypeMoq.Mock<TestConnectionManagementService>;
-	let notificationService: TypeMoq.Mock<TestNotificationService>;
-	let configurationService: TypeMoq.Mock<TestConfigurationService>;
+	let sqlOEProvider: TypeMoq.IMock<TestObjectExplorerProvider>;
+	let connectionManagementService: TypeMoq.IMock<TestConnectionManagementService>;
+	let notificationService: TypeMoq.IMock<TestNotificationService>;
+	let configurationService: TypeMoq.IMock<TestConfigurationService>;
 	let connection: ConnectionProfile;
 	let connectionToFail: ConnectionProfile;
 	let conProfGroup: ConnectionProfileGroup;
@@ -40,7 +40,7 @@ suite('SQL Object Explorer Service tests', () => {
 	let sessionId = '1234';
 	let failedSessionId = '12345';
 	let numberOfSuccessfulSessions: number = 0;
-	let serverTreeView: TypeMoq.Mock<IServerTreeView>;
+	let serverTreeView: TypeMoq.IMock<IServerTreeView>;
 
 	setup(() => {
 

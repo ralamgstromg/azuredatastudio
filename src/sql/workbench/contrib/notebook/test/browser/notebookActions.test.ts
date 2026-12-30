@@ -110,8 +110,8 @@ class TestNotebookModel extends NotebookModelStub {
 
 suite('Notebook Actions', function (): void {
 
-	let mockNotebookEditor: TypeMoq.Mock<INotebookEditor>;
-	let mockNotebookService: TypeMoq.Mock<INotebookService>;
+	let mockNotebookEditor: TypeMoq.IMock<INotebookEditor>;
+	let mockNotebookService: TypeMoq.IMock<INotebookService>;
 	const testUri = URI.parse('file://a/b/c/test.ipynb');
 	let testNotebookModel = new TestNotebookModel();
 

@@ -45,7 +45,7 @@ suite('Insights Dialog Controller Tests', () => {
 		let testinstantiationService = new TestInstantiationService();
 		testinstantiationService.stub(IStorageService, new TestStorageService());
 		let connMoq = Mock.ofType(ConnectionManagementService, MockBehavior.Strict,
-			undefined, // connection dialog service
+			true, undefined, // connection dialog service
 			testinstantiationService, // instantiation service
 			undefined, // editor service
 			undefined, // telemetry service

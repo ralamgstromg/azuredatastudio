@@ -142,9 +142,9 @@ let notebookUriParams = URI.parse('https://hello.ipynb?x=1&y=2');
 let mockClientSession: IClientSession;
 let clientSessionOptions: IClientSessionOptions;
 let sessionReady: Deferred<void>;
-let mockModelFactory: TypeMoq.Mock<ModelFactory>;
-let notificationService: TypeMoq.Mock<INotificationService>;
-let dialogService: TypeMoq.Mock<IDialogService>;
+let mockModelFactory: TypeMoq.IMock<ModelFactory>;
+let notificationService: TypeMoq.IMock<INotificationService>;
+let dialogService: TypeMoq.IMock<IDialogService>;
 let undoRedoService: IUndoRedoService;
 let capabilitiesService: ICapabilitiesService;
 let instantiationService: TestInstantiationService;
@@ -154,9 +154,9 @@ let notebookService: INotebookService;
 suite('notebook model', function (): void {
 	let serializationManagers = [new SerializationManagerStub()];
 	let executeManagers = [new ExecuteManagerStub()];
-	let mockSessionManager: TypeMoq.Mock<nb.SessionManager>;
-	let memento: TypeMoq.Mock<Memento>;
-	let queryConnectionService: TypeMoq.Mock<TestConnectionManagementService>;
+	let mockSessionManager: TypeMoq.IMock<nb.SessionManager>;
+	let memento: TypeMoq.IMock<Memento>;
+	let queryConnectionService: TypeMoq.IMock<TestConnectionManagementService>;
 	let defaultModelOptions: INotebookModelOptions;
 	const logService = new NullLogService();
 	setup(() => {
@@ -171,9 +171,9 @@ suite('notebook model', function (): void {
 		let mockNotebookService = TypeMoq.Mock.ofType(NotebookServiceStub);
 		mockNotebookService.setup(s => s.onNotebookKernelsAdded).returns(() => new Emitter<IStandardKernelWithProvider[]>().event);
 		notebookService = mockNotebookService.object;
-		memento = TypeMoq.Mock.ofType(Memento, TypeMoq.MockBehavior.Loose, '');
+		memento = TypeMoq.Mock.ofType(Memento, TypeMoq.MockBehavior.Loose, true, '');
 		memento.setup(x => x.getMemento(TypeMoq.It.isAny(), TypeMoq.It.isAny())).returns(() => void 0);
-		queryConnectionService = TypeMoq.Mock.ofType(TestConnectionManagementService, TypeMoq.MockBehavior.Loose, memento.object, undefined, new TestStorageService());
+		queryConnectionService = TypeMoq.Mock.ofType(TestConnectionManagementService, TypeMoq.MockBehavior.Loose, true, memento.object, undefined, new TestStorageService());
 		queryConnectionService.callBase = true;
 
 		configurationService = new TestConfigurationService();

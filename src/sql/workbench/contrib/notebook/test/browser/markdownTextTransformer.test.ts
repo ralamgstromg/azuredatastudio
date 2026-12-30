@@ -40,7 +40,7 @@ suite.skip('MarkdownTextTransformer', () => {
 	let widget: IEditor;
 	let textModel: TextModel;
 	let notebookEditor: NotebookEditorStub;
-	let mockNotebookService: TypeMoq.Mock<INotebookService>;
+	let mockNotebookService: TypeMoq.IMock<INotebookService>;
 	let cellModel: CellModel;
 	let instantiationService: TestInstantiationService;
 

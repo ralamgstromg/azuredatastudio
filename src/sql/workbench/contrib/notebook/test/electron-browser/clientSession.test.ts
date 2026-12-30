@@ -20,8 +20,8 @@ suite('Client Session', function (): void {
 	let path = URI.file('my/notebook.ipynb');
 	let notebookManager: ExecuteManagerStub;
 	let serverManager: ServerManagerStub;
-	let mockSessionManager: TypeMoq.Mock<nb.SessionManager>;
-	let notificationService: TypeMoq.Mock<INotificationService>;
+	let mockSessionManager: TypeMoq.IMock<nb.SessionManager>;
+	let notificationService: TypeMoq.IMock<INotificationService>;
 	let session: ClientSession;
 
 	setup(() => {

@@ -35,7 +35,7 @@ suite('Notebook Contexts', function (): void {
 	}
 
 	test('Get Contexts For Kernel', async function (): Promise<void> {
-		const connService: TypeMoq.Mock<IConnectionManagementService>
+		const connService: TypeMoq.IMock<IConnectionManagementService>
 			= TypeMoq.Mock.ofType<IConnectionManagementService>(TestConnectionManagementService, TypeMoq.MockBehavior.Strict);
 
 		// No profile info provided

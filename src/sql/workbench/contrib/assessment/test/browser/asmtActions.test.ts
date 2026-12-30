@@ -90,8 +90,8 @@ class AssessmentTestViewComponent implements IAssessmentComponent {
 	isBusy: boolean = false;
 }
 
-let mockAssessmentService: TypeMoq.Mock<AssessmentService>;
-let mockAsmtViewComponent: TypeMoq.Mock<IAssessmentComponent>;
+let mockAssessmentService: TypeMoq.IMock<AssessmentService>;
+let mockAsmtViewComponent: TypeMoq.IMock<IAssessmentComponent>;
 
 
 // Tests
@@ -114,7 +114,7 @@ suite('Assessment Actions', () => {
 		mockAssessmentService.setup(s => s.generateAssessmentScript(TypeMoq.It.isAnyString(), TypeMoq.It.isAny())).returns(() => Promise.resolve(resultStatus));
 	});
 
-	function createConnectionManagementService(dbListResult: azdata.ListDatabasesResult): TypeMoq.Mock<IConnectionManagementService> {
+	function createConnectionManagementService(dbListResult: azdata.ListDatabasesResult): TypeMoq.IMock<IConnectionManagementService> {
 		let connectionProfile = TypeMoq.Mock.ofType<ConnectionProfile>(ConnectionProfile);
 		connectionProfile.setup(cp => cp.cloneWithDatabase(TypeMoq.It.isAnyString())).returns(() => connectionProfile.object);
 		connectionProfile.setup(cp => cp.clone()).returns(() => connectionProfile.object);

@@ -62,12 +62,12 @@ suite('ConnectionDialogService tests', () => {
 	const ViewsRegistry = Registry.as<IViewsRegistry>(Extensions.ViewsRegistry);
 
 	let connectionDialogService: ConnectionDialogService;
-	let mockConnectionManagementService: TypeMoq.Mock<ConnectionManagementService>;
+	let mockConnectionManagementService: TypeMoq.IMock<ConnectionManagementService>;
 	let testConnectionDialog: TestConnectionDialogWidget;
-	let mockInstantationService: TypeMoq.Mock<InstantiationService>;
+	let mockInstantationService: TypeMoq.IMock<InstantiationService>;
 	let testConnectionParams: INewConnectionParams;
 	let connectionProfile: ConnectionProfile;
-	let mockWidget: TypeMoq.Mock<ConnectionWidget>;
+	let mockWidget: TypeMoq.IMock<ConnectionWidget>;
 	let testInstantiationService: TestInstantiationService;
 	let container: ViewContainer;
 
@@ -94,7 +94,7 @@ suite('ConnectionDialogService tests', () => {
 		let errorMessageService = getMockErrorMessageService();
 		let capabilitiesService = new TestCapabilitiesService();
 		mockConnectionManagementService = TypeMoq.Mock.ofType(ConnectionManagementService, TypeMoq.MockBehavior.Loose,
-			undefined, // connection dialog service
+			true, undefined, // connection dialog service
 			testInstantiationService, // instantiation service
 			undefined, // editor service
 			undefined, // telemetry service
@@ -193,7 +193,7 @@ suite('ConnectionDialogService tests', () => {
 		});
 		mockConnectionManagementService.setup(x => x.isConnected(undefined, TypeMoq.It.isAny())).returns(() => true);
 
-		mockWidget = TypeMoq.Mock.ofType(ConnectionWidget, TypeMoq.MockBehavior.Strict, [], undefined, 'MSSQL', undefined, undefined, mockConnectionManagementService.object);
+		mockWidget = TypeMoq.Mock.ofType(ConnectionWidget, TypeMoq.MockBehavior.Strict, true, [], undefined, 'MSSQL', undefined, undefined, mockConnectionManagementService.object);
 		mockWidget.setup(x => x.focusOnOpen());
 		mockWidget.setup(x => x.handleOnConnecting());
 		mockWidget.setup(x => x.handleResetConnection());
@@ -249,7 +249,7 @@ suite('ConnectionDialogService tests', () => {
 		ViewsRegistry.deregisterViews(ViewsRegistry.getViews(container), container);
 	});
 
-	function getMockErrorMessageService(): TypeMoq.Mock<TestErrorMessageService> {
+	function getMockErrorMessageService(): TypeMoq.IMock<TestErrorMessageService> {
 		let mockMessageService = TypeMoq.Mock.ofType(TestErrorMessageService);
 		mockMessageService.setup(x => x.showDialog(TypeMoq.It.isAny(), TypeMoq.It.isAny(), TypeMoq.It.isAny()));
 		return mockMessageService;

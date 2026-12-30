@@ -30,10 +30,10 @@ import { IStorageService } from 'vs/platform/storage/common/storage';
 import { TestStorageService } from 'vs/workbench/test/common/workbenchTestServices';
 
 suite('SQL QueryEditor Tests', () => {
-	let instantiationService: TypeMoq.Mock<InstantiationService>;
-	let editorDescriptorService: TypeMoq.Mock<EditorDescriptorService>;
-	let connectionManagementService: TypeMoq.Mock<ConnectionManagementService>;
-	let configurationService: TypeMoq.Mock<TestConfigurationService>;
+	let instantiationService: TypeMoq.IMock<InstantiationService>;
+	let editorDescriptorService: TypeMoq.IMock<EditorDescriptorService>;
+	let connectionManagementService: TypeMoq.IMock<ConnectionManagementService>;
+	let configurationService: TypeMoq.IMock<TestConfigurationService>;
 
 	let mockEditor: any;
 
@@ -93,7 +93,7 @@ suite('SQL QueryEditor Tests', () => {
 		let testinstantiationService = new TestInstantiationService();
 		testinstantiationService.stub(IStorageService, new TestStorageService());
 		connectionManagementService = TypeMoq.Mock.ofType(ConnectionManagementService, TypeMoq.MockBehavior.Loose,
-			undefined, // connection dialog service
+			true, undefined, // connection dialog service
 			testinstantiationService, // instantiation service
 			undefined, // editor service
 			undefined, // telemetry service
@@ -255,9 +255,9 @@ suite('SQL QueryEditor Tests', () => {
 	*/
 
 	suite('Action Tests', () => {
-		let queryActionInstantiationService: TypeMoq.Mock<InstantiationService>;
-		let connectionManagementService: TypeMoq.Mock<ConnectionManagementService>;
-		let queryModelService: TypeMoq.Mock<TestQueryModelService>;
+		let queryActionInstantiationService: TypeMoq.IMock<InstantiationService>;
+		let connectionManagementService: TypeMoq.IMock<ConnectionManagementService>;
+		let queryModelService: TypeMoq.IMock<TestQueryModelService>;
 		let queryInput: UntitledQueryEditorInput;
 		setup(() => {
 
@@ -265,7 +265,7 @@ suite('SQL QueryEditor Tests', () => {
 			let testinstantiationService = new TestInstantiationService();
 			testinstantiationService.stub(IStorageService, new TestStorageService());
 			connectionManagementService = TypeMoq.Mock.ofType(ConnectionManagementService, TypeMoq.MockBehavior.Loose,
-				undefined, // connection dialog service
+				true, undefined, // connection dialog service
 				testinstantiationService, // instantiation service
 				undefined, // editor service
 				undefined, // telemetry service

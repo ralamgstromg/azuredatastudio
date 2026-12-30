@@ -142,7 +142,7 @@ suite('commandLineService tests', () => {
 		);
 	}
 
-	function getConfigurationServiceMock(showConnectDialogOnStartup: boolean): TypeMoq.Mock<IConfigurationService> {
+	function getConfigurationServiceMock(showConnectDialogOnStartup: boolean): TypeMoq.IMock<IConfigurationService> {
 		let configurationService = TypeMoq.Mock.ofType<IConfigurationService>(TestConfigurationService);
 		configurationService.setup((c) => c.getValue(TypeMoq.It.isAnyString())).returns((config: string) => showConnectDialogOnStartup);
 		configurationService.object.onDidChangeConfiguration = Event.None;
@@ -150,7 +150,7 @@ suite('commandLineService tests', () => {
 	}
 
 	test('processCommandLine shows connection dialog by default', async () => {
-		const connectionManagementService: TypeMoq.Mock<IConnectionManagementService>
+		const connectionManagementService: TypeMoq.IMock<IConnectionManagementService>
 			= TypeMoq.Mock.ofType<IConnectionManagementService>(TestConnectionManagementService, TypeMoq.MockBehavior.Strict);
 
 		connectionManagementService.setup((c) => c.showConnectionDialog(undefined, TypeMoq.It.isAny()))
@@ -167,7 +167,7 @@ suite('commandLineService tests', () => {
 	});
 
 	test('processCommandLine does nothing if no server name and command name is provided and the configuration \'workbench.showConnectDialogOnStartup\' is set to false, even if registered servers exist', async () => {
-		const connectionManagementService: TypeMoq.Mock<IConnectionManagementService>
+		const connectionManagementService: TypeMoq.IMock<IConnectionManagementService>
 			= TypeMoq.Mock.ofType<IConnectionManagementService>(TestConnectionManagementService, TypeMoq.MockBehavior.Strict);
 
 		connectionManagementService.setup((c) => c.showConnectionDialog()).verifiable(TypeMoq.Times.never());
@@ -182,9 +182,9 @@ suite('commandLineService tests', () => {
 	});
 
 	test('processCommandLine does not connect if opening connection dialog', async () => {
-		const connectionManagementService: TypeMoq.Mock<IConnectionManagementService>
+		const connectionManagementService: TypeMoq.IMock<IConnectionManagementService>
 			= TypeMoq.Mock.ofType<IConnectionManagementService>(TestConnectionManagementService, TypeMoq.MockBehavior.Strict);
-		const commandService: TypeMoq.Mock<ICommandService> = TypeMoq.Mock.ofType<ICommandService>(TestCommandService);
+		const commandService: TypeMoq.IMock<ICommandService> = TypeMoq.Mock.ofType<ICommandService>(TestCommandService);
 		const dialogService = new TestDialogService({ confirmed: true });
 		const args = new TestParsedArgs();
 		args.command = 'openConnectionDialog';
@@ -207,7 +207,7 @@ suite('commandLineService tests', () => {
 	});
 
 	test('processCommandLine prompts user to handle unsupported providers', async () => {
-		const connectionManagementService: TypeMoq.Mock<IConnectionManagementService>
+		const connectionManagementService: TypeMoq.IMock<IConnectionManagementService>
 			= TypeMoq.Mock.ofType<IConnectionManagementService>(TestConnectionManagementService, TypeMoq.MockBehavior.Strict);
 		const args = new TestParsedArgs();
 		args.provider = 'unknown';
@@ -227,7 +227,7 @@ suite('commandLineService tests', () => {
 	});
 
 	test('processCommandLine does nothing if registered servers exist and no server name is provided', async () => {
-		const connectionManagementService: TypeMoq.Mock<IConnectionManagementService>
+		const connectionManagementService: TypeMoq.IMock<IConnectionManagementService>
 			= TypeMoq.Mock.ofType<IConnectionManagementService>(TestConnectionManagementService, TypeMoq.MockBehavior.Strict);
 
 		connectionManagementService.setup((c) => c.showConnectionDialog()).verifiable(TypeMoq.Times.never());
@@ -242,7 +242,7 @@ suite('commandLineService tests', () => {
 	});
 
 	test('processCommandLine opens a new connection if a server name is passed', async () => {
-		const connectionManagementService: TypeMoq.Mock<IConnectionManagementService>
+		const connectionManagementService: TypeMoq.IMock<IConnectionManagementService>
 			= TypeMoq.Mock.ofType<IConnectionManagementService>(TestConnectionManagementService, TypeMoq.MockBehavior.Strict);
 
 		let dialogService = new TestDialogService({ confirmed: true });
@@ -274,7 +274,7 @@ suite('commandLineService tests', () => {
 	});
 
 	test('processCommandLine shows dashboard when requested', async () => {
-		const connectionManagementService: TypeMoq.Mock<IConnectionManagementService>
+		const connectionManagementService: TypeMoq.IMock<IConnectionManagementService>
 			= TypeMoq.Mock.ofType<IConnectionManagementService>(TestConnectionManagementService, TypeMoq.MockBehavior.Strict);
 
 		const args: TestParsedArgs = new TestParsedArgs();
@@ -297,7 +297,7 @@ suite('commandLineService tests', () => {
 	});
 
 	test('processCommandLine loads advanced options in args', async () => {
-		const connectionManagementService: TypeMoq.Mock<IConnectionManagementService>
+		const connectionManagementService: TypeMoq.IMock<IConnectionManagementService>
 			= TypeMoq.Mock.ofType<IConnectionManagementService>(TestConnectionManagementService, TypeMoq.MockBehavior.Strict);
 
 		let dialogService = new TestDialogService({ confirmed: true });
@@ -334,9 +334,9 @@ suite('commandLineService tests', () => {
 	});
 
 	test('processCommandLine invokes a command without a profile parameter when no server is passed', async () => {
-		const connectionManagementService: TypeMoq.Mock<IConnectionManagementService>
+		const connectionManagementService: TypeMoq.IMock<IConnectionManagementService>
 			= TypeMoq.Mock.ofType<IConnectionManagementService>(TestConnectionManagementService, TypeMoq.MockBehavior.Loose);
-		const commandService: TypeMoq.Mock<ICommandService> = TypeMoq.Mock.ofType<ICommandService>(TestCommandService);
+		const commandService: TypeMoq.IMock<ICommandService> = TypeMoq.Mock.ofType<ICommandService>(TestCommandService);
 		const args: TestParsedArgs = new TestParsedArgs();
 
 		args.command = 'mycommand';
@@ -361,10 +361,10 @@ suite('commandLineService tests', () => {
 
 
 	test('processCommandLine invokes a command with a profile parameter when a server is passed', async () => {
-		const connectionManagementService: TypeMoq.Mock<IConnectionManagementService>
+		const connectionManagementService: TypeMoq.IMock<IConnectionManagementService>
 			= TypeMoq.Mock.ofType<IConnectionManagementService>(TestConnectionManagementService, TypeMoq.MockBehavior.Strict);
 
-		const commandService: TypeMoq.Mock<ICommandService> = TypeMoq.Mock.ofType<ICommandService>(TestCommandService);
+		const commandService: TypeMoq.IMock<ICommandService> = TypeMoq.Mock.ofType<ICommandService>(TestCommandService);
 		const args: TestParsedArgs = new TestParsedArgs();
 		args.command = 'mycommand';
 		args.server = 'myserver';
@@ -397,9 +397,9 @@ suite('commandLineService tests', () => {
 	});
 
 	test('processCommandLine rejects unknown commands', async () => {
-		const connectionManagementService: TypeMoq.Mock<IConnectionManagementService>
+		const connectionManagementService: TypeMoq.IMock<IConnectionManagementService>
 			= TypeMoq.Mock.ofType<IConnectionManagementService>(TestConnectionManagementService, TypeMoq.MockBehavior.Strict);
-		const commandService: TypeMoq.Mock<ICommandService> = TypeMoq.Mock.ofType<ICommandService>(TestCommandService);
+		const commandService: TypeMoq.IMock<ICommandService> = TypeMoq.Mock.ofType<ICommandService>(TestCommandService);
 		const args: TestParsedArgs = new TestParsedArgs();
 
 		args.command = 'mycommand';
@@ -416,7 +416,7 @@ suite('commandLineService tests', () => {
 	});
 
 	test('processCommandLine uses Integrated auth if no user name or auth type is passed', async () => {
-		const connectionManagementService: TypeMoq.Mock<IConnectionManagementService>
+		const connectionManagementService: TypeMoq.IMock<IConnectionManagementService>
 			= TypeMoq.Mock.ofType<IConnectionManagementService>(TestConnectionManagementService, TypeMoq.MockBehavior.Strict);
 
 		const args: TestParsedArgs = new TestParsedArgs();
@@ -440,7 +440,7 @@ suite('commandLineService tests', () => {
 	});
 
 	test('processCommandLine reuses saved connections that match args', async () => {
-		const connectionManagementService: TypeMoq.Mock<IConnectionManagementService>
+		const connectionManagementService: TypeMoq.IMock<IConnectionManagementService>
 			= TypeMoq.Mock.ofType<IConnectionManagementService>(TestConnectionManagementService, TypeMoq.MockBehavior.Strict);
 
 		let connection = new ConnectionProfile(_capabilitiesService, {
@@ -482,7 +482,7 @@ suite('commandLineService tests', () => {
 	});
 
 	test('processCommandLine connects opened query files to given server', async () => {
-		const connectionManagementService: TypeMoq.Mock<IConnectionManagementService>
+		const connectionManagementService: TypeMoq.IMock<IConnectionManagementService>
 			= TypeMoq.Mock.ofType<IConnectionManagementService>(TestConnectionManagementService, TypeMoq.MockBehavior.Strict);
 		const args: TestParsedArgs = new TestParsedArgs();
 		args.server = 'myserver';
@@ -512,7 +512,7 @@ suite('commandLineService tests', () => {
 		const editorInput = workbenchinstantiationService.createInstance(FileEditorInput, uri, undefined, undefined, undefined, undefined, undefined, undefined);
 		const queryInput = new FileQueryEditorInput(undefined, editorInput, undefined, connectionManagementService.object, querymodelService.object, configurationService.object, workbenchinstantiationService, undefined);
 		queryInput.state.connected = true;
-		const editorService: TypeMoq.Mock<IEditorService> = TypeMoq.Mock.ofType<IEditorService>(TestEditorService, TypeMoq.MockBehavior.Strict);
+		const editorService: TypeMoq.IMock<IEditorService> = TypeMoq.Mock.ofType<IEditorService>(TestEditorService, TypeMoq.MockBehavior.Strict);
 		editorService.setup(e => e.editors).returns(() => [queryInput]);
 		connectionManagementService.setup(c =>
 			c.connect(TypeMoq.It.is<ConnectionProfile>(p => p.serverName === 'myserver' && p.authenticationType === Constants.AuthenticationType.SqlLogin),
@@ -526,7 +526,7 @@ suite('commandLineService tests', () => {
 
 	suite('URL Handler', () => {
 
-		let dialogService: TypeMoq.Mock<TestDialogService>;
+		let dialogService: TypeMoq.IMock<TestDialogService>;
 
 		setup(() => {
 			dialogService = TypeMoq.Mock.ofType(TestDialogService);
@@ -537,7 +537,7 @@ suite('commandLineService tests', () => {
 			// Given a URI pointing to a server
 			let uri: URI = URI.parse('azuredatastudio://file?server=myserver&database=mydatabase&user=myuser');
 
-			const connectionManagementService: TypeMoq.Mock<IConnectionManagementService>
+			const connectionManagementService: TypeMoq.IMock<IConnectionManagementService>
 				= TypeMoq.Mock.ofType<IConnectionManagementService>(TestConnectionManagementService, TypeMoq.MockBehavior.Strict);
 			const configurationService = getConfigurationServiceMock(true);
 			const logService = new NullLogService();
@@ -555,7 +555,7 @@ suite('commandLineService tests', () => {
 			// Given a URI pointing to a server
 			let uri: URI = URI.parse('azuredatastudio://connect?server=myserver&database=mydatabase&user=myuser&authenticationType=SqlLogin');
 
-			const connectionManagementService: TypeMoq.Mock<IConnectionManagementService>
+			const connectionManagementService: TypeMoq.IMock<IConnectionManagementService>
 				= TypeMoq.Mock.ofType<IConnectionManagementService>(TestConnectionManagementService, TypeMoq.MockBehavior.Strict);
 
 			connectionManagementService.setup((c) => c.showConnectionDialog()).verifiable(TypeMoq.Times.never());
@@ -583,7 +583,7 @@ suite('commandLineService tests', () => {
 			// Given a URI pointing to a server
 			let uri: URI = URI.parse('azuredatastudio://connect?server=myserver&database=mydatabase&user=myuser');
 
-			const connectionManagementService: TypeMoq.Mock<IConnectionManagementService>
+			const connectionManagementService: TypeMoq.IMock<IConnectionManagementService>
 				= TypeMoq.Mock.ofType<IConnectionManagementService>(TestConnectionManagementService, TypeMoq.MockBehavior.Strict);
 
 			connectionManagementService.setup((c) => c.showConnectionDialog()).verifiable(TypeMoq.Times.never());
@@ -614,9 +614,9 @@ suite('commandLineService tests', () => {
 			// Given I pass a command
 			let uri: URI = URI.parse('azuredatastudio://connect?command=mycommand');
 
-			const connectionManagementService: TypeMoq.Mock<IConnectionManagementService>
+			const connectionManagementService: TypeMoq.IMock<IConnectionManagementService>
 				= TypeMoq.Mock.ofType<IConnectionManagementService>(TestConnectionManagementService, TypeMoq.MockBehavior.Strict);
-			const commandService: TypeMoq.Mock<ICommandService> = TypeMoq.Mock.ofType<ICommandService>(TestCommandService);
+			const commandService: TypeMoq.IMock<ICommandService> = TypeMoq.Mock.ofType<ICommandService>(TestCommandService);
 
 			connectionManagementService.setup(c => c.hasRegisteredServers()).returns(() => true);
 			commandService.setup(c => c.executeCommand('mycommand'))
@@ -642,9 +642,9 @@ suite('commandLineService tests', () => {
 			// Given I pass a command
 			let uri: URI = URI.parse('azuredatastudio://connect?command=mycommand&server=myserver&database=mydatabase&user=myuser&authenticationType=SqlLogin');
 
-			const connectionManagementService: TypeMoq.Mock<IConnectionManagementService>
+			const connectionManagementService: TypeMoq.IMock<IConnectionManagementService>
 				= TypeMoq.Mock.ofType<IConnectionManagementService>(TestConnectionManagementService, TypeMoq.MockBehavior.Strict);
-			const commandService: TypeMoq.Mock<ICommandService> = TypeMoq.Mock.ofType<ICommandService>(TestCommandService);
+			const commandService: TypeMoq.IMock<ICommandService> = TypeMoq.Mock.ofType<ICommandService>(TestCommandService);
 
 			connectionManagementService.setup((c) => c.showConnectionDialog()).verifiable(TypeMoq.Times.never());
 			connectionManagementService.setup(c => c.hasRegisteredServers()).returns(() => true).verifiable(TypeMoq.Times.atMostOnce());

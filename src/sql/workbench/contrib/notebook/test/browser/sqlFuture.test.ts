@@ -14,7 +14,7 @@ import { NullLogService } from 'vs/platform/log/common/log';
 
 suite('SQL Future', function () {
 	let sqlFuture: SQLFuture;
-	let queryRunner: TypeMoq.Mock<QueryRunner>;
+	let queryRunner: TypeMoq.IMock<QueryRunner>;
 
 	suiteSetup(async () => {
 		let configurationService = new TestConfigurationService();

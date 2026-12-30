@@ -37,7 +37,7 @@ suite('ConnectionDialogWidget tests', () => {
 	const ViewsRegistry = Registry.as<IViewsRegistry>(Extensions.ViewsRegistry);
 
 	let connectionDialogWidget: TestConnectionDialogWidget;
-	let mockConnectionManagementService: TypeMoq.Mock<ConnectionManagementService>;
+	let mockConnectionManagementService: TypeMoq.IMock<ConnectionManagementService>;
 	let cmInstantiationService: TestInstantiationService;
 	let element: HTMLElement;
 	let container: ViewContainer;
@@ -60,7 +60,7 @@ suite('ConnectionDialogWidget tests', () => {
 		cmInstantiationService.stub(IContextKeyService, new MockContextKeyService());
 
 		mockConnectionManagementService = TypeMoq.Mock.ofType(ConnectionManagementService, TypeMoq.MockBehavior.Strict,
-			undefined, // connection dialog service
+			true, undefined, // connection dialog service
 			cmInstantiationService, // instantiation service
 			undefined, // editor service
 			undefined, // telemetry service

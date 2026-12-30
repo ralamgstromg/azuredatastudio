@@ -45,14 +45,14 @@ import { ICapabilitiesService } from 'sql/platform/capabilities/common/capabilit
 suite('SQL ConnectionManagementService tests', () => {
 
 	let capabilitiesService: TestCapabilitiesService;
-	let connectionDialogService: TypeMoq.Mock<TestConnectionDialogService>;
-	let connectionStore: TypeMoq.Mock<ConnectionStore>;
-	let workbenchEditorService: TypeMoq.Mock<TestEditorService>;
+	let connectionDialogService: TypeMoq.IMock<TestConnectionDialogService>;
+	let connectionStore: TypeMoq.IMock<ConnectionStore>;
+	let workbenchEditorService: TypeMoq.IMock<TestEditorService>;
 	let connectionStatusManager: ConnectionStatusManager;
-	let mssqlConnectionProvider: TypeMoq.Mock<TestConnectionProvider>;
-	let workspaceConfigurationServiceMock: TypeMoq.Mock<TestConfigurationService>;
-	let resourceProviderStubMock: TypeMoq.Mock<TestResourceProvider>;
-	let accountManagementService: TypeMoq.Mock<TestAccountManagementService>;
+	let mssqlConnectionProvider: TypeMoq.IMock<TestConnectionProvider>;
+	let workspaceConfigurationServiceMock: TypeMoq.IMock<TestConfigurationService>;
+	let resourceProviderStubMock: TypeMoq.IMock<TestResourceProvider>;
+	let accountManagementService: TypeMoq.IMock<TestAccountManagementService>;
 	let errorDiagnosticsService: TestErrorDiagnosticsService;
 
 	let none: void;
@@ -96,7 +96,7 @@ suite('SQL ConnectionManagementService tests', () => {
 
 		capabilitiesService = new TestCapabilitiesService();
 		connectionDialogService = TypeMoq.Mock.ofType(TestConnectionDialogService);
-		connectionStore = TypeMoq.Mock.ofType(ConnectionStore, TypeMoq.MockBehavior.Loose, new TestStorageService());
+		connectionStore = TypeMoq.Mock.ofType(ConnectionStore, TypeMoq.MockBehavior.Loose, true, new TestStorageService());
 		workbenchEditorService = TypeMoq.Mock.ofType(TestEditorService);
 		connectionStatusManager = new ConnectionStatusManager(capabilitiesService, new NullLogService());
 		mssqlConnectionProvider = TypeMoq.Mock.ofType(TestConnectionProvider);
@@ -1626,7 +1626,7 @@ suite('SQL ConnectionManagementService tests', () => {
 		const test_password = 'test_password';
 		let badString = 'bad_string';
 		const profile = createConnectionProfile('test_id', '');
-		const connectionStoreMock = TypeMoq.Mock.ofType(ConnectionStore, TypeMoq.MockBehavior.Loose, new TestStorageService());
+		const connectionStoreMock = TypeMoq.Mock.ofType(ConnectionStore, TypeMoq.MockBehavior.Loose, true, new TestStorageService());
 		connectionStoreMock.setup(x => x.getRecentlyUsedConnections(undefined)).returns(() => {
 			return [profile];
 		});
@@ -1650,7 +1650,7 @@ suite('SQL ConnectionManagementService tests', () => {
 	test('getConnectionCredentials returns the credentials dictionary for a saved connection profile', async () => {
 		const test_password = 'test_password';
 		const profile = createConnectionProfile('test_id', '');
-		const connectionStoreMock = TypeMoq.Mock.ofType(ConnectionStore, TypeMoq.MockBehavior.Loose, new TestStorageService());
+		const connectionStoreMock = TypeMoq.Mock.ofType(ConnectionStore, TypeMoq.MockBehavior.Loose, true, new TestStorageService());
 		const group1 = createConnectionGroup('group1');
 		group1.connections = [profile];
 		connectionStoreMock.setup(x => x.getRecentlyUsedConnections(undefined)).returns(() => {
@@ -1965,7 +1965,7 @@ suite('SQL ConnectionManagementService tests', () => {
 
 	test('getConnections test', () => {
 		const connectionStatusManagerMock = TypeMoq.Mock.ofType(ConnectionStatusManager, TypeMoq.MockBehavior.Loose);
-		const connectionStoreMock = TypeMoq.Mock.ofType(ConnectionStore, TypeMoq.MockBehavior.Loose, new TestStorageService());
+		const connectionStoreMock = TypeMoq.Mock.ofType(ConnectionStore, TypeMoq.MockBehavior.Loose, true, new TestStorageService());
 		connectionStatusManagerMock.setup(x => x.getActiveConnectionProfiles(undefined)).returns(() => {
 			return [createConnectionProfile('1'), createConnectionProfile('2')];
 		});
@@ -2010,7 +2010,7 @@ suite('SQL ConnectionManagementService tests', () => {
 	});
 
 	test('isRecent should evaluate whether a profile was recently connected or not', () => {
-		const connectionStoreMock = TypeMoq.Mock.ofType(ConnectionStore, TypeMoq.MockBehavior.Loose, new TestStorageService());
+		const connectionStoreMock = TypeMoq.Mock.ofType(ConnectionStore, TypeMoq.MockBehavior.Loose, true, new TestStorageService());
 		const testInstantiationService = new TestInstantiationService();
 		testInstantiationService.stub(IStorageService, new TestStorageService());
 		sinon.stub(testInstantiationService, 'createInstance').withArgs(ConnectionStore).returns(connectionStoreMock.object);
@@ -2025,7 +2025,7 @@ suite('SQL ConnectionManagementService tests', () => {
 	});
 
 	test('clearRecentConnection and ConnectionsList should call connectionStore functions', () => {
-		const connectionStoreMock = TypeMoq.Mock.ofType(ConnectionStore, TypeMoq.MockBehavior.Loose, new TestStorageService());
+		const connectionStoreMock = TypeMoq.Mock.ofType(ConnectionStore, TypeMoq.MockBehavior.Loose, true, new TestStorageService());
 		let called = false;
 		connectionStoreMock.setup(x => x.clearRecentlyUsed()).returns(() => {
 			called = true;

@@ -22,15 +22,15 @@ import { TestConfigurationService } from 'vs/platform/configuration/test/common/
 suite('ServerTreeView onAddConnectionProfile handler tests', () => {
 
 	let serverTreeView: ServerTreeView;
-	let mockTree: TypeMoq.Mock<ITree>;
-	let mockRefreshTreeMethod: TypeMoq.Mock<Function>;
+	let mockTree: TypeMoq.IMock<ITree>;
+	let mockRefreshTreeMethod: TypeMoq.IMock<Function>;
 	let capabilitiesService = new TestCapabilitiesService();
 	let newProfile;
 	setup(() => {
 		let instantiationService = new TestInstantiationService();
 		instantiationService.stub(IStorageService, new TestStorageService());
 		let mockConnectionManagementService = TypeMoq.Mock.ofType(ConnectionManagementService, TypeMoq.MockBehavior.Strict,
-			undefined, // connectiondialog service
+			true, undefined, // connectiondialog service
 			instantiationService, // instantiation service
 			undefined, // editor service
 			undefined, // telemetryservice

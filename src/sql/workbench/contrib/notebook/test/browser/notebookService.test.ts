@@ -140,12 +140,12 @@ suite.skip('NotebookService:', function (): void {
 	let extensionService: TestExtensionService;
 	let fileService: TestFileService;
 	let logService: NullLogService;
-	let logServiceMock: TypeMoq.Mock<NullLogService>;
+	let logServiceMock: TypeMoq.IMock<NullLogService>;
 	let contextService: MockContextKeyService;
 	let queryManagementService: NBTestQueryManagementService;
 	let instantiationService: TestInstantiationService;
 	let extensionManagementService: IExtensionManagementService;
-	let extensionServiceMock: TypeMoq.Mock<TestExtensionService>;
+	let extensionServiceMock: TypeMoq.IMock<TestExtensionService>;
 	let testNo = 0;
 	let sandbox: sinon.SinonSandbox;
 	let productService: IProductService;

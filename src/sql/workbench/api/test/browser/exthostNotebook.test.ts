@@ -18,10 +18,10 @@ import { IExecuteManagerDetails, ISerializationManagerDetails } from 'sql/workbe
 suite('ExtHostNotebook Tests', () => {
 
 	let extHostNotebook: ExtHostNotebook;
-	let mockProxy: TypeMoq.Mock<MainThreadNotebookShape>;
+	let mockProxy: TypeMoq.IMock<MainThreadNotebookShape>;
 	let notebookUri: URI;
-	let serializationProviderMock: TypeMoq.Mock<SerializationProviderStub>;
-	let executeProviderMock: TypeMoq.Mock<ExecuteProviderStub>;
+	let serializationProviderMock: TypeMoq.IMock<SerializationProviderStub>;
+	let executeProviderMock: TypeMoq.IMock<ExecuteProviderStub>;
 	setup(() => {
 		mockProxy = TypeMoq.Mock.ofInstance(<MainThreadNotebookShape>{
 			$registerSerializationProvider: (providerId, handle) => undefined,

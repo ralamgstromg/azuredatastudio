@@ -64,19 +64,19 @@ let expectedNotebookContent: nb.INotebookContents = {
 
 let defaultUri = URI.file('/some/path.ipynb');
 let max_find_count = 3;
-let mockClientSession: TypeMoq.Mock<IClientSession>;
+let mockClientSession: TypeMoq.IMock<IClientSession>;
 let sessionReady: Deferred<void>;
-let mockModelFactory: TypeMoq.Mock<ModelFactory>;
-let notificationService: TypeMoq.Mock<INotificationService>;
-let capabilitiesService: TypeMoq.Mock<ICapabilitiesService>;
+let mockModelFactory: TypeMoq.IMock<ModelFactory>;
+let notificationService: TypeMoq.IMock<INotificationService>;
+let capabilitiesService: TypeMoq.IMock<ICapabilitiesService>;
 let instantiationService: TestInstantiationService;
 let serviceCollection = new ServiceCollection();
 
 suite('Notebook Find Model', function (): void {
 	let serializationManagers = [new SerializationManagerStub()];
 	let executeManagers = [new ExecuteManagerStub()];
-	let memento: TypeMoq.Mock<Memento>;
-	let queryConnectionService: TypeMoq.Mock<TestConnectionManagementService>;
+	let memento: TypeMoq.IMock<Memento>;
+	let queryConnectionService: TypeMoq.IMock<TestConnectionManagementService>;
 	let defaultModelOptions: INotebookModelOptions;
 	const logService = new NullLogService();
 	let model: NotebookModel;
@@ -90,10 +90,10 @@ suite('Notebook Find Model', function (): void {
 		sessionReady = new Deferred<void>();
 		notificationService = TypeMoq.Mock.ofType<INotificationService>(TestNotificationService, TypeMoq.MockBehavior.Loose);
 		capabilitiesService = TypeMoq.Mock.ofType<ICapabilitiesService>(TestCapabilitiesService);
-		memento = TypeMoq.Mock.ofType(Memento, TypeMoq.MockBehavior.Loose, '');
+		memento = TypeMoq.Mock.ofType(Memento, TypeMoq.MockBehavior.Loose, true, '');
 		memento.setup(x => x.getMemento(TypeMoq.It.isAny(), TypeMoq.It.isAny()
 		)).returns(() => void 0);
-		queryConnectionService = TypeMoq.Mock.ofType(TestConnectionManagementService, TypeMoq.MockBehavior.Loose, memento.object, undefined, new TestStorageService());
+		queryConnectionService = TypeMoq.Mock.ofType(TestConnectionManagementService, TypeMoq.MockBehavior.Loose, true, memento.object, undefined, new TestStorageService());
 		queryConnectionService.callBase = true;
 
 		configurationService = new TestConfigurationService();
@@ -122,7 +122,7 @@ suite('Notebook Find Model', function (): void {
 			capabilitiesService: capabilitiesService.object,
 			getInputLanguageMode: () => undefined
 		};
-		mockClientSession = TypeMoq.Mock.ofType<IClientSession>(ClientSession, undefined, defaultModelOptions);
+		mockClientSession = TypeMoq.Mock.ofType<IClientSession>(ClientSession, undefined, true, defaultModelOptions);
 		mockClientSession.setup(c => c.initialize()).returns(() => {
 			return Promise.resolve();
 		});

@@ -53,7 +53,7 @@ suite('Data Resource Data Provider', function () {
 	let serializer: ResultSerializer;
 	let notificationService: TestNotificationService;
 	let serializationService: SerializationService;
-	let instantiationService: TypeMoq.Mock<InstantiationService>;
+	let instantiationService: TypeMoq.IMock<InstantiationService>;
 	let cellModel = TypeMoq.Mock.ofType(CellModel);
 	let configurationService = new TestConfigurationService();
 
